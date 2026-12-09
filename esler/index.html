@@ -35,9 +35,10 @@ input:focus{border-color:var(--cy)}
 .logo .r2{animation:spin 9s linear infinite reverse;transform-origin:27px 20px}
 @keyframes spin{to{transform:rotate(360deg)}}
 .mut{color:var(--mut)}
-.steps{display:flex;gap:6px}
-.steps i{flex:1;height:5px;border-radius:3px;background:#22D3EE22;transition:background .25s}
-.steps i.d{background:var(--or)}
+.pbar{height:12px;border-radius:6px;background:#22D3EE22;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,var(--or),#ffb36b);transition:width .5s ease}
+.pbar.w i{width:14%!important;animation:slide 1.2s ease-in-out infinite alternate}
+@keyframes slide{from{margin-left:0}to{margin-left:86%}}
 .msg{font-size:14px;padding:10px 12px;border-radius:10px;display:none}
 .msg.e{display:block;background:#3a1520;color:#ffb3c0}
 .msg.i{display:block;background:#0f2d3a;color:#aef0ff}
@@ -172,7 +173,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <!-- 2. Kurulum -->
 <section class="screen" id="s-setup">
  <h2 id="st-title">Oda oluştur</h2>
- <div class="steps"><i></i><i></i><i></i></div>
+ <div class="pbar" id="pb"><i></i></div>
  <div class="card" style="display:flex;flex-direction:column;gap:16px" id="st-body"></div>
  <div class="msg" id="st-msg"></div>
  <button id="b-back">Geri</button>
@@ -236,7 +237,10 @@ function newPeer() {
   pendIce = []; sigQ = Promise.resolve();
   pc = new RTCPeerConnection({iceServers: ICE});
   pc.onconnectionstatechange = onConnState;
-  pc.oniceconnectionstatechange = () => { if (pc.iceConnectionState === 'failed') tryRestart(); };
+  pc.oniceconnectionstatechange = () => { const s = pc && pc.iceConnectionState;
+    if (s === 'checking') stage(75, 'Doğrudan hat kuruluyor');
+    else if (s === 'connected' || s === 'completed') stage(90, 'Hat kuruldu');
+    else if (s === 'failed') { if (!ready && $('#s-setup').classList.contains('act')) { const b = $('#pb'); b && b.classList.remove('w'); st.msg('Doğrudan hat kurulamadı (' + curP + '% da takıldı). Ağlar birbirine kapalı olabilir: biri mobil veriye geçsin, sonra baştan deneyin.'); } tryRestart(); } };
   pc.onicecandidate = e => { if (e.candidate) sig({t:'ice', c:e.candidate.toJSON()}); };
   pc.onnegotiationneeded = renegotiate;
   pc.ontrack = onTrack;
@@ -250,23 +254,28 @@ function bindBroker(c) {
 function hostRoom() {
   const code = String(Math.floor(100 + Math.random() * 900));
   broker = new Peer(PREFIX + code);
-  broker.on('open', () => { showCode(code); st.msg(''); });
+  broker.on('open', () => { showCode(code); stage(-1, 'Oda hazır, biri bekleniyor…'); });
   broker.on('error', e => {
     if (e.type === 'unavailable-id') { broker.destroy(); hostRoom(); }
     else st.msg(brokerErr(e));
   });
   broker.on('connection', c => {
-    if (bconn) { c.on('open', () => c.close()); return; } // sadece ilk kişi
+    if (ready) { c.on('open', () => c.close()); return; } // oturum doluyken yeni gelen alınmaz
+    if (bconn) { try { bconn.close(); } catch {} }      // yarım kalmış önceki deneme: yenisiyle değiştir
+    if (pc) { try { pc.onconnectionstatechange = pc.oniceconnectionstatechange = null; if (dc) dc.onopen = dc.onclose = dc.onmessage = null; pc.close(); } catch {} }
+    stage(0); stage(30, 'Biri bağlanıyor…'); if (navigator.vibrate) try { navigator.vibrate(80); } catch {}
     polite = true; newPeer(); bindBroker(c);
   });
 }
 function joinRoom(code) {
+  stage(0); stage(8, 'Sunucuya bağlanılıyor');
   broker = new Peer();
-  broker.on('error', e => { st.msg(e.type === 'peer-unavailable' ? 'Bu kodla açık oda yok. Kodu kontrol edin.' : brokerErr(e)); const i = $('#jc'); if (i) { i.disabled = false; i.select(); } st.step(1); });
+  broker.on('error', e => { st.msg(e.type === 'peer-unavailable' ? 'Bu kodla açık oda yok. Kodu kontrol edin.' : brokerErr(e)); const i = $('#jc'); if (i) { i.disabled = false; i.select(); } stage(0); });
   broker.on('open', () => {
+    stage(20, 'Oda aranıyor');
     const c = broker.connect(PREFIX + code, {reliable:true}); bindBroker(c);
     c.on('open', async () => {
-      st.msg('Bağlanılıyor…', 'i'); polite = false; newPeer();
+      stage(40, 'Odaya ulaşıldı'); polite = false; newPeer();
       bindChannel(pc.createDataChannel('esler', {ordered:true}));
       makingOffer = true; await pc.setLocalDescription(); makingOffer = false;
       sig({t:'sdp', d:pc.localDescription.toJSON()});
@@ -290,7 +299,7 @@ async function handleSignal(m) {
   if (m.t === 'ice') { if (pc.remoteDescription) { try { await pc.addIceCandidate(m.c); } catch {} } else pendIce.push(m.c); return; }
   const d = m.d, collision = d.type === 'offer' && (makingOffer || pc.signalingState !== 'stable');
   if (!polite && collision) return;
-  await pc.setRemoteDescription(d);
+  await pc.setRemoteDescription(d); stage(60, 'Anahtarlar değiştirildi');
   for (const c of pendIce.splice(0)) { try { await pc.addIceCandidate(c); } catch {} }
   if (d.type === 'offer') { await pc.setLocalDescription(); sig({t:'sdp', d:pc.localDescription.toJSON()}); }
 }
@@ -324,7 +333,7 @@ let remote = {mic:true, cam:false, scr:false};
 function bindChannel(ch) {
   dc = ch; dc.binaryType = 'arraybuffer'; dc.bufferedAmountLowThreshold = 1 << 20;
   dc.onopen = async () => {
-    ready = true; show('s-sess'); setStat('ok', 'Bağlı'); setTimeout(dropBroker, 3000);
+    stage(100, 'Bağlandı'); ready = true; show('s-sess'); setStat('ok', 'Bağlı'); setTimeout(dropBroker, 3000);
     startSession(); sendState();
     $('#safety').textContent = await safetyCode();
   };
@@ -605,12 +614,19 @@ addEventListener('resize', placePip);
 
 /* kurulum sihirbazı */
 const st = { msg(t, k='e') { const m = $('#st-msg'); m.textContent = t; m.className = 'msg ' + (t ? k : ''); },
-  step(n) { document.querySelectorAll('.steps i').forEach((i, k) => i.classList.toggle('d', k < n)); } };
+  step() {} };
+let curP = 0, curTxt = '';
+function stage(p, t) {
+  const b = $('#pb'); if (!b) return;
+  if (p === 0) curP = 0; else if (p < 0) { b.classList.add('w'); st.msg(t, 'i'); curTxt = t; return; } else curP = Math.max(curP, p);
+  b.classList.remove('w'); b.firstChild.style.width = curP + '%';
+  if (t) { curTxt = t; st.msg(t + ' · ' + curP + '%', 'i'); }
+}
 const html = s => { const t = document.createElement('template'); t.innerHTML = s.trim(); return t.content; };
 const link = c => location.origin + location.pathname + '#' + c;
 async function copyText(t) { try { await navigator.clipboard.writeText(t); return true; } catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {} a.remove(); return ok; } }
 function startCreate() {
-  show('s-setup'); $('#st-title').textContent = 'Oda oluştur'; st.msg(''); st.step(1);
+  show('s-setup'); $('#st-title').textContent = 'Oda oluştur'; st.msg(''); stage(0);
   const b = $('#st-body'); b.textContent = '';
   b.append(html(`<div id="code" class="tiles w" aria-live="polite"><b>·</b><b>·</b><b>·</b></div>`));
   hostRoom(); watchFail();
@@ -623,16 +639,16 @@ function showCode(code) {
   $('#b-share').onclick = async () => { try { if (navigator.share) await navigator.share({title:'Esler', url:link(code)}); else await copyText(link(code)); } catch {} };
 }
 function startJoin(pre) {
-  show('s-setup'); $('#st-title').textContent = 'Odaya katıl'; st.msg(''); st.step(1);
+  show('s-setup'); $('#st-title').textContent = 'Odaya katıl'; st.msg(''); stage(0);
   const b = $('#st-body'); b.textContent = '';
   b.append(html(`<input id="jc" class="mono" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="3" placeholder="000" style="font-size:clamp(44px,16vw,64px);letter-spacing:.3em;text-align:center;padding-left:.3em;color:var(--or)">`));
   const i = $('#jc');
-  const go = () => { i.value = i.value.replace(/\D/g, ''); if (i.value.length === 3) { i.blur(); i.disabled = true; st.step(2); st.msg(''); dropBroker(); joinRoom(i.value); watchFail(); } };
+  const go = () => { i.value = i.value.replace(/\D/g, ''); if (i.value.length === 3) { i.blur(); i.disabled = true; dropBroker(); joinRoom(i.value); watchFail(); } };
   i.oninput = go;
   if (pre) { i.value = pre; go(); } else i.focus();
 }
 function watchFail() {
-  setTimeout(() => { if (!ready && pc && $('#s-setup').classList.contains('act')) st.msg('Doğrudan bağlantı kurulamadı. Farklı bir ağ deneyip (mesela biri mobil veri) baştan başlayın.'); }, 20000);
+  setTimeout(() => { if (!ready && pc && $('#s-setup').classList.contains('act')) st.msg('Takıldı: «' + curTxt + '» aşamasında (' + curP + '%). Farklı bir ağ deneyip (mesela biri mobil veri) baştan başlayın.'); const b = $('#pb'); b && b.classList.remove('w'); }, 20000);
 }
 function resetPeer() {
   dropBroker(); closedByUs = true; clearTimeout(failT);
