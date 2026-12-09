@@ -227,11 +227,13 @@ const icon = (b, id) => b.querySelector('use').setAttribute('href', '#' + id);
 /* ---------- signal: 3 haneli kodla buluşma (PeerJS ücretsiz aracı sunucu) ----------
    Aracı yalnızca iki tarafı buluşturur; veriler doğrudan ve şifreli gider. */
 let pc, dc, polite = false, ready = false, makingOffer = false, closedByUs = false, broker = null, bconn = null;
-const ICE = [{urls:'stun:stun.l.google.com:19302'}];
+const ICE = [{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},
+  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'], username:'openrelayproject', credential:'openrelayproject'}];
 const PREFIX = 'esler-oi-26-';
 const sig = o => ready ? send(o) : (bconn && bconn.open && bconn.send(o));
 
 function newPeer() {
+  pendIce = []; sigQ = Promise.resolve();
   pc = new RTCPeerConnection({iceServers: ICE});
   pc.onconnectionstatechange = onConnState;
   pc.oniceconnectionstatechange = () => { if (pc.iceConnectionState === 'failed') tryRestart(); };
@@ -264,7 +266,7 @@ function joinRoom(code) {
   broker.on('open', () => {
     const c = broker.connect(PREFIX + code, {reliable:true}); bindBroker(c);
     c.on('open', async () => {
-      polite = false; newPeer();
+      st.msg('Bağlanılıyor…', 'i'); polite = false; newPeer();
       bindChannel(pc.createDataChannel('esler', {ordered:true}));
       makingOffer = true; await pc.setLocalDescription(); makingOffer = false;
       sig({t:'sdp', d:pc.localDescription.toJSON()});
@@ -281,12 +283,15 @@ async function renegotiate() {
   try { makingOffer = true; await pc.setLocalDescription(); sig({t:'sdp', d:pc.localDescription.toJSON()}); }
   catch (e) { console.warn(e); } finally { makingOffer = false; }
 }
-async function onSignal(m) {
+let sigQ = Promise.resolve(), pendIce = [];
+const onSignal = m => (sigQ = sigQ.then(() => handleSignal(m)).catch(e => console.warn(e)));
+async function handleSignal(m) {
   if (!pc) return;
-  if (m.t === 'ice') { try { await pc.addIceCandidate(m.c); } catch {} return; }
+  if (m.t === 'ice') { if (pc.remoteDescription) { try { await pc.addIceCandidate(m.c); } catch {} } else pendIce.push(m.c); return; }
   const d = m.d, collision = d.type === 'offer' && (makingOffer || pc.signalingState !== 'stable');
   if (!polite && collision) return;
   await pc.setRemoteDescription(d);
+  for (const c of pendIce.splice(0)) { try { await pc.addIceCandidate(c); } catch {} }
   if (d.type === 'offer') { await pc.setLocalDescription(); sig({t:'sdp', d:pc.localDescription.toJSON()}); }
 }
 let failT = 0;
@@ -627,7 +632,7 @@ function startJoin(pre) {
   if (pre) { i.value = pre; go(); } else i.focus();
 }
 function watchFail() {
-  setTimeout(() => { if (!ready && pc && $('#s-setup').classList.contains('act')) st.msg('Doğrudan bağlantı kurulamadı. Farklı bir ağ deneyip (mesela biri mobil veri) baştan başlayın.'); }, 30000);
+  setTimeout(() => { if (!ready && pc && $('#s-setup').classList.contains('act')) st.msg('Doğrudan bağlantı kurulamadı. Farklı bir ağ deneyip (mesela biri mobil veri) baştan başlayın.'); }, 20000);
 }
 function resetPeer() {
   dropBroker(); closedByUs = true; clearTimeout(failT);
