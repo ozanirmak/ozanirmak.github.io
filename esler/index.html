@@ -227,13 +227,14 @@ const icon = (b, id) => b.querySelector('use').setAttribute('href', '#' + id);
 
 /* ---------- signal: 3 haneli kodla buluşma (PeerJS ücretsiz aracı sunucu) ----------
    Aracı yalnızca iki tarafı buluşturur; veriler doğrudan ve şifreli gider. */
-let cand = {l:{}, r:{}}, pc, dc, polite = false, ready = false, makingOffer = false, closedByUs = false, broker = null, bconn = null;
-const ICE = [{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
+let cand = {l:{}, r:{}}, pc, dc, polite = false, ready = false, makingOffer = false, closedByUs = false, broker = null;
+const ICE = [{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},
+  {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'], username:'peerjs', credential:'peerjsp'}];
 /* TURN (isteğe bağlı): Metered ücretsiz hesabından alınan uygulama adı ve API anahtarı. Boşsa yalnızca STUN kullanılır. */
 const TURN = {app:'', key:''};
 let iceReady = (async () => { if (!TURN.app || !TURN.key) return; try { const r = await fetch('https://' + TURN.app + '.metered.live/api/v1/turn/credentials?apiKey=' + TURN.key); ICE.push(...await r.json()); } catch {} })();
 const PREFIX = 'esler-oi-26-';
-const sig = o => ready ? send(o) : (bconn && bconn.open && bconn.send(o));
+const sig = o => ready ? send(o) : relay(o);
 
 function newPeer() {
   pendIce = []; sigQ = Promise.resolve(); cand = {l:{}, r:{}};
@@ -248,46 +249,62 @@ function newPeer() {
   pc.ontrack = onTrack;
   pc.ondatachannel = e => bindChannel(e.channel);
 }
-function bindBroker(c) {
-  bconn = c;
-  c.on('data', m => { if (m && (m.t === 'sdp' || m.t === 'ice')) onSignal(m); });
-  c.on('error', e => st.msg('Bağlantı hatası: ' + e));
+/* Eşleşme mesajları PeerJS aracı sunucusunun WebSocket'i üzerinden gider (ayrı bir P2P bağlantı gerekmez).
+   Sunucu yalnızca OFFER/ANSWER/CANDIDATE türlerini iletir; hepsini OFFER olarak yollayıp kendi zarfımızı kullanıyoruz. */
+let peerId = null, isHost = false, relayFail = false;
+const relay = o => { try { broker && broker.socket && peerId && broker.socket.send({type:'OFFER', dst:peerId, payload:{esler:1, o}}); } catch {} };
+function bindBroker() { broker.socket.on('message', onBrokerMsg); }
+function killPeer() {
+  if (!pc) return;
+  try { pc.onconnectionstatechange = pc.oniceconnectionstatechange = pc.onicecandidate = pc.onnegotiationneeded = pc.ontrack = pc.ondatachannel = null; if (dc) dc.onopen = dc.onclose = dc.onmessage = null; pc.close(); } catch {}
+  pc = dc = null; senders.video = senders.audio = null;
+}
+function onBrokerMsg(m) {
+  if (!m) return;
+  if (m.type === 'EXPIRE' && !isHost && m.src === peerId && !ready && !relayFail) {
+    relayFail = true; killPeer(); stage(0); dropBroker();
+    st.msg('Bu kodla açık oda yok. Kodu kontrol edin.'); const i = $('#jc'); if (i) { i.disabled = false; i.value = ''; i.focus(); } return;
+  }
+  if (m.type !== 'OFFER' || !m.payload || !m.payload.esler) return;
+  if (isHost) {
+    if (ready && m.src !== peerId) return;                       // oturum doluyken yeni gelen alınmaz
+    if (m.src !== peerId || !pc) {                               // yeni ya da yarım kalmış önceki deneme yerine yenisi
+      killPeer(); peerId = m.src; stage(0); stage(30, 'Biri bağlanıyor…');
+      try { navigator.vibrate && navigator.vibrate(80); } catch {}
+      polite = true; newPeer();
+    }
+  } else {
+    if (m.src !== peerId) return;
+    stage(40, 'Odaya ulaşıldı');
+  }
+  onSignal(m.payload.o);
 }
 function hostRoom() {
   const code = String(Math.floor(100 + Math.random() * 900));
-  broker = new Peer(PREFIX + code);
+  isHost = true; peerId = null;
+  broker = new Peer(PREFIX + code); bindBroker();
   broker.on('open', () => { showCode(code); stage(-1, 'Oda hazır, biri bekleniyor…'); });
   broker.on('error', e => {
     if (e.type === 'unavailable-id') { broker.destroy(); hostRoom(); }
     else st.msg(brokerErr(e));
   });
-  broker.on('connection', c => {
-    if (ready) { c.on('open', () => c.close()); return; } // oturum doluyken yeni gelen alınmaz
-    if (bconn && bconn.peer === c.peer && pc) { c.on('open', () => c.close()); return; }
-    if (bconn) { try { bconn.close(); } catch {} }      // yarım kalmış önceki deneme: yenisiyle değiştir
-    if (pc) { try { pc.onconnectionstatechange = pc.oniceconnectionstatechange = null; if (dc) dc.onopen = dc.onclose = dc.onmessage = null; pc.close(); } catch {} }
-    stage(0); stage(30, 'Biri bağlanıyor…'); if (navigator.vibrate) try { navigator.vibrate(80); } catch {}
-    polite = true; newPeer(); bindBroker(c);
-  });
 }
 function joinRoom(code) {
   stage(0); stage(8, 'Sunucuya bağlanılıyor');
-  broker = new Peer();
-  broker.on('error', e => { st.msg(e.type === 'peer-unavailable' ? 'Bu kodla açık oda yok. Kodu kontrol edin.' : brokerErr(e)); const i = $('#jc'); if (i) { i.disabled = false; i.select(); } stage(0); });
-  broker.on('open', () => {
+  isHost = false; relayFail = false; peerId = PREFIX + code;
+  broker = new Peer(); bindBroker();
+  broker.on('error', e => { st.msg(brokerErr(e)); const i = $('#jc'); if (i) { i.disabled = false; i.select(); } stage(0); });
+  broker.on('open', async () => {
     stage(20, 'Oda aranıyor');
-    const c = broker.connect(PREFIX + code, {reliable:true}); bindBroker(c);
-    c.on('open', async () => {
-      stage(40, 'Odaya ulaşıldı'); polite = false; newPeer();
-      bindChannel(pc.createDataChannel('esler', {ordered:true}));
-      makingOffer = true; await pc.setLocalDescription(); makingOffer = false;
-      sig({t:'sdp', d:pc.localDescription.toJSON()});
-    });
+    polite = false; newPeer();
+    bindChannel(pc.createDataChannel('esler', {ordered:true}));
+    makingOffer = true; await pc.setLocalDescription(); makingOffer = false;
+    sig({t:'sdp', d:pc.localDescription.toJSON()});
   });
 }
 const brokerErr = e => e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error'
   ? 'Buluşma sunucusuna ulaşılamadı. İnternet bağlantınızı kontrol edin.' : 'Hata: ' + (e.message || e.type);
-function dropBroker() { try { broker && broker.destroy(); } catch {} broker = bconn = null; }
+function dropBroker() { try { broker && broker.destroy(); } catch {} broker = null; }
 
 /* ---------- peer: yeniden müzakere ---------- */
 async function renegotiate() {
@@ -657,8 +674,7 @@ function watchFail() {
 }
 function resetPeer() {
   dropBroker(); closedByUs = true; clearTimeout(failT);
-  try { if (dc) dc.onclose = dc.onmessage = null; if (pc) { pc.onconnectionstatechange = pc.oniceconnectionstatechange = null; pc.close(); } } catch {}
-  pc = dc = null; ready = false; closedByUs = false;
+  killPeer(); peerId = null; ready = false; closedByUs = false;
 }
 function endCall() {
   send({t:'bye'}); stopAll(); stopTimer(); resetPeer();
