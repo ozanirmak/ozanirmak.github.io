@@ -227,21 +227,23 @@ const icon = (b, id) => b.querySelector('use').setAttribute('href', '#' + id);
 
 /* ---------- signal: 3 haneli kodla buluşma (PeerJS ücretsiz aracı sunucu) ----------
    Aracı yalnızca iki tarafı buluşturur; veriler doğrudan ve şifreli gider. */
-let pc, dc, polite = false, ready = false, makingOffer = false, closedByUs = false, broker = null, bconn = null;
-const ICE = [{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},
-  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'], username:'openrelayproject', credential:'openrelayproject'}];
+let cand = {l:{}, r:{}}, pc, dc, polite = false, ready = false, makingOffer = false, closedByUs = false, broker = null, bconn = null;
+const ICE = [{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
+/* TURN (isteğe bağlı): Metered ücretsiz hesabından alınan uygulama adı ve API anahtarı. Boşsa yalnızca STUN kullanılır. */
+const TURN = {app:'', key:''};
+let iceReady = (async () => { if (!TURN.app || !TURN.key) return; try { const r = await fetch('https://' + TURN.app + '.metered.live/api/v1/turn/credentials?apiKey=' + TURN.key); ICE.push(...await r.json()); } catch {} })();
 const PREFIX = 'esler-oi-26-';
 const sig = o => ready ? send(o) : (bconn && bconn.open && bconn.send(o));
 
 function newPeer() {
-  pendIce = []; sigQ = Promise.resolve();
+  pendIce = []; sigQ = Promise.resolve(); cand = {l:{}, r:{}};
   pc = new RTCPeerConnection({iceServers: ICE});
   pc.onconnectionstatechange = onConnState;
   pc.oniceconnectionstatechange = () => { const s = pc && pc.iceConnectionState;
     if (s === 'checking') stage(75, 'Doğrudan hat kuruluyor');
     else if (s === 'connected' || s === 'completed') stage(90, 'Hat kuruldu');
-    else if (s === 'failed') { if (!ready && $('#s-setup').classList.contains('act')) { const b = $('#pb'); b && b.classList.remove('w'); st.msg('Doğrudan hat kurulamadı (' + curP + '% da takıldı). Ağlar birbirine kapalı olabilir: biri mobil veriye geçsin, sonra baştan deneyin.'); } tryRestart(); } };
-  pc.onicecandidate = e => { if (e.candidate) sig({t:'ice', c:e.candidate.toJSON()}); };
+    else if (s === 'failed') { if (!ready && $('#s-setup').classList.contains('act')) { const b = $('#pb'); b && b.classList.remove('w'); st.msg('Doğrudan hat kurulamadı (' + curP + '% da takıldı). ' + diag() + ' Ağlar birbirine kapalı olabilir: biri mobil veriye geçsin, sonra baştan deneyin.'); } tryRestart(); } };
+  pc.onicecandidate = e => { if (e.candidate) { const t = e.candidate.type || 'x'; cand.l[t] = (cand.l[t] || 0) + 1; sig({t:'ice', c:e.candidate.toJSON()}); } };
   pc.onnegotiationneeded = renegotiate;
   pc.ontrack = onTrack;
   pc.ondatachannel = e => bindChannel(e.channel);
@@ -261,6 +263,7 @@ function hostRoom() {
   });
   broker.on('connection', c => {
     if (ready) { c.on('open', () => c.close()); return; } // oturum doluyken yeni gelen alınmaz
+    if (bconn && bconn.peer === c.peer && pc) { c.on('open', () => c.close()); return; }
     if (bconn) { try { bconn.close(); } catch {} }      // yarım kalmış önceki deneme: yenisiyle değiştir
     if (pc) { try { pc.onconnectionstatechange = pc.oniceconnectionstatechange = null; if (dc) dc.onopen = dc.onclose = dc.onmessage = null; pc.close(); } catch {} }
     stage(0); stage(30, 'Biri bağlanıyor…'); if (navigator.vibrate) try { navigator.vibrate(80); } catch {}
@@ -296,7 +299,8 @@ let sigQ = Promise.resolve(), pendIce = [];
 const onSignal = m => (sigQ = sigQ.then(() => handleSignal(m)).catch(e => console.warn(e)));
 async function handleSignal(m) {
   if (!pc) return;
-  if (m.t === 'ice') { if (pc.remoteDescription) { try { await pc.addIceCandidate(m.c); } catch {} } else pendIce.push(m.c); return; }
+  if (m.t === 'ice') { const t = (/ typ (\w+)/.exec(m.c.candidate || '') || [])[1] || 'x'; cand.r[t] = (cand.r[t] || 0) + 1;
+    if (pc.remoteDescription) { try { await pc.addIceCandidate(m.c); } catch {} } else pendIce.push(m.c); return; }
   const d = m.d, collision = d.type === 'offer' && (makingOffer || pc.signalingState !== 'stable');
   if (!polite && collision) return;
   await pc.setRemoteDescription(d); stage(60, 'Anahtarlar değiştirildi');
@@ -647,8 +651,9 @@ function startJoin(pre) {
   i.oninput = go;
   if (pre) { i.value = pre; go(); } else i.focus();
 }
+const diag = () => '[ben: ' + Object.entries(cand.l).map(e => e.join(' ')).join(', ') + ' | karşı: ' + Object.entries(cand.r).map(e => e.join(' ')).join(', ') + ']';
 function watchFail() {
-  setTimeout(() => { if (!ready && pc && $('#s-setup').classList.contains('act')) st.msg('Takıldı: «' + curTxt + '» aşamasında (' + curP + '%). Farklı bir ağ deneyip (mesela biri mobil veri) baştan başlayın.'); const b = $('#pb'); b && b.classList.remove('w'); }, 20000);
+  setTimeout(() => { if (!ready && pc && $('#s-setup').classList.contains('act')) st.msg('Takıldı: «' + curTxt + '» aşamasında (' + curP + '%). ' + diag() + ' Farklı bir ağ deneyip (mesela biri mobil veri) baştan başlayın.'); const b = $('#pb'); b && b.classList.remove('w'); }, 20000);
 }
 function resetPeer() {
   dropBroker(); closedByUs = true; clearTimeout(failT);
