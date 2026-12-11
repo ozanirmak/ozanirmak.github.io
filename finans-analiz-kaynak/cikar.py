@@ -215,7 +215,7 @@ def etiketler(metin):
 ANMA = {"XU100": r"bist|xu100|borsa istanbul|hisse piyasa", "XAUUSD": r"\baltın\b|altın fiyat|altın piyasa|\bons\b|xau|değerli maden",
         "USDTRY": r"dolar/tl|usd/?try|dolar/türk|dolar kuru|\bkur\b", "EURUSD": r"eur/?usd|parite|euro/dolar",
         "BRENT": r"brent|petrol", "FAIZ": r"faiz|tahvil|ppk|getiri eğrisi"}
-YUZDE_KEL = r"bekl|potansiyel|getiri|yüksel|artış|düş|geril|değer kazan|değer kayb|prim|iskonto"
+YUZDE_KEL = r"bekl|potansiyel|öngör|tahmin|hedefl|olası|ebil|abil|ecek|acak|iskonto"
 
 
 def anmalar(metin, cl):
@@ -245,6 +245,8 @@ def yuzde_beklenti(cl):
             pencere = lc[max(0, m.start() - 60): m.end() + 60]
             if not re.search(YUZDE_KEL, pencere):
                 continue
+            if re.search(r"(etti|ettik|oldu|gösterdi|kapattı|tamamladı|geriledi|yükseldi|düştü|kazandı|kaybetti)\b", pencere):
+                continue  # gecmis hareket, beklenti degil
             neg = re.search(r"düş|geril|kayb|iskonto|aşağı", pencere) and not re.search(r"yüksel|artış|kazan|potansiyel", pencere)
             varlik = next((k for k, p in ANMA.items() if re.search(p, lc)), None)
             kodm = [k for k in re.findall(r"\b" + KOD + r"\b", c) if k not in YASAK]

@@ -38,9 +38,18 @@ def yahoo(sembol, aralik="1y"):
 
 
 def getiri(seri, gun):
-    if len(seri) <= gun:
+    """gun: islem gunu sayisi (1, 5, 21, 250) -> takvim gunune cevrilip tarihe gore aranir (seyrek seriler icin)."""
+    if len(seri) < 2:
         return None
-    return round((seri[-1][1] / seri[-1 - gun][1] - 1) * 100, 2)
+    if gun == 1:
+        return round((seri[-1][1] / seri[-2][1] - 1) * 100, 2)
+    takvim = {5: 7, 21: 30, 250: 365}.get(gun, gun)
+    son = dt.date.fromisoformat(seri[-1][0][:10])
+    hedef = (son - dt.timedelta(days=takvim)).isoformat()
+    onceki = [x for x in seri if x[0][:10] <= hedef]
+    if not onceki or (son - dt.date.fromisoformat(onceki[-1][0][:10])).days > takvim + 10:
+        return None
+    return round((seri[-1][1] / onceki[-1][1] - 1) * 100, 2)
 
 
 def ytd(seri):
@@ -96,6 +105,20 @@ def imf_altin():
     return out
 
 
+def bis(akis, anahtar):
+    """BIS SDMX API (guncel); olmazsa DBnomics yedegi."""
+    try:
+        t = c.get(f"https://stats.bis.org/api/v2/data/dataflow/BIS/{akis}/1.0/{anahtar}",
+                  params={"startPeriod": f"{dt.date.today().year - 3}-01", "format": "csv"}).text
+        rows = list(csv.DictReader(io.StringIO(t)))
+        out = sorted([r["TIME_PERIOD"][:7], float(r["OBS_VALUE"])] for r in rows if r.get("OBS_VALUE") not in (None, "", "NaN"))
+        if out:
+            return out
+    except Exception as e:
+        log(f"BIS doğrudan alınamadı ({akis}): {type(e).__name__}")
+    return dbnomics([anahtar], f"BIS/{akis}").get(anahtar, [])
+
+
 def merkez_bankalari():
     veri = imf_altin()
     satir = []
@@ -104,6 +127,9 @@ def merkez_bankalari():
         if len(s) < 13:
             continue
         ton = lambda v: round(v / 1e6 * TON, 1)
+        if ton(s[-1][1]) > 9000 or abs(ton(s[-1][1]) - ton(s[-13][1])) > 400:
+            log(f"merkez bankaları: {ad} birim tutarsız, atlandı")
+            continue
         son = s[-1]
         yil, ay = son[0].split("-M") if "-M" in son[0] else son[0].split("-")
         hedef = f"{int(yil) - 1}-{ay}"
@@ -166,9 +192,8 @@ def ana():
         ("doviz", "kurlar", lambda: (lambda u, e, g: {"USDTRY": ozet(u), "EURTRY": ozet(e), "GBPTRY": ozet(g),
                                                      "SEPET": ozet([[d, round((dict(u)[d] + dict(e)[d]) / 2, 4)] for d, _ in u if d in dict(e)])})(
             yahoo("TRY=X", "2y"), yahoo("EURTRY=X", "2y"), yahoo("GBPTRY=X", "2y"))),
-        ("doviz", "makro", lambda: {"politika_faizi": dbnomics(["M.TR"], "BIS/WS_CBPOL").get("M.TR", [])[-24:],
-                                    "enflasyon": dbnomics(["M.TR.771"], "BIS/WS_LONG_CPI").get("M.TR.771", [])[-24:],
-                                    "kaynak": "BIS (DBnomics)"}),
+        ("doviz", "makro", lambda: {"politika_faizi": bis("WS_CBPOL", "M.TR")[-24:], "enflasyon": bis("WS_LONG_CPI", "M.TR.771")[-24:],
+                                    "kaynak": "BIS (Uluslararası Ödemeler Bankası)"}),
     ]
     tamam = 0
     for i, (bolum, ad, f) in enumerate(adimlar, 1):

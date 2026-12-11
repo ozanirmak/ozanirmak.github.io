@@ -165,7 +165,8 @@ function derinlik(p) {
     if (Object.keys(K).length) h += `<section class="b-kart b-genis"><h4>Kur panosu</h4><div class="b-kurlar">${[["USDTRY", "Dolar/TL"], ["EURTRY", "Euro/TL"], ["GBPTRY", "Sterlin/TL"], ["SEPET", "Sepet (½$ + ½€)"]].filter(([k]) => K[k]).map(([k, a]) => `<div><h6>${a}</h6><b class="mono">${fmt(K[k].deger, 4)}</b>${donemler(K[k])}${miniCizgi(K[k].seri, 50)}</div>`).join("")}</div></section>`;
     const M = D.makro || {}, pf = (M.politika_faizi || []).slice(-1)[0], enf = (M.enflasyon || []).slice(-1)[0];
     h += `<div class="b-dort">`;
-    if (pf && enf) h += metrik("TL'nin reel faizi", dgs(pf[1] - enf[1], "puan"), `Politika faizi %${fmt(pf[1], 2)} (${esc(pf[0])}) · yıllık TÜFE %${fmt(enf[1], 2)} (${esc(enf[0])})`, miniCizgi((M.politika_faizi || []).map((x, i) => [x[0], x[1] - (((M.enflasyon || [])[i] || [0, 0])[1])]), 70, "#5B8CFF"), "Politika faizi ile enflasyon farkı. Pozitif ve yükselen reel faiz TL'yi destekler. Kaynak: IMF.");
+    const taze = x => x && (new Date() - new Date(x[0] + "-15")) / 864e5 < 200;
+    if (taze(pf) && taze(enf)) h += metrik("TL'nin reel faizi", dgs(pf[1] - enf[1], "puan"), `Politika faizi %${fmt(pf[1], 2)} (${esc(pf[0])}) · yıllık TÜFE %${fmt(enf[1], 2)} (${esc(enf[0])})`, miniCizgi((M.politika_faizi || []).map((x, i) => [x[0], x[1] - (((M.enflasyon || [])[i] || [0, 0])[1])]), 70, "#5B8CFF"), "Politika faizi ile enflasyon farkı. Pozitif ve yükselen reel faiz TL'yi destekler. Kaynak: IMF.");
     if (K.USDTRY && K.USDTRY.yb != null) h += metrik("Kurdaki yıllık tempo", dgs(K.USDTRY.yb), "Dolar/TL'nin yılbaşından bu yana değişimi", "", pf ? `Politika faizi %${fmt(pf[1], 2)} iken TL mevduatın kur artışına göre avantajını gösterir.` : "");
     if (BG.altin && BG.altin.dolar_endeksi) h += metrik("Dolar endeksi (DXY)", fmt(BG.altin.dolar_endeksi.deger, 2), donemler(BG.altin.dolar_endeksi), miniCizgi(BG.altin.dolar_endeksi.seri), "Doların dünya paralarına karşı gücü.");
     h += `</div>`;
