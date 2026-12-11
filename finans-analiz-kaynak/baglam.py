@@ -64,10 +64,11 @@ def fred(kod):
     return out
 
 
-def dbnomics(seri_kodlari):
-    """IMF IFS serileri; sozluk {kod: [[YYYY-MM, deger], ...]}"""
+def dbnomics(seri_kodlari, kaynak="IMF/IFS"):
+    """DBnomics serileri; sozluk {seri_kodu: [[YYYY-MM, deger], ...]}"""
     out = {}
-    j = c.get("https://api.db.nomics.world/v22/series/IMF/IFS", params={"series_ids": ",".join(seri_kodlari), "observations": "1", "format": "json"}).json()
+    j = c.get("https://api.db.nomics.world/v22/series", params={"series_ids": ",".join(f"{kaynak}/{k}" for k in seri_kodlari),
+                                                              "observations": "1", "format": "json", "limit": 1000}).json()
     for d in j.get("series", {}).get("docs", []):
         per, val = d.get("period", []), d.get("value", [])
         out[d["series_code"]] = [[p, v] for p, v in zip(per, val) if isinstance(v, (int, float))]
@@ -90,6 +91,7 @@ def merkez_bankalari():
                       "degisim_12a": round(ton(son[1]) - ton(bir_yil[1]), 1),
                       "seri": [[p, ton(v)] for p, v in s[-24:]]})
     satir.sort(key=lambda x: -x["degisim_12a"])
+    log(f"merkez bankaları: {len(satir)} ülke, son dönemler: {sorted({x['donem'] for x in satir})[-3:]}")
     return {"ulkeler": satir, "toplam_12a": round(sum(x["degisim_12a"] for x in satir), 1),
             "kaynak": "IMF Uluslararası Finansal İstatistikler (DBnomics)"}
 
@@ -125,15 +127,16 @@ def ana():
         ("altin", "reel_faiz", lambda: ozet(fred("DFII10")[-500:], 250) | {"kaynak": "FRED DFII10"}),
         ("altin", "dolar_endeksi", lambda: ozet(yahoo("DX-Y.NYB", "2y"))),
         ("borsa", "vix", lambda: ozet(yahoo("^VIX", "1y"))),
-        ("borsa", "sektorler", lambda: [{"kod": k, "ad": ad, **{x: y for x, y in ozet(yahoo(k + ".IS", "2y"), 60).items() if x != "seri"}}
+        ("borsa", "sektorler", lambda: [{"kod": k, "ad": ad, **{x: y for x, y in ozet(yahoo(k + ".IS", "1y"), 60).items() if x != "seri"}}
                                         for k, ad in SEKTOR.items()]),
         ("borsa", "usd_bist", lambda: (lambda b, u: ozet([[d, round(b[d] / u[d], 2)] for d in sorted(b) if d in u], 250))(
             dict(yahoo("XU100.IS", "2y")), dict(yahoo("TRY=X", "2y")))),
         ("doviz", "kurlar", lambda: (lambda u, e, g: {"USDTRY": ozet(u), "EURTRY": ozet(e), "GBPTRY": ozet(g),
                                                      "SEPET": ozet([[d, round((dict(u)[d] + dict(e)[d]) / 2, 4)] for d, _ in u if d in dict(e)])})(
             yahoo("TRY=X", "2y"), yahoo("EURTRY=X", "2y"), yahoo("GBPTRY=X", "2y"))),
-        ("doviz", "makro", lambda: (lambda d: {"politika_faizi": d.get("M.TR.FPOLM_PA", [])[-24:], "enflasyon": d.get("M.TR.PCPI_PC_CP_A_PT", [])[-24:],
-                                              "kaynak": "IMF IFS (DBnomics)"})(dbnomics(["M.TR.FPOLM_PA", "M.TR.PCPI_PC_CP_A_PT"]))),
+        ("doviz", "makro", lambda: {"politika_faizi": dbnomics(["M.TR"], "BIS/WS_CBPOL").get("M.TR", [])[-24:],
+                                    "enflasyon": dbnomics(["M.TR.771"], "BIS/WS_LONG_CPI").get("M.TR.771", [])[-24:],
+                                    "kaynak": "BIS (DBnomics)"}),
     ]
     tamam = 0
     for i, (bolum, ad, f) in enumerate(adimlar, 1):
