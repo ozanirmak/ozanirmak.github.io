@@ -333,3 +333,4 @@ body[data-g="bugun"] .kpi{display:none}
 .b-kurlar h6{font-size:11px;color:var(--soluk);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
 .b-kurlar>div>b{font-size:22px;font-weight:600;display:block;margin-bottom:4px}
 @media (max-width:980px){.b-kurlar{grid-template-columns:1fr 1fr}.b-mb{grid-template-columns:92px 1fr 80px}.b-mb small{display:none}}
+.b-mb.b-kars{grid-template-columns:110px 1fr 80px}

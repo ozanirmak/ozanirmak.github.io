@@ -141,7 +141,8 @@ function derinlik(p) {
   if (p === "altin") {
     h += merkezBankalari(A.merkez_bankalari);
     h += `<div class="b-dort">`;
-    if (A.etf) h += metrik("Altın ETF'lerinin kasası", fmt(A.etf.ton, 1) + " ton", `30 gün <b class="${renkS(A.etf.degisim_30g)}">${dgs(A.etf.degisim_30g, "ton")}</b> · yılbaşından <b class="${renkS(A.etf.degisim_yb)}">${dgs(A.etf.degisim_yb, "ton")}</b>`, miniCizgi(A.etf.seri), "Dünyanın en büyük altın fonu SPDR GLD'nin tuttuğu fiziki altın. Artış, yatırımcı talebinin işaretidir.");
+    if ((A.karsilastirma || []).length) { const k = A.karsilastirma, mx = Math.max(1, ...k.map(x => Math.abs(x.yb || 0)));
+      h += `<section class="b-kart b-metrik"><h4>Yılbaşından beri kim kazandırdı</h4>${k.slice().sort((a, b) => (b.yb || 0) - (a.yb || 0)).map(x => `<div class="b-mb b-kars"><span>${esc(x.ad)}</span><span class="b-mb-bar"><i class="${(x.yb || 0) >= 0 ? "d" : "r"}" style="width:${Math.abs(x.yb || 0) / mx * 100}%"></i></span><b class="mono ${renkS(x.yb)}">${dgs(x.yb)}</b></div>`).join("")}<p class="b-not">Getiriler aynı başlangıçtan (yılbaşı) hesaplanır; gram altın, ons ile dolar kurunun birlikte etkisini taşır.</p></section>`; }
     if (A.altin_gumus) h += metrik("Altın / gümüş oranı", fmt(A.altin_gumus.deger, 1), donemler(A.altin_gumus), miniCizgi(A.altin_gumus.seri, 70, "#FFA028"), "1 ons altınla kaç ons gümüş alınacağı. Oran yüksekse altın gümüşe göre pahalıdır.");
     if (A.reel_faiz) h += metrik("ABD 10 yıllık reel faiz", "%" + fmt(A.reel_faiz.deger, 2), `1 ay ${dgs(A.reel_faiz.deger - (A.reel_faiz.seri[A.reel_faiz.seri.length - 22] || [0, A.reel_faiz.deger])[1], "puan")}`, miniCizgi(A.reel_faiz.seri, 70, "#5B8CFF"), "Enflasyondan arındırılmış faiz. Reel faiz düşerken getirisi olmayan altın genelde güçlenir.");
     if (A.dolar_endeksi) h += metrik("Dolar endeksi (DXY)", fmt(A.dolar_endeksi.deger, 2), donemler(A.dolar_endeksi), miniCizgi(A.dolar_endeksi.seri), "Doların güçlenmesi ons altını genelde baskılar.");
