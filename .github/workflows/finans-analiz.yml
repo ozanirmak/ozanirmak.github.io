@@ -17,7 +17,7 @@ concurrency:
 jobs:
   topla:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -31,7 +31,7 @@ jobs:
         env:
           MAKS_YENI: ${{ github.event.inputs.maks || '60' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          LLM_GERI: ${{ github.event.inputs.maks && '120' || '15' }}
+          LLM_GERI: ${{ github.event.inputs.maks && '40' || '15' }}
       - name: 2/5 Gun sonu fiyatlari
         run: python3 finans-analiz-kaynak/fiyat.py
         continue-on-error: true

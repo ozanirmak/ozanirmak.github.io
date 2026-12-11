@@ -228,7 +228,7 @@ def ana():
             except Exception as e:
                 print(f"  yapay zeka (geriye dönük) atlandı: {type(e).__name__} {str(e)[:300]}", flush=True)
             adim(n, len(aday), f"Gemini özet (geriye dönük) {r['kurum'][:24]}")
-            time.sleep(1)
+            time.sleep(4)
         print(f"Gemini: {ok}/{len(aday)} eski rapora özet eklendi", flush=True)
     tum = arsiv_yaz(yeni + eski)
     json.dump({"guncelleme": dt.datetime.now(dt.timezone(dt.timedelta(hours=3))).isoformat(timespec="minutes"),

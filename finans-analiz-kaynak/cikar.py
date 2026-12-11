@@ -270,6 +270,7 @@ def cikar(metin, tablolar=None):
 
 # ---- Istege bagli yapay zeka katmani (GEMINI_API_KEY varsa calisir) ----
 _MODEL = None
+_ADAYLAR = []
 
 
 def model_sec(anahtar):
@@ -289,7 +290,9 @@ def model_sec(anahtar):
         v = re.findall(r"(\d+(?:\.\d+)?)", n)
         return (float(v[0]) if v else 0, "preview" not in n, "latest" in n)
     adaylar.sort(key=anahtar_f, reverse=True)
-    _MODEL = adaylar[0] if adaylar else "gemini-flash-latest"
+    # en yeni model ucretsiz kotada cok kisitli; ikinci en yeni flash daha genis kota ve daha az 503 verir
+    _ADAYLAR[:] = adaylar[1:] + adaylar[:1] if len(adaylar) > 1 else adaylar
+    _MODEL = _ADAYLAR[0] if _ADAYLAR else "gemini-flash-latest"
     print(f"  Gemini modeli: {_MODEL} (adaylar: {', '.join(adaylar[:4])})", flush=True)
     return _MODEL
 
@@ -315,13 +318,27 @@ def llm_cikar(metin, anahtar, model=None):
              "hedefler: BIST hisse kodu, TL hedef fiyat ve tavsiye (Al/Endeks Üstü=AL, Tut/Nötr/Endekse Paralel=TUT, Sat/Endeks Altı=SAT, belirtilmemişse YOK). "
              "seviyeler: XU100 (BIST 100), XAUUSD (ons altın, dolar), USDTRY için destek/direnç. Metinde olmayan sayı yazma. "
              "ozet: raporun ana görüşünü kendi cümlenle en fazla 25 kelimeyle yaz, metinden cümle kopyalama.\n\n" + parca)
+    import time
+    global _MODEL
     model = model or model_sec(anahtar)
-    r = httpx.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={anahtar}",
-                   json={"contents": [{"parts": [{"text": istem}]}],
-                         "generationConfig": {"responseMimeType": "application/json", "responseSchema": sema, "temperature": 0}},
-                   timeout=60)
+    for deneme in range(4):
+        r = httpx.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={anahtar}",
+                       json={"contents": [{"parts": [{"text": istem}]}],
+                             "generationConfig": {"responseMimeType": "application/json", "responseSchema": sema, "temperature": 0}},
+                       timeout=90)
+        if r.status_code == 200:
+            break
+        if r.status_code == 429:
+            m = re.search(r'"retryDelay":\s*"(\d+)', r.text)
+            time.sleep(min(int(m.group(1)) + 1 if m else 20, 45))
+        elif r.status_code in (500, 503) and len(_ADAYLAR) > 1:
+            i = _ADAYLAR.index(model) if model in _ADAYLAR else -1
+            model = _MODEL = _ADAYLAR[(i + 1) % len(_ADAYLAR)]
+            time.sleep(3)
+        else:
+            break
     if r.status_code != 200:
-        raise RuntimeError(f"Gemini {r.status_code}: {r.text[:300]}")
+        raise RuntimeError(f"Gemini {r.status_code}: {r.text[:200]}")
     veri = json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
     sayilar = {sayi(n) for n in re.findall(NUM, metin)} - {None}
     var = lambda v: any(abs(v - s) < 0.006 for s in sayilar)
