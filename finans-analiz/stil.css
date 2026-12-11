@@ -290,11 +290,11 @@ body[data-g="bugun"] .kpi{display:none}
 .b-sonuc{grid-column:1/-1;font-size:13px;color:var(--amber);min-height:1em}
 .profil-sec{position:fixed;inset:0;z-index:80;background:radial-gradient(800px 500px at 50% 0%,rgba(255,160,40,.12),transparent),rgba(5,7,10,.96);display:grid;place-items:center;padding:20px;overflow:auto}
 .profil-sec[hidden]{display:none}
-.ps-ic{max-width:760px;text-align:center}
+.ps-ic{max-width:900px;text-align:center}
 .ps-ic .logo{margin:0 auto 18px;width:46px;height:46px;font-size:15px}
 .ps-ic h2{font-size:30px;letter-spacing:-.02em;margin-bottom:8px}
 .ps-ic>p{color:var(--soluk);margin-bottom:26px}
-.ps-kartlar{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.ps-kartlar{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
 .ps-kartlar button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:18px;border-radius:16px;background:var(--panel);border:1px solid var(--cizgi2);cursor:pointer;color:inherit;transition:.15s}
 .ps-kartlar button:hover{border-color:var(--amber);transform:translateY(-2px);box-shadow:0 14px 34px -18px rgba(255,160,40,.6)}
 .ps-kartlar i{font-style:normal;font-size:22px;color:var(--amber)}
@@ -334,3 +334,9 @@ body[data-g="bugun"] .kpi{display:none}
 .b-kurlar>div>b{font-size:22px;font-weight:600;display:block;margin-bottom:4px}
 @media (max-width:980px){.b-kurlar{grid-template-columns:1fr 1fr}.b-mb{grid-template-columns:92px 1fr 80px}.b-mb small{display:none}}
 .b-mb.b-kars{grid-template-columns:110px 1fr 80px}
+.b-tahmin{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:8px}
+.b-tahmin>div{background:var(--yuk);border:1px solid var(--cizgi);border-radius:12px;padding:14px}
+.b-tahmin h6{font-size:11px;color:var(--soluk);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
+.b-tahmin b{font-size:24px;font-weight:600;margin-right:8px}.b-tahmin em{font-style:normal;font-family:var(--mono);font-size:13px}
+.b-tahmin small{display:block;color:var(--silik);font-size:11.5px;margin-top:4px}
+.b-alt-bas{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--silik);margin:16px 0 4px}

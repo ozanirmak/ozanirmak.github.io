@@ -463,6 +463,13 @@ def gunluk_yaz(R, F, ana_seri, hisse, rev, konsensus, ayrisma):
         gram = [[x[0], round(x[4] * kur[x[0]] / 31.1035, 2)] for x in ons if x[0] in kur][-90:]
         if len(gram) > 1:
             out["varliklar"]["XAUUSD"]["gram"] = {"fiyat": gram[-1][1], "degisim": round((gram[-1][1] / gram[-2][1] - 1) * 100, 2), "seri": gram}
+    tah = {}
+    for r in sorted(R, key=lambda r: r["t"] or "", reverse=True):
+        if (r["t"] or "")[:10] < (dt.date.fromisoformat(gunler[0]) - dt.timedelta(days=90)).isoformat() if gunler else True:
+            continue
+        for x in r.get("dolar_tahmin") or []:
+            tah.setdefault((r["kurum"], x["ufuk"]), {"kurum": r["kurum"], "ufuk": x["ufuk"], "deger": x["deger"], "t": r["t"], "id": r["id"]})
+    out["dolar_tahminleri"] = sorted(tah.values(), key=lambda x: x["t"], reverse=True)[:20]
     son7 = [x for x in rev if x["t"][:10] >= (dt.date.fromisoformat(gunler[0]) - dt.timedelta(days=7)).isoformat()] if gunler else []
     out["borsa"] = {"yukselen": sorted([x for x in son7 if x["degisim"] > 0], key=lambda x: -x["degisim"])[:8],
                     "dusen": sorted([x for x in son7 if x["degisim"] < 0], key=lambda x: x["degisim"])[:8],

@@ -4,6 +4,7 @@ const PROFIL = {
   altin: {ad: "Altın", v: "XAUUSD", ikon: "◉", alt: "Ons ve gram altın, kurumların ortak görüşü"},
   borsa: {ad: "Borsa", v: "XU100", ikon: "▤", alt: "BIST 100, izleme listen, hedef revizyonları"},
   doviz: {ad: "Döviz", v: "USDTRY", ikon: "₺", alt: "Dolar/TL için destek, direnç ve yön"},
+  faiz: {ad: "Faiz", v: null, ikon: "%", alt: "Politika faizi, enflasyon beklentisi, reel getiri"},
   hepsi: {ad: "Hepsi", v: null, ikon: "✦", alt: "Üç piyasanın özeti tek ekranda"}
 };
 const sakla = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -134,6 +135,42 @@ function merkezBankalari(m) {
     <div class="b-mb-l"><h6>En çok alanlar</h6>${alici.map(satir).join("")}${satici.length ? `<h6>Azaltanlar</h6>${satici.map(satir).join("")}` : ""}${tr && !alici.includes(tr) && !satici.includes(tr) ? `<h6>Türkiye</h6>${satir(tr)}` : ""}</div>
     <p class="b-not">Rezervler IMF'e bildirilen resmî verilerdir; ülkeler 1–3 ay gecikmeli raporlar. Son dönem: ${esc(l[0].donem)}.</p></section>`;
 }
+function dolarTahmin(D, K) {
+  const P = D.pka || {}, simdi = K.USDTRY ? K.USDTRY.deger : (GN.varliklar.USDTRY || {}).fiyat, kt = GN.dolar_tahminleri || [];
+  if (!(P.kur || []).length && !kt.length) return "";
+  const fark = v => simdi ? `<em class="${v >= simdi ? "r" : "d"}">${dgs((v / simdi - 1) * 100)}</em>` : "";
+  return `<section class="b-kart b-genis"><h4>Dolar/TL için tahminler <span class="not">bugünkü kur ${fmt(simdi, 2)} ₺'ye göre</span></h4>
+    ${(P.kur || []).length ? `<div class="b-tahmin">${P.kur.map(x => `<div><h6>TCMB anketi · ${esc(x.ufuk)}</h6><b class="mono">${fmt(x.simdi, 2)} ₺</b>${fark(x.simdi)}<small>önceki ankette ${fmt(x.onceki, 2)} ₺</small></div>`).join("")}</div>
+      <p class="b-not">${esc(P.kaynak || "")}${P.donem ? " · " + esc(P.donem) : ""}: bankalar, finans kuruluşları ve reel sektör temsilcilerinin ortalama beklentisi.</p>` : ""}
+    ${kt.length ? `<h6 class="b-alt-bas">Aracı kurum raporlarındaki tahminler</h6>${kt.slice(0, 8).map(x => `<button class="b-gorus" data-rid="${esc(x.id)}"><span class="b-yon yukari">₺</span><span class="b-g-ic"><b>${esc(x.kurum)}</b><small>${esc(x.ufuk)} · ${gunAd(gun(x.t))}</small></span><span class="b-g-y mono">${fmt(x.deger, 2)} ₺</span></button>`).join("")}` : `<p class="b-not">Aracı kurum raporlarında açık kur tahmini yakalandıkça burada listelenir.</p>`}</section>`;
+}
+
+function faizEkrani() {
+  const D = (BG && BG.doviz) || {}, M = D.makro || {}, P = D.pka || {}, A = (BG && BG.altin) || {};
+  const pf = (M.politika_faizi || []).slice(-1)[0], enf = (M.enflasyon || []).slice(-1)[0];
+  const e12 = (P.enflasyon || []).find(x => /12 ay/.test(x.ufuk)), eys = (P.enflasyon || []).find(x => /yıl sonu/.test(x.ufuk)), e24 = (P.enflasyon || []).find(x => /24 ay/.test(x.ufuk));
+  const pb = (P.faiz || [])[0], fg = (A.karsilastirma || []).find(x => /faiz/i.test(x.ad));
+  if (!pf) return `<div class="bos">Faiz verisi hazırlanıyor.</div>`;
+  const reel = enf ? pf[1] - enf[1] : null, ileri = e12 ? pf[1] - e12.simdi : null;
+  const cumle = `Politika faizi %${fmt(pf[1], 2)}.${pb ? ` Piyasa katılımcıları bu ayki toplantıda %${fmt(pb.simdi, 2)} bekliyor.` : ""}${enf ? ` Yıllık enflasyon %${fmt(enf[1], 1)} olduğu için TL'nin reel faizi ${dgs(reel, "puan")}.` : ""}${ileri != null ? ` 12 ay sonrası enflasyon beklentisine (%${fmt(e12.simdi, 1)}) göre ileriye dönük reel faiz ${dgs(ileri, "puan")}.` : ""}`;
+  let h = `<div class="b-izgara"><section class="b-kart b-hero"><div class="b-hero-ust"><div><h2>TCMB politika faizi</h2><small>${esc(pf[0])} · ${esc(M.kaynak || "")}</small></div></div>
+      <div class="b-fiyat"><span class="mono">%${fmt(pf[1], 2)}</span>${reel != null ? `<span class="b-deg ${reel > 0 ? "d" : "r"}">reel ${dgs(reel, "puan")}</span>` : ""}</div>
+      ${miniCizgi((M.politika_faizi || []).map(x => [x[0] + "-01", x[1]]), 90, "#FFA028")}
+      <div class="b-cumle"><h5>Günün özeti</h5><p>${esc(cumle)}</p></div></section>
+    <div class="b-yan">
+      ${metrik("Enflasyon beklentisi", e12 ? "%" + fmt(e12.simdi, 1) : "—", `<div class="b-don">${[eys, e12, e24].filter(Boolean).map(x => `<span>${esc(x.ufuk)} <b>%${fmt(x.simdi, 1)}</b></span>`).join("")}</div>`, "", `TCMB Piyasa Katılımcıları Anketi${P.donem ? ", " + esc(P.donem) : ""}. Gerçekleşen yıllık enflasyon: ${enf ? "%" + fmt(enf[1], 1) + " (" + esc(enf[0]) + ")" : "—"}.`)}
+      ${fg && fg.yb != null ? metrik("TL faizin yılbaşından getirisi", dgs(fg.yb), "Politika faiziyle günlük bileşik, vergi öncesi", "", "Mevduatta banka oranı ve stopaj nedeniyle net getiri bunun altında kalır.") : ""}
+    </div></div>`;
+  if ((A.karsilastirma || []).length) { const k = A.karsilastirma.filter(x => x.yb != null), mx = Math.max(1, ...k.map(x => Math.abs(x.yb)));
+    h += `<section class="b-kart b-genis"><h4>Faiz mi, altın mı, dolar mı, borsa mı? <span class="not">yılbaşından bugüne</span></h4>${k.slice().sort((a, b) => b.yb - a.yb).map(x => `<div class="b-mb b-kars${/faiz/i.test(x.ad) ? " tr" : ""}"><span>${esc(x.ad)}</span><span class="b-mb-bar"><i class="${x.yb >= 0 ? "d" : "r"}" style="width:${Math.abs(x.yb) / mx * 100}%"></i></span><b class="mono ${renkS(x.yb)}">${dgs(x.yb)}</b></div>`).join("")}<p class="b-not">TL faiz satırı politika faiziyle hesaplanan brüt getiridir; diğerleri piyasa fiyatlarıdır.</p></section>`; }
+  if ((P.buyume || []).length) h += `<div class="b-dort">${metrik("Büyüme beklentisi", P.buyume.map(x => `${esc(x.ufuk)}: %${fmt(x.simdi, 1)}`).join(" · "), "Piyasa katılımcılarının GSYH büyüme beklentisi", "", "")}${reelKart(M)}</div>`;
+  return h;
+}
+function reelKart(M) {
+  const s = (M.politika_faizi || []).map((x, i) => [x[0] + "-01", x[1] - (((M.enflasyon || [])[i] || [0, x[1]])[1])]);
+  return s.length > 2 ? metrik("Reel faizin seyri", dgs(s[s.length - 1][1], "puan"), "Politika faizi eksi yıllık enflasyon", miniCizgi(s, 70, "#5B8CFF"), "") : "";
+}
+
 function derinlik(p) {
   if (!BG) return "";
   const A = BG.altin || {}, B = BG.borsa || {}, D = BG.doviz || {};
@@ -162,6 +199,7 @@ function derinlik(p) {
   }
   if (p === "doviz") {
     const K = D.kurlar || {};
+    h += dolarTahmin(D, K);
     if (Object.keys(K).length) h += `<section class="b-kart b-genis"><h4>Kur panosu</h4><div class="b-kurlar">${[["USDTRY", "Dolar/TL"], ["EURTRY", "Euro/TL"], ["GBPTRY", "Sterlin/TL"], ["SEPET", "Sepet (½$ + ½€)"]].filter(([k]) => K[k]).map(([k, a]) => `<div><h6>${a}</h6><b class="mono">${fmt(K[k].deger, 4)}</b>${donemler(K[k])}${miniCizgi(K[k].seri, 50)}</div>`).join("")}</div></section>`;
     const M = D.makro || {}, pf = (M.politika_faizi || []).slice(-1)[0], enf = (M.enflasyon || []).slice(-1)[0];
     h += `<div class="b-dort">`;
@@ -179,7 +217,9 @@ function bugun() {
   if (!GN || !GN.varliklar) { kok.innerHTML = `<div class="bos">Günlük özet hazırlanıyor. Toplayıcı iş günlerinde 30 dakikada bir çalışır.</div>`; return; }
   const p = PROFIL[profil] ? profil : "hepsi";
   let govde = "";
-  if (p === "hepsi") {
+  if (p === "faiz") {
+    govde = faizEkrani();
+  } else if (p === "hepsi") {
     govde = `<div class="b-uclu">${["XAUUSD", "XU100", "USDTRY"].map(v => `<div class="b-mini" data-prof="${{XAUUSD: "altin", XU100: "borsa", USDTRY: "doviz"}[v]}">${hero(v, GN.varliklar[v], false)}${oylama(GN.varliklar[v])}</div>`).join("")}</div>
       ${gorusler({gorusler: [].concat(...["XAUUSD", "XU100", "USDTRY"].map(v => (GN.varliklar[v].gorusler || []).filter(g => g.beklenen != null))).sort((a, b) => Math.abs(b.beklenen) - Math.abs(a.beklenen))}, "Günün en net görüşleri")}`;
   } else {
