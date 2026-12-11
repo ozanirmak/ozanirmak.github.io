@@ -269,7 +269,32 @@ def cikar(metin, tablolar=None):
 
 
 # ---- Istege bagli yapay zeka katmani (GEMINI_API_KEY varsa calisir) ----
-def llm_cikar(metin, anahtar, model="gemini-2.5-flash"):
+_MODEL = None
+
+
+def model_sec(anahtar):
+    """Hesapta acik olan en yeni 'flash' modelini secer (model adlari zamanla degisiyor)."""
+    global _MODEL
+    import os, httpx
+    if _MODEL:
+        return _MODEL
+    if os.environ.get("GEMINI_MODEL"):
+        _MODEL = os.environ["GEMINI_MODEL"]
+        return _MODEL
+    j = httpx.get(f"https://generativelanguage.googleapis.com/v1beta/models?key={anahtar}&pageSize=200", timeout=30).json()
+    adaylar = [m["name"].split("/")[-1] for m in j.get("models", [])
+               if "generateContent" in m.get("supportedGenerationMethods", []) and "flash" in m["name"]
+               and not re.search(r"lite|image|tts|audio|live|thinking|exp", m["name"])]
+    def anahtar_f(n):
+        v = re.findall(r"(\d+(?:\.\d+)?)", n)
+        return (float(v[0]) if v else 0, "preview" not in n, "latest" in n)
+    adaylar.sort(key=anahtar_f, reverse=True)
+    _MODEL = adaylar[0] if adaylar else "gemini-flash-latest"
+    print(f"  Gemini modeli: {_MODEL} (adaylar: {', '.join(adaylar[:4])})", flush=True)
+    return _MODEL
+
+
+def llm_cikar(metin, anahtar, model=None):
     """Yalnizca anahtar kelime gecen cumleleri gonderir (token tasarrufu).
     Donen her sayi metinde aynen geciyorsa kabul edilir (uydurma korumasi)."""
     import json, httpx
@@ -290,6 +315,7 @@ def llm_cikar(metin, anahtar, model="gemini-2.5-flash"):
              "hedefler: BIST hisse kodu, TL hedef fiyat ve tavsiye (Al/Endeks Üstü=AL, Tut/Nötr/Endekse Paralel=TUT, Sat/Endeks Altı=SAT, belirtilmemişse YOK). "
              "seviyeler: XU100 (BIST 100), XAUUSD (ons altın, dolar), USDTRY için destek/direnç. Metinde olmayan sayı yazma. "
              "ozet: raporun ana görüşünü kendi cümlenle en fazla 25 kelimeyle yaz, metinden cümle kopyalama.\n\n" + parca)
+    model = model or model_sec(anahtar)
     r = httpx.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={anahtar}",
                    json={"contents": [{"parts": [{"text": istem}]}],
                          "generationConfig": {"responseMimeType": "application/json", "responseSchema": sema, "temperature": 0}},
