@@ -24,6 +24,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q httpx pymupdf
+      - name: 0/5 Cikarim testleri
+        run: python3 finans-analiz-kaynak/test_cikar.py
       - name: 1/5 Raporlari topla ve isle
         run: python3 finans-analiz-kaynak/toplayici.py
         env:
