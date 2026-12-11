@@ -1,9 +1,0 @@
-name: Finans analiz tani
-on: workflow_dispatch
-jobs:
-  tani:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: pip install -q httpx pymupdf
-      - run: python3 finans-analiz-kaynak/tani.py

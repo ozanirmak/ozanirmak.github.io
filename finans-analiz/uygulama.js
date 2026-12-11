@@ -6,16 +6,34 @@ const medyan = a => { if (!a.length) return null; const s = [...a].sort((x, y) =
 const gun = t => (t || "").slice(0, 10);
 const VARLIK = {XU100: ["BIST 100", 0], XAUUSD: ["Ons Altın ($)", 0], USDTRY: ["USD/TRY", 2]};
 const AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
-const gunAd = d => { const [y, m, g] = d.split("-"); return `${+g} ${AYLAR[+m - 1]} ${y}`; };
+const gunAd = d => { if (!d) return "—"; const [y, m, g] = d.split("-"); return `${+g} ${AYLAR[+m - 1]} ${y}`; };
+const TR = {"ı":"i","İ":"i","ş":"s","Ş":"s","ğ":"g","Ğ":"g","ü":"u","Ü":"u","ö":"o","Ö":"o","ç":"c","Ç":"c"};
+const slug = s => String(s || "").replace(/[ıİşŞğĞüÜöÖçÇ]/g, c => TR[c]).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "diger";
+const kurumLink = k => `<a class="ilink" href="kurum/${slug(k)}/">${esc(k)}</a>`;
+const hisseLink = h => `<a class="ilink" href="hisse/${encodeURIComponent(h)}/">${esc(h)}</a>`;
+const al = u => fetch(u + "?t=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
+const sonKapanis = seri => seri && seri.length ? seri[seri.length - 1][seri[0].length - 1] : null;
+let FY = null, KR = null, SN = null, arsivYuklendi = false;
 let R = [], META = {}, F = {tur: "", etiket: "", kurum: "", gun: 7, ara: ""}, sayfa = 60, sirala = {k: "n", y: -1};
 
 async function yukle() {
   const v = "?t=" + Date.now();
-  try {
-    [R, META] = await Promise.all([fetch("data/raporlar.json" + v).then(r => r.json()), fetch("data/meta.json" + v).then(r => r.json())]);
-  } catch { R = []; META = {}; }
+  const [r, m, fy, kr, sn] = await Promise.all(["raporlar", "meta", "fiyatlar", "karne", "sinyaller"].map(a => al("data/" + a + ".json")));
+  R = Array.isArray(r) ? r : []; META = m || {}; FY = fy; KR = kr; SN = sn; arsivYuklendi = false;
+  if (F.gun === 0) await arsivYukle(true);
   $("#guncel").textContent = META.guncelleme ? "Güncelleme " + META.guncelleme.slice(11, 16) + " · " + gunAd(META.guncelleme.slice(0, 10)) : "Veri bekleniyor";
-  filtreKur(); kpi(); akis(); seviyeler(); hedefler(); kurumlar();
+  filtreKur(); kpi(); akis(); seviyeler(); hedefler(); kurumlar(); sinyaller(); karne();
+}
+
+async function arsivYukle(sessiz) {
+  if (arsivYuklendi) return; arsivYuklendi = true;
+  const idx = await al("data/arsiv/index.json");
+  if (!Array.isArray(idx) || !idx.length) return;
+  const aylar = await Promise.all(idx.map(a => al(`data/arsiv/${a}.json`)));
+  const m = new Map(R.map(x => [x.id, x]));
+  aylar.forEach(l => (l || []).forEach(x => { if (!m.has(x.id)) m.set(x.id, x); }));
+  R = [...m.values()].sort((a, b) => (b.t || "").localeCompare(a.t || ""));
+  if (!sessiz) { filtreKur(); akis(); kurumlar(); }
 }
 
 function sonGun() { return R.length ? gun(R[0].t) : new Date().toISOString().slice(0, 10); }
@@ -45,7 +63,7 @@ function filtreKur() {
   cip("#f-tur", turler.map(t => [t, t]), "tur");
   cip("#f-etiket", Object.keys(et).sort((a, b) => et[b] - et[a]).map(t => [t, t]), "etiket");
   $("#f-gun").innerHTML = [[1, "Bugün"], [7, "7 gün"], [30, "30 gün"], [0, "Tümü"]].map(([v, ad]) => `<button class="cip${F.gun === v ? " secili" : ""}" data-v="${v}">${ad}</button>`).join("");
-  $("#f-gun").onclick = e => { const b = e.target.closest(".cip"); if (!b) return; F.gun = +b.dataset.v; sayfa = 60; filtreKur(); akis(); };
+  $("#f-gun").onclick = async e => { const b = e.target.closest(".cip"); if (!b) return; F.gun = +b.dataset.v; sayfa = 60; filtreKur(); akis(); if (F.gun === 0) await arsivYukle(); };
   const kurumlar = Object.entries(say(r => r.kurum)).sort((a, b) => a[0].localeCompare(b[0], "tr"));
   $("#f-kurum").innerHTML = `<option value="">Tüm kurumlar (${kurumlar.length})</option>` + kurumlar.map(([k, n]) => `<option value="${esc(k)}"${F.kurum === k ? " selected" : ""}>${esc(k)} · ${n}</option>`).join("");
 }
@@ -63,18 +81,24 @@ function tonMini(t) {
   return `<span class="tonmini" title="Ton ${t}"><i style="${t >= 0 ? "left:50%" : `left:${50 - w}%`};width:${w}%;background:${c}"></i></span>`;
 }
 
+function hisseSeviye(hs) {
+  const l = Object.entries(hs || {}); if (!l.length) return "";
+  const sat = l.slice(0, 12).map(([k, v]) => `<tr><td class="kod">${hisseLink(k)}</td><td class="n d">${(v.destek || []).map(x => fmt(x, 2)).join(" / ") || "—"}</td><td class="n r">${(v.direnc || []).map(x => fmt(x, 2)).join(" / ") || "—"}</td><td class="n">${fmt(v.kapanis, 2)}</td></tr>`).join("");
+  return `<details class="hs"><summary>${l.length} hisse için destek/direnç${l.length > 12 ? " · ilk 12" : ""}</summary><div class="tablo-sar"><table class="tablo mini"><thead><tr><th>Hisse</th><th class="n">Destek</th><th class="n">Direnç</th><th class="n">Kapanış</th></tr></thead><tbody>${sat}</tbody></table></div></details>`;
+}
+
 function kartHtml(r) {
   const olc = [];
   for (const [k, v] of Object.entries(r.seviyeler || {})) {
     const [ad, d] = VARLIK[k] || [k, 0];
     olc.push(`<span class="olcu"><span class="ad">${ad}</span>${v.destek ? `<span class="mono d">D ${v.destek.map(x => fmt(x, d)).join(" / ")}</span>` : ""}${v.direnc ? `<span class="mono r">R ${v.direnc.map(x => fmt(x, d)).join(" / ")}</span>` : ""}</span>`);
   }
-  (r.hedefler || []).slice(0, 6).forEach(h => olc.push(`<span class="olcu"><span class="mono" style="font-weight:600">${esc(h.hisse)}</span><span class="mono">${fmt(h.hedef, 2)} TL</span>${h.tavsiye ? `<span class="tav ${h.tavsiye}">${h.tavsiye}</span>` : ""}</span>`));
+  (r.hedefler || []).slice(0, 6).forEach(h => olc.push(`<span class="olcu"><span class="mono" style="font-weight:600">${hisseLink(h.hisse)}</span><span class="mono">${fmt(h.hedef, 2)} TL</span>${h.tavsiye ? `<span class="tav ${h.tavsiye}">${h.tavsiye}</span>` : ""}</span>`));
   return `<article class="rapor">
     <div class="zaman">${(r.t || "").slice(11, 16)}</div>
-    <div><div class="kurumad">${esc(r.kurum)}</div><h3>${esc(r.baslik)}</h3>${r.ozet ? `<p class="ozet">${esc(r.ozet)}</p>` : ""}
+    <div><div class="kurumad">${kurumLink(r.kurum)}</div><h3>${esc(r.baslik)}</h3>${r.ozet ? `<p class="ozet">${esc(r.ozet)}</p>` : ""}
       <div class="etiketler"><span class="etk tur">${esc(r.tur)}</span>${(r.etiketler || []).map(e => `<span class="etk">${esc(e)}</span>`).join("")}${r.okundu ? "" : `<span class="etk" title="PDF okunamadı veya ek yok">yalnızca bağlantı</span>`}</div>
-      ${olc.length ? `<div class="veri">${olc.join("")}</div>` : ""}</div>
+      ${olc.length ? `<div class="veri">${olc.join("")}</div>` : ""}${hisseSeviye(r.hisse_seviye)}</div>
     <div class="sag">${r.okundu ? tonMini(r.ton || 0) : "<span></span>"}<a class="git" href="${esc(r.dosya || r.url)}" target="_blank" rel="noopener">Orijinal rapor ↗</a></div>
   </article>`;
 }
@@ -101,8 +125,9 @@ function seviyeTopla(k) {
   return {kurumlar, md: medyan(D), mr: medyan(Rr), gunSayi: gunler.length || 0};
 }
 
-function seviyeGrafik(kurumlar, d) {
+function seviyeGrafik(kurumlar, d, kap) {
   const hepsi = kurumlar.flatMap(([, v]) => [...(v.destek || []), ...(v.direnc || [])]);
+  const ort = medyan(hepsi); if (kap != null && ort && Math.abs(kap - ort) <= ort * .2) hepsi.push(kap); else kap = null;
   let lo = Math.min(...hepsi), hi = Math.max(...hepsi); const pad = (hi - lo) * .08 || hi * .01; lo -= pad; hi += pad;
   const W = 900, L = 170, Rm = 20, sat = 28, H = kurumlar.length * sat + 36, x = v => L + (v - lo) / (hi - lo) * (W - L - Rm);
   let g = "";
@@ -114,6 +139,7 @@ function seviyeGrafik(kurumlar, d) {
     ds.forEach(t => g += `<circle cx="${x(t)}" cy="${y}" r="5" fill="#22C38E"><title>${esc(k)} destek ${fmt(t, d)}</title></circle>`);
     rs.forEach(t => g += `<circle cx="${x(t)}" cy="${y}" r="5" fill="#F23645"><title>${esc(k)} direnç ${fmt(t, d)}</title></circle>`);
   });
+  if (kap != null) g += `<line x1="${x(kap)}" x2="${x(kap)}" y1="4" y2="${H - 24}" stroke="#FFA028" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${x(kap)}" y="${H - 24}" dy="-4" dx="${x(kap) > W - 170 ? -6 : 6}" text-anchor="${x(kap) > W - 170 ? "end" : "start"}" style="fill:#FFA028">Son kapanış ${fmt(kap, d)}</text>`;
   return `<svg viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;
 }
 
@@ -125,9 +151,15 @@ function seviyeler() {
     s.kurumlar.sort((a, b) => (medyan(a[1].destek || a[1].direnc) - medyan(b[1].destek || b[1].direnc)));
     html += `<div class="panel"><div class="panel-bas"><h2>${ad} · kurumların destek ve direnç seviyeleri</h2><span class="not">Son ${s.gunSayi} iş günü · kurum başına en güncel rapor</span></div>
       <div class="sev-izgara"><div><h6>Medyan destek</h6><div class="buyuk d">${fmt(s.md, d)}</div></div><div><h6>Medyan direnç</h6><div class="buyuk r">${fmt(s.mr, d)}</div></div><div><h6>Görüş bildiren kurum</h6><div class="buyuk">${s.kurumlar.length}</div></div></div>
-      <div class="grafik">${seviyeGrafik(s.kurumlar, d)}</div></div>`;
+      <div class="grafik">${seviyeGrafik(s.kurumlar, d, FY ? sonKapanis(FY[k]) : null)}</div></div>`;
   }
+  const sk = SN && SN.seviye_konsensus || [];
+  if (sk.length) html += `<div class="panel"><div class="panel-bas"><h2>Hisse bazlı teknik seviye konsensüsü</h2><input id="sk-ara" class="mini-ara" type="search" placeholder="Hisse ara"></div><div class="tablo-sar" style="max-height:560px"><table class="tablo"><thead><tr><th>Hisse</th><th class="n">Kurum</th><th class="n">Ort. destek</th><th class="n">Ort. direnç</th><th class="n">Son fiyat</th></tr></thead><tbody id="sk-govde"></tbody></table></div></div>`;
   $("#seviyeler").innerHTML = html || `<div class="bos">Henüz destek/direnç seviyesi içeren rapor işlenmedi.</div>`;
+  if (sk.length) {
+    const ciz = q => $("#sk-govde").innerHTML = sk.filter(x => !q || x.hisse.includes(q)).sort((a, b) => b.kurum - a.kurum || a.hisse.localeCompare(b.hisse)).slice(0, 400).map(x => `<tr><td class="kod">${hisseLink(x.hisse)}</td><td class="n">${x.kurum}</td><td class="n d">${fmt(x.destek, 2)}</td><td class="n r">${fmt(x.direnc, 2)}</td><td class="n">${fmt(FY && FY.hisse ? sonKapanis(FY.hisse[x.hisse]) : null, 2)}</td></tr>`).join("");
+    ciz(""); $("#sk-ara").oninput = e => ciz(e.target.value.trim().toLocaleUpperCase("tr"));
+  }
 }
 
 function hedefler() {
@@ -137,19 +169,21 @@ function hedefler() {
   }));
   let sat = Object.entries(m).map(([kod, o]) => {
     const l = Object.entries(o), v = l.map(([, h]) => h.hedef), c = t => l.filter(([, h]) => h.tavsiye === t).length;
-    return {kod, l, n: l.length, ort: v.reduce((a, b) => a + b, 0) / v.length, min: Math.min(...v), max: Math.max(...v), al: c("AL"), tut: c("TUT"), sat: c("SAT"), son: l.map(([, h]) => h.t).sort().pop()};
+    const fiyat = FY && FY.hisse ? sonKapanis(FY.hisse[kod]) : null, ortH = v.reduce((a, b) => a + b, 0) / v.length;
+    return {kod, l, n: l.length, ort: ortH, fiyat, pot: fiyat ? (ortH / fiyat - 1) * 100 : null, min: Math.min(...v), max: Math.max(...v), al: c("AL"), tut: c("TUT"), sat: c("SAT"), son: l.map(([, h]) => h.t).sort().pop()};
   });
-  sat.sort((a, b) => (a[sirala.k] > b[sirala.k] ? 1 : -1) * sirala.y);
+  sat.sort((a, b) => ((a[sirala.k] ?? -1e9) > (b[sirala.k] ?? -1e9) ? 1 : -1) * sirala.y);
   if (!sat.length) { $("#hedef-tablo").innerHTML = `<tr><td><div class="bos">Henüz hedef fiyat içeren rapor işlenmedi.</div></td></tr>`; return; }
   const th = (k, ad, n) => `<th data-k="${k}" class="${n ? "n" : ""}">${ad}${sirala.k === k ? (sirala.y > 0 ? " ↑" : " ↓") : ""}</th>`;
-  $("#hedef-tablo").innerHTML = `<thead><tr>${th("kod", "Hisse")}${th("n", "Kurum", 1)}${th("ort", "Ort. hedef (TL)", 1)}${th("min", "En düşük", 1)}${th("max", "En yüksek", 1)}<th>Al · Tut · Sat</th>${th("son", "Son güncelleme", 1)}</tr></thead><tbody>` +
-    sat.map(s => { const t = s.al + s.tut + s.sat || 1; return `<tr data-kod="${s.kod}"><td class="kod">${s.kod}</td><td class="n">${s.n}</td><td class="n">${fmt(s.ort, 2)}</td><td class="n">${fmt(s.min, 2)}</td><td class="n">${fmt(s.max, 2)}</td><td><span class="dag"><i style="width:${s.al / t * 100}%"></i><i style="width:${s.tut / t * 100}%"></i><i style="width:${s.sat / t * 100}%"></i></span></td><td class="n">${gunAd(gun(s.son))}</td></tr>`; }).join("") + "</tbody>";
+  $("#hedef-tablo").innerHTML = `<thead><tr>${th("kod", "Hisse")}${th("n", "Kurum", 1)}${th("ort", "Ort. hedef (TL)", 1)}${th("min", "En düşük", 1)}${th("max", "En yüksek", 1)}${th("fiyat", "Son fiyat", 1)}${th("pot", "Potansiyel", 1)}<th>Al · Tut · Sat</th>${th("son", "Son güncelleme", 1)}</tr></thead><tbody>` +
+    sat.map(s => { const t = s.al + s.tut + s.sat || 1; return `<tr data-kod="${s.kod}"><td class="kod">${hisseLink(s.kod)}</td><td class="n">${s.n}</td><td class="n">${fmt(s.ort, 2)}</td><td class="n">${fmt(s.min, 2)}</td><td class="n">${fmt(s.max, 2)}</td><td class="n">${fmt(s.fiyat, 2)}</td><td class="n ${s.pot == null ? "" : s.pot >= 0 ? "d" : "r"}">${s.pot == null ? "—" : (s.pot >= 0 ? "+" : "") + fmt(s.pot, 1) + "%"}</td><td><span class="dag"><i style="width:${s.al / t * 100}%"></i><i style="width:${s.tut / t * 100}%"></i><i style="width:${s.sat / t * 100}%"></i></span></td><td class="n">${gunAd(gun(s.son))}</td></tr>`; }).join("") + "</tbody>";
   $("#hedef-tablo").onclick = e => {
+    if (e.target.closest("a")) return;
     const h = e.target.closest("th"); if (h) { const k = h.dataset.k; if (!k) return; sirala = {k, y: sirala.k === k ? -sirala.y : -1}; hedefler(); return; }
     const tr = e.target.closest("tr[data-kod]"); if (!tr) return;
     if (tr.nextElementSibling && tr.nextElementSibling.classList.contains("alt-satir")) { tr.nextElementSibling.remove(); return; }
     const s = sat.find(x => x.kod === tr.dataset.kod);
-    tr.insertAdjacentHTML("afterend", `<tr class="alt-satir"><td colspan="7">${s.l.map(([k, h]) => `<a class="olcu" style="display:inline-flex;margin:3px" href="${esc(h.url)}" target="_blank" rel="noopener"><span class="ad">${esc(k)}</span><span class="mono">${fmt(h.hedef, 2)} TL</span>${h.tavsiye ? `<span class="tav ${h.tavsiye}">${h.tavsiye}</span>` : ""}<span class="ad">${gunAd(gun(h.t))}</span></a>`).join("")}</td></tr>`);
+    tr.insertAdjacentHTML("afterend", `<tr class="alt-satir"><td colspan="9">${s.l.map(([k, h]) => `<a class="olcu" style="display:inline-flex;margin:3px" href="${esc(h.url)}" target="_blank" rel="noopener"><span class="ad">${esc(k)}</span><span class="mono">${fmt(h.hedef, 2)} TL</span>${h.tavsiye ? `<span class="tav ${h.tavsiye}">${h.tavsiye}</span>` : ""}<span class="ad">${gunAd(gun(h.t))}</span></a>`).join("")}</td></tr>`);
   };
 }
 
@@ -158,8 +192,62 @@ function kurumlar() {
   R.forEach(r => { const o = m[r.kurum] ||= {n: 0, n30: 0, son: r.t, ton: [], tur: {}}; o.n++; if (gun(r.t) >= sinir) o.n30++; if (r.okundu && r.ton) o.ton.push(r.ton); o.tur[r.tur] = (o.tur[r.tur] || 0) + 1; });
   const l = Object.entries(m).sort((a, b) => b[1].n30 - a[1].n30 || b[1].n - a[1].n);
   $("#kurumlar").innerHTML = l.length ? l.map(([k, o]) => { const t = o.ton.length ? o.ton.reduce((a, b) => a + b, 0) / o.ton.length : 0, tur = Object.entries(o.tur).sort((a, b) => b[1] - a[1])[0][0];
-    return `<div class="kurumk" data-k="${esc(k)}"><h3>${esc(k)}</h3><div class="satir"><span>Son 30 gün</span><b>${o.n30} rapor</b></div><div class="satir"><span>En sık tür</span><b style="font-family:Inter">${esc(tur)}</b></div><div class="satir"><span>Ortalama ton</span>${tonMini(+t.toFixed(2))}</div><div class="satir"><span>Son rapor</span><b>${gunAd(gun(o.son))}</b></div></div>`; }).join("") : `<div class="bos">Veri birikiyor.</div>`;
-  $("#kurumlar").onclick = e => { const k = e.target.closest(".kurumk"); if (!k) return; F = {tur: "", etiket: "", kurum: k.dataset.k, gun: 0, ara: ""}; filtreKur(); akis(); git("akis"); };
+    return `<div class="kurumk" data-k="${esc(k)}"><h3>${esc(k)} <a class="ilink kucuk" href="kurum/${slug(k)}/" title="Kurum sayfası">↗</a></h3><div class="satir"><span>Son 30 gün</span><b>${o.n30} rapor</b></div><div class="satir"><span>En sık tür</span><b style="font-family:Inter">${esc(tur)}</b></div><div class="satir"><span>Ortalama ton</span>${tonMini(+t.toFixed(2))}</div><div class="satir"><span>Son rapor</span><b>${gunAd(gun(o.son))}</b></div></div>`; }).join("") : `<div class="bos">Veri birikiyor.</div>`;
+  $("#kurumlar").onclick = e => { if (e.target.closest("a")) return; const k = e.target.closest(".kurumk"); if (!k) return; F = {tur: "", etiket: "", kurum: k.dataset.k, gun: 0, ara: ""}; filtreKur(); akis(); git("akis"); arsivYukle(); };
+}
+
+const bos = m => `<div class="bos">${m}</div>`;
+
+function tonGrafik(seri, xu) {
+  const W = 900, H = 260, L = 44, Rm = 60, T = 14, B = 30, n = seri.length;
+  const x = i => L + (n < 2 ? (W - L - Rm) / 2 : i * (W - L - Rm) / (n - 1)), y1 = v => T + (1 - (v + 1) / 2) * (H - T - B);
+  const kap = new Map((xu || []).map(r => [r[0], r[r.length - 1]]));
+  const xs = seri.map(s => kap.get(s[0])).filter(v => v != null);
+  let lo = Math.min(...xs), hi = Math.max(...xs); const pd = (hi - lo) * .1 || hi * .01; lo -= pd; hi += pd;
+  const y2 = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  let g = "";
+  [-1, -.5, 0, .5, 1].forEach(v => g += `<line x1="${L}" x2="${W - Rm}" y1="${y1(v)}" y2="${y1(v)}" stroke="${v === 0 ? "rgba(255,255,255,.16)" : "rgba(255,255,255,.05)"}"/><text x="${L - 8}" y="${y1(v) + 4}" text-anchor="end">${v > 0 ? "+" : ""}${v}</text>`);
+  const adim = Math.max(1, Math.ceil(n / 6));
+  seri.forEach((s, i) => { if (i % adim === 0 || i === n - 1) g += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${s[0].slice(8, 10)}.${s[0].slice(5, 7)}</text>`; });
+  if (xs.length >= 2) {
+    const p = seri.map((s, i) => kap.has(s[0]) ? [x(i), y2(kap.get(s[0]))] : null).filter(Boolean);
+    g += `<polyline fill="none" stroke="#5B8CFF" stroke-width="1.6" stroke-opacity=".75" points="${p.map(q => q.join(",")).join(" ")}"/>`;
+    [lo + (hi - lo) * .1, (lo + hi) / 2, hi - (hi - lo) * .1].forEach(v => g += `<text x="${W - Rm + 8}" y="${y2(v) + 4}" style="fill:#5B8CFF">${fmt(v, 0)}</text>`);
+  }
+  const pts = seri.map((s, i) => `${x(i)},${y1(s[1])}`).join(" ");
+  g += `<polygon fill="rgba(255,160,40,.10)" points="${x(0)},${y1(0)} ${pts} ${x(n - 1)},${y1(0)}"/><polyline fill="none" stroke="#FFA028" stroke-width="2.2" points="${pts}"/>`;
+  seri.forEach((s, i) => g += `<circle cx="${x(i)}" cy="${y1(s[1])}" r="3" fill="#FFA028"><title>${gunAd(s[0])}: ton ${s[1]} (${s[2]} rapor)</title></circle>`);
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ton endeksi ve BIST 100">${g}</svg>`;
+}
+
+function sinyaller() {
+  const el = $("#sinyal-icerik");
+  if (!SN) { el.innerHTML = bos("Sinyal verisi birikiyor. Raporlar ve fiyatlar toplandıkça bu bölüm dolacak."); return; }
+  let html = "";
+  const ay = SN.ayrisma || [];
+  if (ay.length) html += `<div class="panel"><div class="panel-bas"><h2>Ayrışma uyarıları</h2><span class="not">Kurum tonu ile fiyat hareketi ters yönde</span></div><div class="uyarilar">${ay.map(a => `<div class="uyari"><span class="etk tur">${esc((VARLIK[a.varlik] || [a.varlik])[0])}</span><span>${esc(a.mesaj)}</span><span class="mono soluk-y">${gunAd(gun(a.t))}</span></div>`).join("")}</div></div>`;
+  const ts = (SN.ton_seri || []).slice(-60);
+  html += `<div class="panel"><div class="panel-bas"><h2>Ton endeksi</h2><span class="not"><span class="lej amber"></span>Kurumların ortak tonu (−1…+1) <span class="lej mavi"></span>BIST 100 kapanış</span></div>${ts.length ? `<div class="grafik">${tonGrafik(ts, FY && FY.XU100)}</div>` : bos("Ton serisi birikiyor.")}</div>`;
+  const rv = (SN.revizyonlar || []).slice().sort((a, b) => (b.t || "").localeCompare(a.t || ""));
+  html += `<div class="panel"><div class="panel-bas"><h2>Hedef fiyat revizyonları</h2><span class="not">Aynı kurumun aynı hisse için önceki hedefine göre değişim</span></div>${rv.length ? `<div class="tablo-sar"><table class="tablo"><thead><tr><th>Hisse</th><th>Kurum</th><th class="n">Eski</th><th class="n">Yeni</th><th class="n">Değişim</th><th class="n">Tarih</th><th></th></tr></thead><tbody>${rv.slice(0, 80).map(r => `<tr><td class="kod">${hisseLink(r.hisse)}</td><td>${kurumLink(r.kurum)}</td><td class="n">${fmt(r.eski, 2)}</td><td class="n">${fmt(r.yeni, 2)}</td><td class="n ${r.degisim >= 0 ? "d" : "r"}">${r.degisim >= 0 ? "▲ +" : "▼ "}${fmt(r.degisim, 1)}%</td><td class="n">${gunAd(gun(r.t))}</td><td>${r.url ? `<a class="git" href="${esc(r.url)}" target="_blank" rel="noopener">Rapor ↗</a>` : ""}</td></tr>`).join("")}</tbody></table></div>` : bos("Henüz revizyon yok: aynı kurumun aynı hisse için ikinci hedefi geldiğinde burada görünür.")}</div>`;
+  const ks = (SN.konsensus || []).filter(k => k.potansiyel != null).sort((a, b) => b.potansiyel - a.potansiyel).slice(0, 15);
+  if (ks.length) html += `<div class="panel"><div class="panel-bas"><h2>Konsensüs potansiyeli</h2><span class="not">Ortalama hedef / son kapanış</span></div><div class="tablo-sar"><table class="tablo"><thead><tr><th>Hisse</th><th class="n">Kurum</th><th class="n">Ort. hedef</th><th class="n">Son fiyat</th><th class="n">Potansiyel</th></tr></thead><tbody>${ks.map(k => `<tr><td class="kod">${hisseLink(k.hisse)}</td><td class="n">${k.kurum}</td><td class="n">${fmt(k.ort, 2)}</td><td class="n">${fmt(k.son_fiyat, 2)}</td><td class="n ${k.potansiyel >= 0 ? "d" : "r"}">${k.potansiyel >= 0 ? "+" : ""}${fmt(k.potansiyel, 1)}%</td></tr>`).join("")}</tbody></table></div></div>`;
+  el.innerHTML = html;
+}
+
+function karne() {
+  const el = $("#karne-icerik");
+  const l = KR && KR.kurumlar ? Object.entries(KR.kurumlar) : [];
+  if (!l.length) { el.innerHTML = bos("Kurum karnesi için en az birkaç iş günlük tahmin ve gerçekleşen fiyat gerekiyor. Veri birikiyor."); return; }
+  l.sort((a, b) => (b[1].skor ?? -1) - (a[1].skor ?? -1));
+  const oran = (o, n) => o == null ? "—" : `<span class="${n < 5 ? "soluk-y" : ""}">%${fmt(o * 100, 0)}</span> <span class="not">${n ?? 0}</span>`;
+  const skorRenk = s => s == null ? "" : s >= 65 ? "d" : s < 40 ? "r" : "";
+  el.innerHTML = `<div class="panel"><div class="panel-bas"><h2>Kurum karnesi</h2><span class="not">${KR.guncelleme ? "Güncelleme " + esc(KR.guncelleme.slice(0, 16).replace("T", " ")) : ""}</span></div>
+    ${KR.yontem ? `<p class="yontem">${esc(KR.yontem)}</p>` : ""}
+    <div class="tablo-sar"><table class="tablo"><thead><tr><th>#</th><th>Kurum</th><th class="n">Skor</th><th class="n">Seviye isabeti</th><th class="n">Hedef yön doğruluğu</th><th class="n">Ort. alfa</th><th class="n">Rapor</th></tr></thead><tbody>
+    ${l.map(([k, o], i) => { const sn = (o.seviye && o.seviye.test) || 0, hn = (o.hedef && o.hedef.n) || 0, kucuk = sn + hn < 10;
+      return `<tr><td class="n soluk-y">${i + 1}</td><td>${kurumLink(k)}${kucuk ? ` <span class="rozet">örneklem küçük</span>` : ""}</td><td class="n"><span class="skor ${skorRenk(o.skor)}">${o.skor == null ? "—" : fmt(o.skor, 0)}</span></td><td class="n">${oran(o.seviye && o.seviye.oran, sn)}</td><td class="n">${oran(o.hedef && o.hedef.oran, hn)}</td><td class="n ${o.hedef && o.hedef.ort_alfa != null ? (o.hedef.ort_alfa >= 0 ? "d" : "r") : ""}">${o.hedef && o.hedef.ort_alfa != null ? (o.hedef.ort_alfa >= 0 ? "+" : "") + fmt(o.hedef.ort_alfa, 1) + " puan" : "—"}</td><td class="n">${o.rapor ?? "—"}</td></tr>`; }).join("")}
+    </tbody></table></div></div>`;
 }
 
 function git(g) {

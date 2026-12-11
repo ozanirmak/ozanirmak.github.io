@@ -1,25 +1,28 @@
-"""Rapor metninden kurala dayali (token harcamadan) sayisal sinyal cikarimi.
-Her sayi metinde gectigi icin uydurma riski yoktur."""
+"""Rapor metni ve tablolarindan kurala dayali (token harcamadan) sayisal sinyal cikarimi.
+Her sayi metinde/tabloda gectigi icin uydurma riski yoktur."""
 import re
 
 TAVSIYE = [("endeks üstü", "AL"), ("endeks ustu", "AL"), ("endekse paralel", "TUT"), ("endeks altı", "SAT"),
            ("endeks alti", "SAT"), ("güçlü al", "AL"), ("al", "AL"), ("tut", "TUT"), ("nötr", "TUT"),
-           ("sat", "SAT"), ("ağırlık artır", "AL"), ("ağırlık azalt", "SAT")]
+           ("sat", "SAT"), ("ağırlık artır", "AL"), ("ağırlık azalt", "SAT"), ("eü", "AL"), ("ep", "TUT"), ("ea", "SAT")]
 YASAK = set("BIST TCMB ABD TÜFE TUFE ÜFE VIOP VİOP USD EUR TRY GBP FED ECB IMF OECD PPK KAP SPK BDDK EFT HFT ETF "
             "XU100 XU030 XBANK XUSIN GSYH GSYİH PMI CDS YBB YOY QOQ FAVÖK FAVOK NET TL MN MLR MİLYON MİLYAR DAX "
-            "NASDAQ BRENT WTI ONS OPEC FAİZ FAIZ CAD JPY CHF RUB CNY IPO TEFAS HEDEF FİYAT TAVSİYE".split())
+            "NASDAQ BRENT WTI ONS OPEC FAİZ FAIZ CAD JPY CHF RUB CNY IPO TEFAS HEDEF FİYAT TAVSİYE HİSSE HISSE "
+            "PİVOT PIVOT DESTEK DİRENÇ KAPANIŞ ENDEKS TOPLAM ORTALAMA".split())
+# varlik: (cumle/baglam deseni, haric deseni, alt, ust, sart deseni)
 VARLIK = {
-    "XU100": (r"bist|xu100|borsa istanbul|endeks", 5000, 60000),
-    "XAUUSD": (r"ons\s*altın|ons altin|xau|ons", 1500, 9000),
-    "USDTRY": (r"usd/?try|dolar/?tl|usd/?tl|dolar/türk lirası", 20, 90),
+    "XU100": (r"bist|xu100|borsa istanbul|endeks", r"viop|xu030|bist[ -]?30\b|vadeli|dax|dow|nasdaq|s&p|nikkei|ftse|stoxx|dolar endeks|dxy|euro|eur/", 5000, 60000, None),
+    "XAUUSD": (r"\bons\b|xau|altın", r"gram|gr\.|tl/gr|çeyrek|gümüş", 1500, 9000, r"dolar|\$|usd|\bons\b|xau"),
+    "USDTRY": (r"usd/?try|dolar/?tl|usd/?tl|dolar|kur", r"euro|eur/|eur |parite|dxy|endeks", 20, 90, r"tl|try|türk lirası|kur"),
 }
 TON_POZ = r"olumlu|pozitif|yükseliş|toparlan|güçlü|iyileş|alım iştah|rekor|artış|destekleyici"
 TON_NEG = r"olumsuz|negatif|düşüş|zayıf|baskı|gerile|kayıp|endişe|belirsizlik"
 NUM = r"\d{1,3}(?:[.,]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?"
+KOD = r"[A-ZÇĞİÖŞÜ]{4,6}"
 
 
 def sayi(s):
-    s = s.strip()
+    s = (s or "").strip().replace("₺", "").replace("TL", "").strip()
     if re.fullmatch(r"\d{1,3}(\.\d{3})+(,\d+)?", s):
         s = s.replace(".", "").replace(",", ".")
     elif re.fullmatch(r"\d+,\d+", s):
@@ -32,36 +35,64 @@ def sayi(s):
         return None
 
 
+def sayi_ar(s, lo, hi):
+    """Aralikta anlamli olan yorumu secer (10,930 -> 10930 veya 10.93)."""
+    v = sayi(s)
+    if v is not None and lo <= v <= hi:
+        return v
+    for alt in (s.replace(",", ""), s.replace(".", "").replace(",", ".")):
+        w = sayi(alt)
+        if w is not None and lo <= w <= hi:
+            return w
+    return None
+
+
+def yasal_kes(metin):
+    """Yasal uyari, cerez politikasi vb. bolumleri atar."""
+    m = re.search(r"yasal uyar|uyarı notu|sorumluluk reddi|disclaimer|yatırım danışmanlığı kapsamında|çerez politika|kişisel verilerin korunması",
+                  metin, re.I)
+    return metin[:m.start()] if m and m.start() > len(metin) * 0.25 else metin
+
+
 def cumleler(metin):
+    metin = re.sub(r"-\n(?=[a-zçğıöşü])", "", metin)
+    metin = re.sub(r"\s*\n\s*", " ", metin)
     metin = re.sub(r"[ \t]+", " ", metin)
-    return [c.strip() for c in re.split(r"(?<=[.!?])\s+|\n+", metin) if len(c.strip()) > 15]
+    return [c.strip() for c in re.split(r"(?<=[.!?;])\s+(?=[A-ZÇĞİÖŞÜ0-9•▪\-])", metin) if len(c.strip()) > 12]
+
+
+def _ata(c, lo, hi, out_d):
+    lc = c.lower()
+    kels = [(m.start(), m.end(), "destek" if m.group().startswith("destek") else "direnc")
+            for m in re.finditer(r"destek|diren[çc]", lc)]
+    nums = [(m.start(), sayi_ar(m.group(), lo, hi)) for m in re.finditer(NUM, c)]
+    used = set()
+    for i, (s, e, tip) in enumerate(kels):
+        onceki = kels[i - 1][1] if i else 0
+        sonraki = kels[i + 1][0] if i + 1 < len(kels) else len(c)
+        sec = [(p, v) for p, v in nums if onceki <= p < s and p not in used and v and lo <= v <= hi and s - p < 120]
+        if not sec:
+            sec = [(p, v) for p, v in nums if e <= p < sonraki and p not in used and v and lo <= v <= hi and p - e < 120]
+        for p, v in sec:
+            used.add(p)
+            out_d[tip].add(v)
 
 
 def seviyeler(cl):
     out = {}
-    for c in cl:
+    for i, c in enumerate(cl):
         lc = c.lower()
         if "destek" not in lc and "diren" not in lc:
             continue
-        for kod, (pat, lo, hi) in VARLIK.items():
-            if not re.search(pat, lc):
+        baglam = " ".join(cl[max(0, i - 4): i + 1]).lower()
+        for kod, (pat, haric, lo, hi, sart) in VARLIK.items():
+            kaynak = lc if re.search(pat, lc) else (baglam if re.search(pat, baglam) else None)
+            if not kaynak or re.search(haric, lc):
                 continue
-            if kod == "XU100" and re.search(r"dax|dow|nasdaq|s&p|nikkei|ftse|cac|hang seng|stoxx|dolar endeks|dxy", lc):
+            if sart and not re.search(sart, baglam):
                 continue
-            kels = [(m.start(), m.end(), "destek" if m.group().startswith("destek") else "direnc")
-                    for m in re.finditer(r"destek|diren[çc]", lc)]
-            nums = [(m.start(), sayi(m.group())) for m in re.finditer(NUM, c)]
-            used = set()
-            for i, (s, e, tip) in enumerate(kels):
-                onceki = kels[i - 1][1] if i else 0
-                sonraki = kels[i + 1][0] if i + 1 < len(kels) else len(c)
-                sec = [(p, v) for p, v in nums if onceki <= p < s and p not in used and v and lo <= v <= hi]
-                if not sec:
-                    sec = [(p, v) for p, v in nums if e <= p < sonraki and p not in used and v and lo <= v <= hi]
-                for p, v in sec:
-                    used.add(p)
-                    out.setdefault(kod, {"destek": set(), "direnc": set()})[tip].add(v)
-            break
+            d = out.setdefault(kod, {"destek": set(), "direnc": set()})
+            _ata(c, lo, hi, d)
     res = {}
     for k, d in out.items():
         tum = sorted(d["destek"] | d["direnc"])
@@ -75,13 +106,21 @@ def seviyeler(cl):
     return res
 
 
+def tavsiye_bul(s):
+    s = (s or "").lower().strip()
+    for kel, t in TAVSIYE:
+        if re.search(r"(?<![a-zçğıöşü])" + kel + r"(?![a-zçğıöşü])", s):
+            return t
+    return None
+
+
 def hedefler(cl):
     res = {}
     for c in cl:
         lc = c.lower()
         if "hedef" not in lc:
             continue
-        kodlar = [k for k in re.findall(r"\b[A-ZÇĞİÖŞÜ]{4,6}\b", c) if k not in YASAK]
+        kodlar = [k for k in re.findall(r"\b" + KOD + r"\b", c) if k not in YASAK]
         if not kodlar:
             continue
         m = re.search(r"hedef(?:\s+fiyat\w*)?[^0-9]{0,40}?(" + NUM + r")\s*(?:TL|₺)", c, re.I)
@@ -90,13 +129,70 @@ def hedefler(cl):
         v = sayi(m.group(1))
         if not v or v <= 0 or v > 100000:
             continue
-        tav = None
-        for kel, t in TAVSIYE:
-            if re.search(r"(?<![a-zçğıöşü])" + kel + r"(?![a-zçğıöşü])", lc):
-                tav = t
-                break
-        res.setdefault(kodlar[0], {"hisse": kodlar[0], "hedef": v, "tavsiye": tav})
+        res.setdefault(kodlar[0], {"hisse": kodlar[0], "hedef": v, "tavsiye": tavsiye_bul(lc)})
     return list(res.values())
+
+
+def _hucre(v):
+    return re.sub(r"\s+", " ", str(v or "")).strip()
+
+
+def tablolar_coz(tablolar):
+    """Tablolardan hisse bazli destek/direnc, hedef fiyat/tavsiye ve BIST 100 seviyeleri."""
+    hs, hed, xu = {}, {}, {"destek": set(), "direnc": set()}
+    for t in tablolar:
+        rows = [[_hucre(v) for v in r] for r in t if r]
+        if len(rows) < 2:
+            continue
+        duz = " ".join(" ".join(r) for r in rows[:3]).lower()
+        # 1) baslik satiri bul
+        bas_i, bas, en = None, None, 1
+        for i, r in enumerate(rows[:5]):
+            lr = [x.lower() for x in r]
+            puan = sum(bool(re.search(r"destek|diren|hedef|tavsiye|kapan", x)) for x in lr)
+            if puan > en or (puan >= 1 and any(re.search(r"hedef", x) for x in lr) and en <= 1 and bas is None):
+                bas_i, bas, en = i, lr, puan
+        if bas is not None:
+            d_col = [j for j, x in enumerate(bas) if "destek" in x]
+            r_col = [j for j, x in enumerate(bas) if "diren" in x]
+            h_col = [j for j, x in enumerate(bas) if "hedef" in x]
+            t_col = [j for j, x in enumerate(bas) if "tavsiye" in x or "öneri" in x or "görüş" in x]
+            k_col = [j for j, x in enumerate(bas) if "kapan" in x or x == "son" or "fiyat" == x]
+            for r in rows[bas_i + 1:]:
+                if not r:
+                    continue
+                ilk = r[0]
+                km = re.match(r"(" + KOD + r")\b\s*(" + NUM + r")?", ilk)
+                if not km or km.group(1) in YASAK:
+                    continue
+                kod = km.group(1)
+                kap = sayi(km.group(2)) if km.group(2) else None
+                if kap is None and k_col and k_col[0] < len(r):
+                    kap = sayi(r[k_col[0]])
+                al = lambda cols: [v for v in (sayi(r[j].split(" ")[0]) for j in cols if j < len(r)) if v and v > 0]
+                ds, rs = al(d_col), al(r_col)
+                if kap:
+                    ds = [v for v in ds if 0.5 * kap <= v <= kap * 1.02]
+                    rs = [v for v in rs if kap * 0.98 <= v <= kap * 2]
+                if ds or rs:
+                    hs[kod] = {"destek": sorted(set(ds), reverse=True), "direnc": sorted(set(rs)), **({"kapanis": kap} if kap else {})}
+                if h_col and h_col[0] < len(r):
+                    v = sayi(r[h_col[0]].split(" ")[0])
+                    if v and 0 < v < 100000 and (not kap or 0.3 * kap <= v <= 4 * kap):
+                        hed[kod] = {"hisse": kod, "hedef": v,
+                                    "tavsiye": tavsiye_bul(r[t_col[0]]) if t_col and t_col[0] < len(r) else None}
+        # 2) BIST 100 'Dirençler/Destekler' satirlari
+        if "bist" in duz and ("100" in duz or "xu100" in duz):
+            for r in rows:
+                etk = r[0].lower() if r else ""
+                tip = "destek" if etk.startswith("destek") else "direnc" if etk.startswith("diren") else None
+                if tip:
+                    for x in r[1:]:
+                        v = sayi_ar(x, 5000, 60000)
+                        if v:
+                            xu[tip].add(v)
+    xu = {t: sorted(v) for t, v in xu.items() if v}
+    return hs, list(hed.values()), xu
 
 
 def ton(metin):
@@ -116,16 +212,19 @@ def etiketler(metin):
     return t
 
 
-def yasal_kes(metin):
-    """Yasal uyari / sorumluluk reddi bolumunu atar (ton ve etiketleri bozmasin)."""
-    m = re.search(r"yasal uyar|uyarı notu|sorumluluk reddi|disclaimer|yatırım danışmanlığı kapsamında", metin, re.I)
-    return metin[:m.start()] if m and m.start() > len(metin) * 0.3 else metin
-
-
-def cikar(metin):
+def cikar(metin, tablolar=None):
     metin = yasal_kes(metin)
     cl = cumleler(metin)
-    return {"seviyeler": seviyeler(cl), "hedefler": hedefler(cl), "ton": ton(metin), "etiketler": etiketler(metin)}
+    sev = seviyeler(cl)
+    hed = {h["hisse"]: h for h in hedefler(cl)}
+    hs, thed, xu = tablolar_coz(tablolar or [])
+    for h in thed:
+        hed.setdefault(h["hisse"], h)
+    if xu:
+        d = sev.setdefault("XU100", {})
+        for t, v in xu.items():
+            d[t] = sorted(set(d.get(t, [])) | set(v))
+    return {"seviyeler": sev, "hedefler": list(hed.values()), "hisse_seviye": hs, "ton": ton(metin), "etiketler": etiketler(metin)}
 
 
 # ---- Istege bagli yapay zeka katmani (GEMINI_API_KEY varsa calisir) ----
@@ -148,7 +247,7 @@ def llm_cikar(metin, anahtar, model="gemini-2.5-flash"):
             "deger": {"type": "NUMBER"}}, "required": ["varlik", "tip", "deger"]}}}, "required": ["ozet"]}
     istem = ("Aşağıdaki Türkçe aracı kurum raporu parçasından yalnızca açıkça yazılmış verileri çıkar. "
              "hedefler: BIST hisse kodu, TL hedef fiyat ve tavsiye (Al/Endeks Üstü=AL, Tut/Nötr/Endekse Paralel=TUT, Sat/Endeks Altı=SAT). "
-             "seviyeler: XU100 (BIST 100), XAUUSD (ons altın), USDTRY için destek/direnç. Metinde olmayan sayı yazma. "
+             "seviyeler: XU100 (BIST 100), XAUUSD (ons altın, dolar), USDTRY için destek/direnç. Metinde olmayan sayı yazma. "
              "ozet: raporun ana görüşünü kendi cümlenle en fazla 25 kelimeyle yaz, metinden cümle kopyalama.\n\n" + parca)
     r = httpx.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={anahtar}",
                    json={"contents": [{"parts": [{"text": istem}]}],
@@ -159,10 +258,10 @@ def llm_cikar(metin, anahtar, model="gemini-2.5-flash"):
     sayilar = {sayi(n) for n in re.findall(NUM, metin)} - {None}
     var = lambda v: any(abs(v - s) < 0.006 for s in sayilar)
     hed = [{"hisse": h["hisse"].upper(), "hedef": h["hedef"], "tavsiye": h.get("tavsiye") or None}
-           for h in veri.get("hedefler", []) if re.fullmatch(r"[A-ZÇĞİÖŞÜ]{4,6}", h["hisse"].upper()) and var(h["hedef"])]
+           for h in veri.get("hedefler", []) if re.fullmatch(KOD, h["hisse"].upper()) and var(h["hedef"])]
     sev = {}
     for s in veri.get("seviyeler", []):
-        lo, hi = VARLIK[s["varlik"]][1:]
+        lo, hi = VARLIK[s["varlik"]][2:4]
         if lo <= s["deger"] <= hi and var(s["deger"]):
             sev.setdefault(s["varlik"], {}).setdefault(s["tip"], []).append(s["deger"])
     return {"ozet": (veri.get("ozet") or "").strip()[:220], "hedefler": hed,

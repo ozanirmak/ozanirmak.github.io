@@ -46,8 +46,24 @@ def ayir(baslik):
     m = re.search(r"\(([^()]+)\)\s*$", b)
     kurum = m.group(1).strip() if m else "Diğer"
     ad = b[:m.start()].strip() if m else b
-    kurum = {"Fibayatırım": "Fiba Yatırım", "Fiba Yatirim": "Fiba Yatırım"}.get(kurum, kurum)
-    return kurum, ad
+    return kurum_norm(kurum), ad
+
+
+KURUM_ESLE = {"fibayatırım": "Fiba Yatırım", "fiba yatirim": "Fiba Yatırım", "is yatirim": "İş Yatırım",
+              "iş yatırım menkul değerler": "İş Yatırım", "garanti bbva yatirim": "Garanti BBVA Yatırım",
+              "garanti yatırım": "Garanti BBVA Yatırım", "qnb ınvest": "QNB Invest", "qnb yatırım": "QNB Invest",
+              "yapı kredi yatırım menkul değerler": "Yapı Kredi Yatırım", "ak yatirim": "Ak Yatırım",
+              "vakıf yatırım menkul değerler": "Vakıf Yatırım", "ncm ınvestment": "NCM Investment"}
+_kurum_onbellek = {}
+
+
+def kurum_norm(k):
+    k = re.sub(r"\s+", " ", k).strip(" .-")
+    k = re.sub(r"\s*(A\.?Ş\.?|Menkul Değerler A\.Ş\.?)$", "", k, flags=re.I).strip()
+    anahtar = k.casefold()
+    if anahtar in KURUM_ESLE:
+        return KURUM_ESLE[anahtar]
+    return _kurum_onbellek.setdefault(anahtar, k)
 
 
 def akis():
@@ -97,24 +113,64 @@ def detay(item):
 def pdf_metni(url):
     """Baglantiyi izler; PDF ise metni dondurur (bellekte), degilse sayfadaki ilk PDF'e bir kez bakar."""
     if not url or re.search(r"\.xlsx?($|\?)", url, re.I):
-        return "", url
+        return "", [], url
     for _ in range(2):
         r = c.get(url)
         if r.status_code != 200 or len(r.content) > 30_000_000:
-            return "", url
+            return "", [], url
         if r.content[:5] == b"%PDF-":
             with fitz.open(stream=r.content, filetype="pdf") as d:
-                return "\n".join(d[i].get_text() for i in range(min(len(d), 40))), str(r.url)
+                metin = "\n".join(d[i].get_text() for i in range(min(len(d), 40)))
+                tablolar = []
+                for i in range(min(len(d), 12)):
+                    try:
+                        tablolar += [t.extract() for t in d[i].find_tables().tables]
+                    except Exception:
+                        pass
+                return metin, tablolar, str(r.url)
         m = re.search(r'href="([^"]+?\.pdf[^"]*)"', r.text or "", re.I)
         if not m:
-            return "", url
+            return "", [], url
         url = str(httpx.URL(str(r.url)).join(m.group(1).replace("&amp;", "&")))
-    return "", url
+    return "", [], url
+
+
+ARSIV = os.path.join(KOK, "arsiv")
+PENCERE_GUN = 120
+
+
+def arsiv_oku():
+    os.makedirs(ARSIV, exist_ok=True)
+    tum = {}
+    for f in sorted(os.listdir(ARSIV)):
+        if re.fullmatch(r"\d{4}-\d{2}\.json", f):
+            for r in json.load(open(os.path.join(ARSIV, f), encoding="utf-8")):
+                tum[r["id"]] = r
+    if os.path.exists(DOSYA):
+        for r in json.load(open(DOSYA, encoding="utf-8")):
+            tum.setdefault(r["id"], r)
+    return list(tum.values())
+
+
+def arsiv_yaz(kayitlar):
+    aylar = {}
+    for r in kayitlar:
+        aylar.setdefault((r["t"] or "0000-00")[:7], []).append(r)
+    for ay, l in aylar.items():
+        l.sort(key=lambda r: r["t"] or "", reverse=True)
+        json.dump(l, open(os.path.join(ARSIV, ay + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    json.dump(sorted(aylar, reverse=True), open(os.path.join(ARSIV, "index.json"), "w"), ensure_ascii=False)
+    sinir = (dt.date.today() - dt.timedelta(days=PENCERE_GUN)).isoformat()
+    son = sorted([r for r in kayitlar if (r["t"] or "") >= sinir], key=lambda r: r["t"] or "", reverse=True)
+    json.dump(son, open(DOSYA, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    return son
 
 
 def ana():
     os.makedirs(KOK, exist_ok=True)
-    eski = json.load(open(DOSYA, encoding="utf-8")) if os.path.exists(DOSYA) else []
+    eski = arsiv_oku()
+    for r in eski:
+        r["kurum"] = kurum_norm(r["kurum"])
     bilinen = {r["id"] for r in eski}
     adim(0, 1, "Kaynak listesi okunuyor (ForInvest analiz akışı + site haritası)")
     adaylar, gor = [], set()
@@ -130,11 +186,11 @@ def ana():
             dosya = detay(it)
             kurum, ad = ayir(it["baslik"] or "")
             try:
-                metin, dosya = pdf_metni(dosya)
+                metin, tablolar, dosya = pdf_metni(dosya)
             except Exception as e:
                 print(f"  dosya okunamadı ({type(e).__name__}), yalnızca bağlantı kaydedildi", flush=True)
-                metin = ""
-            veri = cikar(metin) if metin else {"seviyeler": {}, "hedefler": [], "ton": 0.0, "etiketler": []}
+                metin, tablolar = "", []
+            veri = cikar(metin, tablolar) if metin else {"seviyeler": {}, "hedefler": [], "hisse_seviye": {}, "ton": 0.0, "etiketler": []}
             if metin and GEMINI:
                 try:
                     ek = llm_cikar(metin, GEMINI)
@@ -153,8 +209,7 @@ def ana():
             hata += 1
             adim(n, len(adaylar), f"HATA {it['url'][-60:]}: {e}")
         time.sleep(0.6)
-    tum = sorted(yeni + eski, key=lambda r: r["t"] or "", reverse=True)[:SAKLA]
-    json.dump(tum, open(DOSYA, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    tum = arsiv_yaz(yeni + eski)
     json.dump({"guncelleme": dt.datetime.now(dt.timezone(dt.timedelta(hours=3))).isoformat(timespec="minutes"),
                "toplam": len(tum), "son_eklenen": len(yeni), "hata": hata,
                "sure_sn": round(time.time() - basla, 1)}, open(META, "w", encoding="utf-8"), ensure_ascii=False)

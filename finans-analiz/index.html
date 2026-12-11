@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#07090D">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="stil.css?v=1">
+<link rel="stylesheet" href="stil.css?v=2">
 </head>
 <body>
 <header class="ust">
@@ -17,6 +17,8 @@
     <button class="sek aktif" data-g="akis">Akış</button>
     <button class="sek" data-g="seviye">Seviyeler</button>
     <button class="sek" data-g="hedef">Hedef Fiyatlar</button>
+    <button class="sek" data-g="sinyal">Sinyaller</button>
+    <button class="sek" data-g="karne">Kurum Karnesi</button>
     <button class="sek" data-g="kurum">Kurumlar</button>
   </nav>
   <div class="durum"><span class="nokta"></span><span id="saat" class="mono"></span><small id="guncel">—</small></div>
@@ -39,13 +41,15 @@
 
   <section class="gorunum" id="g-seviye"><div id="seviyeler"></div></section>
   <section class="gorunum" id="g-hedef"><div class="panel"><div class="panel-bas"><h2>Hisse bazlı hedef fiyat konsensüsü</h2><span class="not">Son 90 gün · kurum başına en güncel hedef</span></div><div class="tablo-sar"><table class="tablo" id="hedef-tablo"></table></div></div></section>
+  <section class="gorunum" id="g-sinyal"><div id="sinyal-icerik"></div></section>
+  <section class="gorunum" id="g-karne"><div id="karne-icerik"></div></section>
   <section class="gorunum" id="g-kurum"><div class="kurum-izgara" id="kurumlar"></div></section>
 </main>
 
 <footer class="alt">
   <p>Buradaki bilgiler yatırım danışmanlığı kapsamında değildir. Raporların tüm hakları yayımlayan kurumlara aittir; bu sayfada yalnızca başlık, tarih, orijinal bağlantı ve raporlardan otomatik çıkarılan sayısal veriler gösterilir. Otomatik çıkarımda hata olabilir; karar vermeden önce orijinal raporu okuyun.</p>
-  <p class="mono kucuk">Kaynak akışı: ForInvest (foreks.com) analiz yayını · Güncelleme: iş günleri 08:00–19:30, 30 dk'da bir</p>
+  <p class="mono kucuk"><a class="ilink" href="rss.xml">RSS akışı</a> · Kaynak akışı: ForInvest (foreks.com) analiz yayını · Güncelleme: iş günleri 08:00–19:30, 30 dk'da bir</p>
 </footer>
-<script src="uygulama.js?v=1"></script>
+<script src="uygulama.js?v=2"></script>
 </body>
 </html>
