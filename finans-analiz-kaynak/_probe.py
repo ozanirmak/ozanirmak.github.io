@@ -1,12 +1,12 @@
-import httpx, re
-H={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36"}
-c=httpx.Client(headers=H,timeout=30,follow_redirects=True)
-for u in ["https://www.tefas.gov.tr/FonKarsilastirma.aspx","https://www.tefas.gov.tr/"]:
-    r=c.get(u); print("PAGE",u,r.status_code,r.url,len(r.text)); print(r.text[:300].replace("\n"," "))
-    js=set(re.findall(r'src="([^"]+\.js[^"]*)"',r.text)); print("JS",list(js)[:15])
-    for a in sorted(set(re.findall(r'["\'](/?api/[^"\']+)',r.text)))[:30]: print("API",a)
-    for j in list(js)[:12]:
-        try:
-            t=c.get(httpx.URL(str(r.url)).join(j)).text
-            for a in sorted(set(re.findall(r'["\'`](/?api/[A-Za-z0-9_/]+)',t)))[:40]: print("JSAPI",j[-40:],a)
-        except Exception as e: print("ERR",j,e)
+import httpx
+from playwright.sync_api import sync_playwright
+for u in ["https://www.fundturkey.com.tr/FonKarsilastirma.aspx"]:
+    try:
+        r=httpx.get(u,timeout=30,follow_redirects=True,headers={"User-Agent":"Mozilla/5.0 Chrome/131.0"}); print("FT",r.status_code,len(r.text))
+    except Exception as e: print("FT ERR",e)
+with sync_playwright() as p:
+    b=p.chromium.launch(); pg=b.new_page()
+    pg.on("request", lambda q: print("REQ",q.method,q.url[:160], (q.post_data or "")[:200]) if q.resource_type in ("xhr","fetch") else None)
+    pg.goto("https://www.tefas.gov.tr/FonKarsilastirma.aspx", wait_until="networkidle", timeout=60000)
+    pg.wait_for_timeout(5000); print("TITLE",pg.title(), len(pg.content()))
+    print("TXT", pg.inner_text("body")[:600].replace("\n"," | "))
