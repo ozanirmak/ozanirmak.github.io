@@ -40,6 +40,9 @@ jobs:
         continue-on-error: true
       - name: 3/5 Kurum karnesi ve sinyaller
         run: python3 finans-analiz-kaynak/analiz.py
+      - name: 3b/5 Diger projeler icin ortak veri (ortak.json)
+        continue-on-error: true
+        run: python3 finans-analiz-kaynak/ortak.py
       - name: 4/5 Hisse ve kurum sayfalari, sitemap, RSS
         run: python3 finans-analiz-kaynak/sayfa_uret.py
       - name: 5/5 Bildirim

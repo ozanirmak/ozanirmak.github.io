@@ -167,6 +167,7 @@ def arsiv_yaz(kayitlar):
 
 
 def ana():
+    global GEMINI
     os.makedirs(KOK, exist_ok=True)
     eski = arsiv_oku()
     for r in eski:
@@ -201,6 +202,7 @@ def ana():
                         for k, d in ek["seviyeler"].items():
                             veri["seviyeler"].setdefault(k, d)
                 except Exception as e:
+                    if "KotaBitti" in type(e).__name__: GEMINI = None
                     print(f"  yapay zeka adımı atlandı: {type(e).__name__} {str(e)[:300]}", flush=True)
             yeni.append({"id": it["id"], "t": it["t"], "kurum": kurum, "baslik": ad, "tur": tur_bul(ad),
                          "url": it["url"], "dosya": dosya, "okundu": bool(metin), **veri})
@@ -212,7 +214,9 @@ def ana():
     # Gemini anahtari varsa: daha once ozetsiz islenmis raporlari geriye donuk tamamla
     geri = int(os.environ.get("LLM_GERI", "15"))
     if GEMINI and geri:
-        aday = [r for r in eski if r.get("okundu") and r.get("dosya") and "ozet" not in r][:geri]
+        aday = [r for r in eski if r.get("okundu") and r.get("dosya") and not r.get("ozet") and r.get("ozet_deneme", 0) < 3]
+        aday.sort(key=lambda r: r.get("t") or "", reverse=True)
+        aday = aday[:geri]
         ok = 0
         butce = time.time() + int(os.environ.get("LLM_SURE_SN", "420"))
         for n, r in enumerate(aday, 1):
@@ -223,6 +227,7 @@ def ana():
                 metin, _, _ = pdf_metni(r["dosya"])
                 ek = llm_cikar(metin, GEMINI) if metin else {}
                 r["ozet"] = (ek or {}).get("ozet", "")
+                if not r["ozet"]: r["ozet_deneme"] = r.get("ozet_deneme", 0) + 1
                 if ek:
                     if not r.get("hedefler"):
                         r["hedefler"] = ek["hedefler"]
@@ -230,6 +235,9 @@ def ana():
                         r.setdefault("seviyeler", {}).setdefault(k, d)
                     ok += 1
             except Exception as e:
+                if "KotaBitti" in type(e).__name__:
+                    print("Gemini: tüm modellerin günlük kotası doldu, kalanlar yarın tamamlanır", flush=True)
+                    break
                 print(f"  yapay zeka (geriye dönük) atlandı: {type(e).__name__} {str(e)[:300]}", flush=True)
             adim(n, len(aday), f"Gemini özet (geriye dönük) {r['kurum'][:24]}")
             time.sleep(4)

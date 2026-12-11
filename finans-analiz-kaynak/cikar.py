@@ -292,6 +292,11 @@ def cikar(metin, tablolar=None):
 # ---- Istege bagli yapay zeka katmani (GEMINI_API_KEY varsa calisir) ----
 _MODEL = None
 _ADAYLAR = []
+_BITEN = set()
+
+
+class KotaBitti(RuntimeError):
+    pass
 
 
 def model_sec(anahtar):
@@ -306,13 +311,15 @@ def model_sec(anahtar):
     j = httpx.get(f"https://generativelanguage.googleapis.com/v1beta/models?key={anahtar}&pageSize=200", timeout=30).json()
     adaylar = [m["name"].split("/")[-1] for m in j.get("models", [])
                if "generateContent" in m.get("supportedGenerationMethods", []) and "flash" in m["name"]
-               and not re.search(r"lite|image|tts|audio|live|thinking|exp", m["name"])]
+               and not re.search(r"image|tts|audio|live|thinking|exp", m["name"])]
     def anahtar_f(n):
         v = re.findall(r"(\d+(?:\.\d+)?)", n)
-        return (float(v[0]) if v else 0, "preview" not in n, "latest" in n)
+        return ("lite" not in n, float(v[0]) if v else 0, "preview" not in n, "latest" in n)
     adaylar.sort(key=anahtar_f, reverse=True)
     # en yeni model ucretsiz kotada cok kisitli; ikinci en yeni flash daha genis kota ve daha az 503 verir
-    _ADAYLAR[:] = adaylar[1:] + adaylar[:1] if len(adaylar) > 1 else adaylar
+    tam = [a for a in adaylar if "lite" not in a]
+    lite = [a for a in adaylar if "lite" in a]
+    _ADAYLAR[:] = (tam[1:] + tam[:1] if len(tam) > 1 else tam) + lite  # kota bitince sırayla diğer modellere geçilir
     _MODEL = _ADAYLAR[0] if _ADAYLAR else "gemini-flash-latest"
     print(f"  Gemini modeli: {_MODEL} (adaylar: {', '.join(adaylar[:4])})", flush=True)
     return _MODEL
@@ -342,13 +349,22 @@ def llm_cikar(metin, anahtar, model=None):
     import time
     global _MODEL
     model = model or model_sec(anahtar)
-    for deneme in range(3):
+    for deneme in range(3 + len(_ADAYLAR)):
+        if model in _BITEN:
+            kalan = [a for a in _ADAYLAR if a not in _BITEN]
+            if not kalan:
+                raise KotaBitti("tüm Gemini modellerinin günlük kotası doldu")
+            model = _MODEL = kalan[0]
         r = httpx.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={anahtar}",
                        json={"contents": [{"parts": [{"text": istem}]}],
                              "generationConfig": {"responseMimeType": "application/json", "responseSchema": sema, "temperature": 0}},
                        timeout=90)
         if r.status_code == 200:
             break
+        if r.status_code == 429 and re.search(r"exceeded your current quota|PerDay", r.text):
+            _BITEN.add(model)
+            print(f"  {model} günlük kotası doldu, sonraki modele geçiliyor", flush=True)
+            continue
         if r.status_code == 429:
             m = re.search(r'"retryDelay":\s*"(\d+)', r.text)
             time.sleep(min(int(m.group(1)) + 1 if m else 15, 20))

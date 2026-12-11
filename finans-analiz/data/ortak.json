@@ -1,0 +1,93 @@
+{
+ "surum": 1,
+ "guncelleme": "2026-12-11T18:07+03:00",
+ "kaynak_not": "Rasat derlemesi; yatırım danışmanlığı değildir.",
+ "altin": {
+  "fiyat": 3749.0,
+  "gunluk_degisim_yuzde": 0.09,
+  "kurum_oylama": {
+   "yukari": 0,
+   "yatay": 0,
+   "asagi": 4
+  },
+  "medyan_destek": 3688.5,
+  "medyan_direnc": 3748.5,
+  "ozet": "Yön bildiren 4 kurumun tamamı aşağı bekliyor; yukarı diyen yok. Kurumların ortak aralığı 3.688 destek ile 3.748 direnç arası.",
+  "gram_tl": 6171.59,
+  "gram_tl_gunluk_degisim_yuzde": 0.48,
+  "merkez_bankasi_12ay_net_ton": 312.8,
+  "altin_gumus_orani": 85.7,
+  "abd_reel_faiz_10y": [
+   "2026-12-09",
+   2.81
+  ],
+  "dolar_endeksi": 105.264
+ },
+ "borsa": {
+  "fiyat": 10760.1699,
+  "gunluk_degisim_yuzde": -0.73,
+  "kurum_oylama": {
+   "yukari": 2,
+   "yatay": 0,
+   "asagi": 1
+  },
+  "medyan_destek": 10715.0,
+  "medyan_direnc": 10868.73,
+  "ozet": "Yön bildiren 3 kurumun 2'si yukarı, 1'i aşağı bekliyor; ağırlık yükseliş tarafında. Kurumların ortak aralığı 10.715 destek ile 10.869 direnç arası."
+ },
+ "dolar": {
+  "fiyat": 51.2025,
+  "gunluk_degisim_yuzde": 0.39,
+  "kurum_oylama": {
+   "yukari": 1,
+   "yatay": 0,
+   "asagi": 0
+  },
+  "medyan_destek": 51.15,
+  "medyan_direnc": 51.25,
+  "ozet": "Yön bildiren tek kurum yukarı bekliyor. Kurumların ortak aralığı 51,15 destek ile 51,25 direnç arası.",
+  "kur": 51.2042,
+  "euro": 55.355,
+  "tcmb_anket_tahmin": {
+   "yıl sonu": 51.68,
+   "12 ay sonra": 61.89
+  },
+  "kurum_tahminleri": []
+ },
+ "faiz": {
+  "politika_faizi": 36.0,
+  "politika_faizi_donem": "2026-11",
+  "yillik_enflasyon": 29.7687491759,
+  "enflasyon_donem": "2026-10",
+  "reel_faiz_puan": 6.23,
+  "enflasyon_beklentisi": {
+   "yıl sonu": 29.93,
+   "12 ay sonra": 24.11,
+   "24 ay sonra": 18.58
+  },
+  "ileri_reel_faiz_puan": 11.89,
+  "faiz_patikasi_anket": [
+   36.0,
+   36.0,
+   34.8,
+   29.2,
+   23.1
+  ],
+  "buyume_beklentisi": {
+   "2026": 2.8,
+   "2027": 3.8
+  },
+  "anket_donem": "Aralık 2026",
+  "tl_faiz_yb_getiri_yuzde": 41.42,
+  "para_piyasasi_ilk5": null,
+  "para_piyasasi_guncelleme": null
+ },
+ "yilbasindan_getiri_yuzde": {
+  "Gram altın": 3.04,
+  "Ons altın ($)": -13.57,
+  "Gümüş ($)": -37.58,
+  "Dolar/TL": 19.21,
+  "BIST 100": -4.5,
+  "TL faiz (brüt)": 41.42
+ }
+}
