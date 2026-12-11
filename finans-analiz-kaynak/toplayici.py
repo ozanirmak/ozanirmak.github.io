@@ -1,0 +1,135 @@
+"""Finans Analiz toplayicisi.
+Kaynak: ForInvest'in yapay zeka/bot erisimine acik yayinladigi analiz akisi (llms-analysis.txt)
+ve site haritasi (sitemap-post.xml). Rapor PDF'leri yalnizca bellekte okunur, depoya yazilmaz;
+yayina sadece baslik, kurum, tarih, orijinal baglanti ve cikarilan sayisal veriler girer."""
+import json, os, re, sys, time, datetime as dt
+import httpx, fitz
+sys.path.insert(0, os.path.dirname(__file__))
+from cikar import cikar
+
+KOK = os.path.join(os.path.dirname(__file__), "..", "finans-analiz", "data")
+DOSYA = os.path.join(KOK, "raporlar.json")
+META = os.path.join(KOK, "meta.json")
+UA = {"User-Agent": "Mozilla/5.0 (compatible; FinansAnalizBot/1.0; +https://ozanirmak.github.io/finans-analiz/)",
+      "Accept-Language": "tr-TR,tr"}
+MAKS_YENI = int(os.environ.get("MAKS_YENI", "120"))
+SAKLA = 4000
+c = httpx.Client(headers=UA, follow_redirects=True, timeout=45)
+basla = time.time()
+
+
+def adim(i, n, mesaj):
+    yuzde = int(i * 100 / max(n, 1))
+    bar = "#" * (yuzde // 5) + "-" * (20 - yuzde // 5)
+    print(f"[{bar}] %{yuzde:3d}  {mesaj}", flush=True)
+
+
+def tur_bul(b):
+    lb = b.lower()
+    for tur, pat in [("Teknik", r"teknik"), ("Strateji", r"strateji|model portf|yatırım fikir|öneri"),
+                     ("Global", r"dünya|uluslararası|yurtdışı|global|abd"),
+                     ("Makro", r"ödemeler dengesi|enflasyon|tüfe|ppk|faiz|büyüme|istihdam|anket|bütçe|dış ticaret|sanayi|cari|makro|merkez bankası"),
+                     ("Şirket", r"bilanço|sonuç|kar |kâr|çeyrek|\d[çÇ]\d|şirket|hedef fiyat|[A-ZÇĞİÖŞÜ]{4,6}\b"),
+                     ("Günlük Bülten", r"günlük|bülten|sabah|piyasalarda bugün|açılış|kapanış|gün sonu")]:
+        if re.search(pat, b if tur == "Şirket" else lb):
+            return tur
+    return "Diğer"
+
+
+def ayir(baslik):
+    b = re.sub(r"^\(?\s*ANAL[İI]Z\s*-\s*", "", baslik.strip()).rstrip(")").strip()
+    m = re.search(r"\(([^()]+)\)\s*$", b)
+    kurum = m.group(1).strip() if m else "Diğer"
+    ad = b[:m.start()].strip() if m else b
+    kurum = {"Fibayatırım": "Fiba Yatırım", "Fiba Yatirim": "Fiba Yatırım"}.get(kurum, kurum)
+    return kurum, ad
+
+
+def akis():
+    t = c.get("https://www.foreks.com/llms-analysis.txt").text
+    out = []
+    for blok in t.split("\n---"):
+        bm = re.search(r"^###\s*(.+)$", blok, re.M)
+        tm = re.search(r"\*\*Tarih:\*\*\s*([\d-]+ [\d:]+)", blok)
+        um = re.search(r"\((https://www\.foreks\.com/haber/detay/[^)]+)\)", blok)
+        if bm and tm and um and bm.group(1).upper().startswith("ANAL"):
+            out.append({"url": um.group(1), "baslik": bm.group(1).strip(), "t": tm.group(1).replace(" ", "T")})
+    return out
+
+
+def harita():
+    try:
+        t = c.get("https://www.foreks.com/sitemap-post.xml").text
+    except Exception:
+        return []
+    return [{"url": u, "baslik": None, "t": None} for u in re.findall(r"<loc>([^<]+/FRKS/tr/analiz-[^<]+)</loc>", t)]
+
+
+def rid(url):
+    m = re.search(r"/detay/([0-9a-f]{16,})/", url)
+    return m.group(1) if m else url
+
+
+def detay(item):
+    h = c.get(item["url"]).text
+    if not item["baslik"]:
+        m = re.search(r'<meta property="og:title" content="([^"]+)"', h) or re.search(r"<h1[^>]*>(.*?)</h1>", h, re.S)
+        item["baslik"] = re.sub(r"<[^>]+>|\s+\|.*$", "", m.group(1)).strip() if m else ""
+    if not item["t"]:
+        m = re.search(r'"datePublished"\s*:\s*"([^"]+)"', h)
+        item["t"] = m.group(1)[:16] if m else None
+        if not item["t"]:
+            d = re.search(r"-(\d\d)-(\d\d)-(\d\d)/?$", item["url"])
+            item["t"] = f"20{d.group(3)}-{d.group(2)}-{d.group(1)}T09:00" if d else dt.datetime.now().isoformat()[:16]
+    m = re.search(r'href="(https?://[^"]+?\.(?:pdf|xlsx?)(?:\?[^"]*)?)"', h, re.I) or \
+        re.search(r'(https://news-files\.foreks\.com/attachment/[^"\s<]+)', h)
+    return m.group(1).replace("&amp;", "&") if m else None
+
+
+def pdf_metni(url):
+    if not url or not re.search(r"\.pdf", url, re.I):
+        return ""
+    r = c.get(url)
+    if r.status_code != 200 or len(r.content) > 30_000_000:
+        return ""
+    with fitz.open(stream=r.content, filetype="pdf") as d:
+        return "\n".join(d[i].get_text() for i in range(min(len(d), 40)))
+
+
+def ana():
+    os.makedirs(KOK, exist_ok=True)
+    eski = json.load(open(DOSYA, encoding="utf-8")) if os.path.exists(DOSYA) else []
+    bilinen = {r["id"] for r in eski}
+    adim(0, 1, "Kaynak listesi okunuyor (ForInvest analiz akışı + site haritası)")
+    adaylar, gor = [], set()
+    for it in akis() + harita():
+        i = rid(it["url"])
+        if i not in bilinen and i not in gor:
+            gor.add(i); it["id"] = i; adaylar.append(it)
+    adaylar = adaylar[:MAKS_YENI]
+    print(f"Yeni rapor: {len(adaylar)} (önceden kayıtlı: {len(bilinen)})", flush=True)
+    yeni, hata = [], 0
+    for n, it in enumerate(adaylar, 1):
+        try:
+            dosya = detay(it)
+            kurum, ad = ayir(it["baslik"] or "")
+            metin = pdf_metni(dosya)
+            veri = cikar(metin) if metin else {"seviyeler": {}, "hedefler": [], "ton": 0.0, "etiketler": []}
+            yeni.append({"id": it["id"], "t": it["t"], "kurum": kurum, "baslik": ad, "tur": tur_bul(ad),
+                         "url": it["url"], "dosya": dosya, "okundu": bool(metin), **veri})
+            adim(n, len(adaylar), f"{kurum[:28]:28} | {ad[:50]}")
+        except Exception as e:
+            hata += 1
+            adim(n, len(adaylar), f"HATA {it['url'][-60:]}: {e}")
+        time.sleep(0.6)
+    tum = sorted(yeni + eski, key=lambda r: r["t"] or "", reverse=True)[:SAKLA]
+    json.dump(tum, open(DOSYA, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    json.dump({"guncelleme": dt.datetime.now(dt.timezone(dt.timedelta(hours=3))).isoformat(timespec="minutes"),
+               "toplam": len(tum), "son_eklenen": len(yeni), "hata": hata,
+               "sure_sn": round(time.time() - basla, 1)}, open(META, "w", encoding="utf-8"), ensure_ascii=False)
+    print(f"BİTTİ: {len(yeni)} yeni rapor eklendi, {hata} hata, toplam {len(tum)} kayıt, "
+          f"{round(time.time() - basla)} sn.", flush=True)
+
+
+if __name__ == "__main__":
+    ana()

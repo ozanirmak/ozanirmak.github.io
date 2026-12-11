@@ -1,0 +1,36 @@
+name: Finans analiz toplayici
+on:
+  workflow_dispatch:
+    inputs:
+      maks:
+        description: "Bir calismada islenecek en fazla yeni rapor"
+        default: "120"
+  schedule:
+    - cron: "*/30 5-16 * * 1-5"
+permissions:
+  contents: write
+concurrency:
+  group: finans-analiz
+  cancel-in-progress: false
+jobs:
+  topla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q httpx pymupdf
+      - name: Raporlari topla ve isle
+        run: python3 finans-analiz-kaynak/toplayici.py
+        env:
+          MAKS_YENI: ${{ github.event.inputs.maks || '60' }}
+      - name: Veriyi yayinla
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add finans-analiz/data
+          git diff --cached --quiet && exit 0
+          git commit -m "Finans analiz: veri guncellendi"
+          git pull --rebase -q && git push
