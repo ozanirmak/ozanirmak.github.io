@@ -9,7 +9,7 @@ YASAK = set("BIST TCMB ABD TÜFE TUFE ÜFE VIOP VİOP USD EUR TRY GBP FED ECB IM
             "XU100 XU030 XBANK XUSIN GSYH GSYİH PMI CDS YBB YOY QOQ FAVÖK FAVOK NET TL MN MLR MİLYON MİLYAR DAX "
             "NASDAQ BRENT WTI ONS OPEC FAİZ FAIZ CAD JPY CHF RUB CNY IPO TEFAS HEDEF FİYAT TAVSİYE".split())
 VARLIK = {
-    "XU100": (r"bist\s*-?\s*100|xu100|bist100|endeks", 5000, 60000),
+    "XU100": (r"bist|xu100|borsa istanbul", 5000, 60000),
     "XAUUSD": (r"ons\s*altın|ons altin|xau|ons", 1500, 9000),
     "USDTRY": (r"usd/?try|dolar/?tl|usd/?tl|dolar/türk lirası", 20, 90),
 }
@@ -60,7 +60,17 @@ def seviyeler(cl):
                     used.add(p)
                     out.setdefault(kod, {"destek": set(), "direnc": set()})[tip].add(v)
             break
-    return {k: {t: sorted(v) for t, v in d.items() if v} for k, d in out.items()}
+    res = {}
+    for k, d in out.items():
+        tum = sorted(d["destek"] | d["direnc"])
+        if not tum:
+            continue
+        med = tum[len(tum) // 2]
+        temiz = {t: sorted(x for x in v if abs(x - med) <= med * 0.15) for t, v in d.items()}
+        temiz = {t: v for t, v in temiz.items() if v}
+        if temiz:
+            res[k] = temiz
+    return res
 
 
 def hedefler(cl):

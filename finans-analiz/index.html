@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Analiz Masası — Kurum raporlarından günlük piyasa verisi</title>
+<meta name="description" content="Banka ve aracı kurumların günlük analizlerinden çıkarılan destek/direnç seviyeleri, hedef fiyatlar ve piyasa tonu tek ekranda.">
+<meta name="theme-color" content="#07090D">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="stil.css?v=1">
+</head>
+<body>
+<header class="ust">
+  <div class="marka"><span class="logo">AM</span><div><b>Analiz Masası</b><small>Kurum raporlarından piyasa verisi</small></div></div>
+  <nav class="sekmeler" role="tablist">
+    <button class="sek aktif" data-g="akis">Akış</button>
+    <button class="sek" data-g="seviye">Seviyeler</button>
+    <button class="sek" data-g="hedef">Hedef Fiyatlar</button>
+    <button class="sek" data-g="kurum">Kurumlar</button>
+  </nav>
+  <div class="durum"><span class="nokta"></span><span id="saat" class="mono"></span><small id="guncel">—</small></div>
+</header>
+
+<section class="kpi" id="kpi"></section>
+
+<main>
+  <section class="gorunum aktif" id="g-akis">
+    <aside class="filtre">
+      <label class="ara"><input id="ara" type="search" placeholder="Rapor, kurum veya hisse ara"></label>
+      <div class="grup"><h4>Rapor türü</h4><div class="cipler" id="f-tur"></div></div>
+      <div class="grup"><h4>Konu</h4><div class="cipler" id="f-etiket"></div></div>
+      <div class="grup"><h4>Kurum</h4><select id="f-kurum"><option value="">Tüm kurumlar</option></select></div>
+      <div class="grup"><h4>Dönem</h4><div class="cipler" id="f-gun"></div></div>
+    </aside>
+    <div class="liste" id="liste"></div>
+  </section>
+
+  <section class="gorunum" id="g-seviye"><div id="seviyeler"></div></section>
+  <section class="gorunum" id="g-hedef"><div class="panel"><div class="panel-bas"><h2>Hisse bazlı hedef fiyat konsensüsü</h2><span class="not">Son 90 gün · kurum başına en güncel hedef</span></div><div class="tablo-sar"><table class="tablo" id="hedef-tablo"></table></div></div></section>
+  <section class="gorunum" id="g-kurum"><div class="kurum-izgara" id="kurumlar"></div></section>
+</main>
+
+<footer class="alt">
+  <p>Buradaki bilgiler yatırım danışmanlığı kapsamında değildir. Raporların tüm hakları yayımlayan kurumlara aittir; bu sayfada yalnızca başlık, tarih, orijinal bağlantı ve raporlardan otomatik çıkarılan sayısal veriler gösterilir. Otomatik çıkarımda hata olabilir; karar vermeden önce orijinal raporu okuyun.</p>
+  <p class="mono kucuk">Kaynak akışı: ForInvest (foreks.com) analiz yayını · Güncelleme: iş günleri 08:00–19:30, 30 dk'da bir</p>
+</footer>
+<script src="uygulama.js?v=1"></script>
+</body>
+</html>

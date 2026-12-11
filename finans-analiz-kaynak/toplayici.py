@@ -3,7 +3,8 @@ Kaynak: ForInvest'in yapay zeka/bot erisimine acik yayinladigi analiz akisi (llm
 ve site haritasi (sitemap-post.xml). Rapor PDF'leri yalnizca bellekte okunur, depoya yazilmaz;
 yayina sadece baslik, kurum, tarih, orijinal baglanti ve cikarilan sayisal veriler girer."""
 import json, os, re, sys, time, datetime as dt
-import httpx, fitz
+import httpx
+import pymupdf as fitz
 sys.path.insert(0, os.path.dirname(__file__))
 from cikar import cikar
 
@@ -29,7 +30,7 @@ def tur_bul(b):
     for tur, pat in [("Teknik", r"teknik"), ("Strateji", r"strateji|model portf|yatırım fikir|öneri"),
                      ("Global", r"dünya|uluslararası|yurtdışı|global|abd"),
                      ("Makro", r"ödemeler dengesi|enflasyon|tüfe|ppk|faiz|büyüme|istihdam|anket|bütçe|dış ticaret|sanayi|cari|makro|merkez bankası"),
-                     ("Şirket", r"bilanço|sonuç|kar |kâr|çeyrek|\d[çÇ]\d|şirket|hedef fiyat|[A-ZÇĞİÖŞÜ]{4,6}\b"),
+                     ("Şirket", r"bilanço|sonuç|kar |kâr|çeyrek|\d[çÇ]\d|şirket|hedef fiyat|\b(?!BIST|VIOP|KAP)[A-ZÇĞİÖŞÜ]{5}\b"),
                      ("Günlük Bülten", r"günlük|bülten|sabah|piyasalarda bugün|açılış|kapanış|gün sonu")]:
         if re.search(pat, b if tur == "Şirket" else lb):
             return tur
@@ -37,7 +38,10 @@ def tur_bul(b):
 
 
 def ayir(baslik):
-    b = re.sub(r"^\(?\s*ANAL[İI]Z\s*-\s*", "", baslik.strip()).rstrip(")").strip()
+    b = baslik.strip()
+    if b.startswith("("):
+        b = b[1:-1] if b.endswith(")") else b[1:]
+    b = re.sub(r"^ANAL[İI]Z\s*-\s*", "", b).strip()
     m = re.search(r"\(([^()]+)\)\s*$", b)
     kurum = m.group(1).strip() if m else "Diğer"
     ad = b[:m.start()].strip() if m else b
@@ -82,18 +86,27 @@ def detay(item):
             d = re.search(r"-(\d\d)-(\d\d)-(\d\d)/?$", item["url"])
             item["t"] = f"20{d.group(3)}-{d.group(2)}-{d.group(1)}T09:00" if d else dt.datetime.now().isoformat()[:16]
     m = re.search(r'href="(https?://[^"]+?\.(?:pdf|xlsx?)(?:\?[^"]*)?)"', h, re.I) or \
-        re.search(r'(https://news-files\.foreks\.com/attachment/[^"\s<]+)', h)
+        re.search(r'(https://news-files\.foreks\.com/attachment/[^"\s<]+)', h) or \
+        re.search(r'<a[^>]+href="(https?://[^"]+)"[^>]*>\s*(?:<[^>]+>\s*)*Raporun tamam', h, re.I)
     return m.group(1).replace("&amp;", "&") if m else None
 
 
 def pdf_metni(url):
-    if not url or not re.search(r"\.pdf", url, re.I):
-        return ""
-    r = c.get(url)
-    if r.status_code != 200 or len(r.content) > 30_000_000:
-        return ""
-    with fitz.open(stream=r.content, filetype="pdf") as d:
-        return "\n".join(d[i].get_text() for i in range(min(len(d), 40)))
+    """Baglantiyi izler; PDF ise metni dondurur (bellekte), degilse sayfadaki ilk PDF'e bir kez bakar."""
+    if not url or re.search(r"\.xlsx?($|\?)", url, re.I):
+        return "", url
+    for _ in range(2):
+        r = c.get(url)
+        if r.status_code != 200 or len(r.content) > 30_000_000:
+            return "", url
+        if r.content[:5] == b"%PDF-":
+            with fitz.open(stream=r.content, filetype="pdf") as d:
+                return "\n".join(d[i].get_text() for i in range(min(len(d), 40))), str(r.url)
+        m = re.search(r'href="([^"]+?\.pdf[^"]*)"', r.text or "", re.I)
+        if not m:
+            return "", url
+        url = str(httpx.URL(str(r.url)).join(m.group(1).replace("&amp;", "&")))
+    return "", url
 
 
 def ana():
@@ -113,7 +126,7 @@ def ana():
         try:
             dosya = detay(it)
             kurum, ad = ayir(it["baslik"] or "")
-            metin = pdf_metni(dosya)
+            metin, dosya = pdf_metni(dosya)
             veri = cikar(metin) if metin else {"seviyeler": {}, "hedefler": [], "ton": 0.0, "etiketler": []}
             yeni.append({"id": it["id"], "t": it["t"], "kurum": kurum, "baslik": ad, "tur": tur_bul(ad),
                          "url": it["url"], "dosya": dosya, "okundu": bool(metin), **veri})
