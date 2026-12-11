@@ -1,7 +1,7 @@
 """Kurum karnesi ve sinyaller.
 Karne: kurumlarin destek/direnc seviyeleri ve hedef fiyat yonleri, sonraki gunlerin gercek fiyatlariyla olculur.
 Sinyaller: hedef revizyonlari, ton endeksi, ton-fiyat ayrismasi, hedef ve seviye konsensusu."""
-import json, os, re, statistics as st, datetime as dt
+import json, os, re, sys, statistics as st, datetime as dt
 
 KOK = os.path.join(os.path.dirname(__file__), "..", "finans-analiz", "data")
 ARSIV = os.path.join(KOK, "arsiv")
@@ -60,12 +60,61 @@ def en_yakin(d):
     return (max(ds) if ds else None), (min(rs) if rs else None)
 
 
+BANT = {"XU100": 0.08, "XAUUSD": 0.10, "USDTRY": 0.06}
+
+
+def temizle(R, ana_seri, hisse):
+    """Gercek fiyata gore dogrulama: rapor tarihindeki kapanisa makul uzaklikta olmayan seviye ve
+    hedefleri, borsada karsiligi olmayan kodlari ayiklar. Ham veri degil, dogrulanmis veri yayinlanir."""
+    degisen = 0
+    for r in R:
+        t = r["t"] or ""
+        yeni = {}
+        for v, d in (r.get("seviyeler") or {}).items():
+            p = ana_seri[v].kapanis(t) if v in ana_seri else None
+            if not p:
+                yeni[v] = d
+                continue
+            b = BANT[v]
+            ds = [x for x in d.get("destek", []) if p * (1 - b) <= x <= p * 1.02]
+            rs = [x for x in d.get("direnc", []) if p * 0.98 <= x <= p * (1 + b)]
+            if ds or rs:
+                yeni[v] = {k: sorted(set(x)) for k, x in (("destek", ds), ("direnc", rs)) if x}
+        if yeni != (r.get("seviyeler") or {}):
+            degisen += 1
+        r["seviyeler"] = yeni
+        if hisse:
+            hs = {}
+            for kod, d in (r.get("hisse_seviye") or {}).items():
+                p = hisse[kod].kapanis(t) if kod in hisse else None
+                if not p:
+                    continue
+                ds = [x for x in d.get("destek", []) if p * 0.75 <= x <= p * 1.03]
+                rs = [x for x in d.get("direnc", []) if p * 0.97 <= x <= p * 1.35]
+                if ds or rs:
+                    hs[kod] = {"destek": ds, "direnc": rs, **({"kapanis": d["kapanis"]} if d.get("kapanis") else {})}
+            r["hisse_seviye"] = hs
+            hed = []
+            for h in r.get("hedefler") or []:
+                p = hisse[h["hisse"]].kapanis(t) if h["hisse"] in hisse else None
+                if p and 0.3 * p <= h["hedef"] <= 4 * p:
+                    hed.append(h)
+            r["hedefler"] = hed
+    return degisen
+
+
 def ana():
     R = oku()
     F = json.load(open(os.path.join(KOK, "fiyatlar.json"), encoding="utf-8")) if os.path.exists(os.path.join(KOK, "fiyatlar.json")) else {}
     ana_seri = {k: Seri(F[k]) for k in ("XU100", "XAUUSD", "USDTRY") if F.get(k)}
     hisse = {k: Seri(v) for k, v in (F.get("hisse") or {}).items() if v}
     xu = ana_seri.get("XU100")
+    if ana_seri:
+        n = temizle(R, ana_seri, hisse)
+        sys.path.insert(0, os.path.dirname(__file__))
+        from toplayici import arsiv_yaz
+        arsiv_yaz(R)
+        print(f"[analiz] fiyat doğrulaması: {n} raporda seviye ayıklandı", flush=True)
 
     K = {}
     def kk(k):
