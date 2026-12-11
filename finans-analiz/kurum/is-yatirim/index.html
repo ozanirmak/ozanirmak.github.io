@@ -9,7 +9,7 @@
 <link rel="alternate" type="application/rss+xml" title="Analiz Masası" href="../../rss.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../stil.css?v=2">
+<link rel="stylesheet" href="../../stil.css?v=3">
 </head><body>
 <header class="ust"><a class="marka" href="../../"><span class="logo">AM</span><div><b>Analiz Masası</b><small>Kurum raporlarından piyasa verisi</small></div></a>
 <nav class="sekmeler"><a class="sek" href="../../#akis">Akış</a><a class="sek" href="../../#hedef">Hedef Fiyatlar</a><a class="sek" href="../../#karne">Kurum Karnesi</a></nav></header>
@@ -23,4 +23,6 @@
 </section>
 <main><div class="panel"><div class="panel-bas"><h2>Son raporlar</h2></div><div class="rapor-satir"><span class="mono">11 Aralık 2026</span><span><a class="ilink" href="../../kurum/is-yatirim/">İş Yatırım</a> · <a href="https://news-files.foreks.com/attachment/2026-12-11/8557bbc7d291418f95770268043b3779_2202612110959578261.pdf" target="_blank" rel="noopener">Odak Noktası: Para Nereye Gidiyor? ↗</a></span></div></div></main>
 <footer class="alt"><p>Buradaki bilgiler yatırım danışmanlığı kapsamında değildir. Raporların tüm hakları yayımlayan kurumlara aittir; bu sayfada yalnızca başlık, tarih, orijinal bağlantı ve raporlardan otomatik çıkarılan sayısal veriler gösterilir. Otomatik çıkarımda hata olabilir; karar vermeden önce orijinal raporu okuyun.</p><p class="mono kucuk"><a class="ilink" href="../../">Ana sayfa</a> · <a class="ilink" href="../../rss.xml">RSS</a></p></footer>
+<div id="tamekran" class="tamekran" hidden><div class="tamekran-ic" id="tamekran-ic"></div><span class="tamekran-not">Kapatmak için dokun</span></div>
+<script>document.addEventListener("click",e=>{const t=document.getElementById("tamekran"),z=e.target.closest(".grafik svg");if(z&&!e.target.closest("#tamekran")){const k=document.getElementById("tamekran-ic");k.innerHTML="";k.appendChild(z.cloneNode(true));t.hidden=false;document.body.classList.add("kilit");}else if(e.target.closest("#tamekran")){t.hidden=true;document.body.classList.remove("kilit");}});document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.getElementById("tamekran").hidden=true;document.body.classList.remove("kilit");}});</script>
 </body></html>
