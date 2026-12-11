@@ -163,3 +163,47 @@ main{padding:20px 28px 40px}
   .rapor{grid-template-columns:1fr;gap:6px}.sag{flex-direction:row;align-items:center}
   .sev-izgara{grid-template-columns:1fr}
 }
+
+/* Odak rozeti + ayrıntı penceresi + tam ekran */
+.rapor.tikla{cursor:pointer}
+.odak{display:inline-flex;align-items:center;gap:8px;margin:0 0 6px;padding:4px 10px 4px 8px;border-radius:7px;background:var(--yuk);border:1px solid var(--cizgi2);font-size:12px}
+.odak-v{font-weight:600;color:var(--yazi)}
+.odak-y{font-weight:600;font-size:13px}
+.odak-k{color:var(--silik);font-size:11px}
+.odak.yukari{border-color:rgba(34,195,142,.35);background:linear-gradient(90deg,var(--yukari-d),transparent)}.odak.yukari .odak-y{color:var(--yukari)}
+.odak.asagi{border-color:rgba(242,54,69,.35);background:linear-gradient(90deg,var(--asagi-d),transparent)}.odak.asagi .odak-y{color:var(--asagi)}
+.odak.yatay .odak-y{color:var(--soluk)}
+.aciklama{color:var(--soluk);font-size:12.5px;margin:0 0 8px;max-width:780px}
+.soluk{color:var(--silik)}
+body.kilit{overflow:hidden}
+.detay{position:fixed;inset:0;z-index:50;background:rgba(3,5,8,.72);backdrop-filter:blur(6px);display:flex;justify-content:flex-end}
+.detay[hidden],.tamekran[hidden]{display:none}
+.detay-ic{width:min(860px,100%);height:100%;overflow:auto;background:var(--zemin);border-left:1px solid var(--cizgi2);padding:22px 26px 40px;animation:kay .22s ease-out}
+@keyframes kay{from{transform:translateX(30px);opacity:0}}
+.d-bas{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:16px}
+.d-bas h2{font-size:20px;letter-spacing:-.01em;margin:4px 0 8px}
+.kapat{flex:none;width:36px;height:36px;border-radius:9px;border:1px solid var(--cizgi2);background:var(--yuk);cursor:pointer;color:var(--soluk)}
+.kapat:hover{color:var(--yazi);border-color:var(--amber)}
+.d-odak{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--cizgi);border:1px solid var(--cizgi);border-radius:var(--r);overflow:hidden;margin-bottom:16px}
+.d-odak>div{background:var(--panel);padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.d-odak h5{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--soluk);font-weight:600}
+.d-odak b{font-size:19px}.d-odak small{color:var(--silik);font-size:11.5px}
+.d-odak.yukari>div:nth-child(2) b{color:var(--yukari)}.d-odak.asagi>div:nth-child(2) b{color:var(--asagi)}
+.d-yorum{background:var(--panel);border:1px solid var(--cizgi);border-left:3px solid var(--amber);border-radius:var(--r);padding:14px 16px;margin-bottom:16px}
+.d-yorum h4,.d-blok h4{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--soluk);margin-bottom:8px}
+.d-yorum p{font-size:14px;line-height:1.6}.d-yorum p+p{margin-top:8px}
+.d-blok{margin-bottom:16px}
+.panel.ic{margin-bottom:16px}
+.cubuk{display:grid;grid-template-columns:130px 1fr 36px;align-items:center;gap:10px;font-size:12.5px;margin:5px 0;color:var(--soluk)}
+.cubuk i{display:block;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--amber),#ffcf87)}
+.cubuk b{text-align:right;color:var(--yazi);font-weight:500}
+.d-alt{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:8px}
+.git.birincil{color:#140B00;background:var(--amber);border-color:var(--amber);font-weight:600}
+svg.zoom,.grafik svg{cursor:zoom-in}
+.tamekran{position:fixed;inset:0;z-index:70;background:#05070A;display:flex;align-items:center;justify-content:center;cursor:zoom-out;padding:3vh 2vw}
+.tamekran-ic{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.tamekran-ic svg{width:100%;height:100%;max-height:94vh}
+.tamekran-ic text{font:12px var(--mono);fill:var(--soluk)}
+.tamekran-not{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);color:var(--silik);font-size:12px}
+@media (max-width:700px) and (orientation:portrait){.tamekran-not::after{content:" · telefonu yan çevirirsen grafik büyür"}}
+@media (max-width:980px){.detay-ic{padding:16px 14px 40px;border-left:0}.cubuk{grid-template-columns:96px 1fr 30px}}

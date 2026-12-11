@@ -204,12 +204,52 @@ def ton(metin):
 def etiketler(metin):
     lc = metin.lower()
     t = []
-    for ad, pat in [("BIST", r"bist|borsa istanbul"), ("Altın", r"altın|xau|\bons\b"), ("Dolar/TL", r"usd/?try|dolar"),
+    for ad, pat in [("BIST", r"bist|borsa istanbul"), ("Altın", r"\baltın\b|altın fiyat|xau|\bons\b"), ("Dolar/TL", r"usd/?try|dolar"),
                     ("Faiz", r"faiz|ppk"), ("Enflasyon", r"enflasyon|tüfe"), ("Petrol", r"brent|petrol"),
                     ("Fed", r"\bfed\b|fomc"), ("Tahvil", r"tahvil|eurobond")]:
         if len(re.findall(pat, lc)) >= 2:
             t.append(ad)
     return t
+
+
+ANMA = {"XU100": r"bist|xu100|borsa istanbul|hisse piyasa", "XAUUSD": r"\baltın\b|altın fiyat|altın piyasa|\bons\b|xau|değerli maden",
+        "USDTRY": r"dolar/tl|usd/?try|dolar/türk|dolar kuru|\bkur\b", "EURUSD": r"eur/?usd|parite|euro/dolar",
+        "BRENT": r"brent|petrol", "FAIZ": r"faiz|tahvil|ppk|getiri eğrisi"}
+YUZDE_KEL = r"bekl|potansiyel|getiri|yüksel|artış|düş|geril|değer kazan|değer kayb|prim|iskonto"
+
+
+def anmalar(metin, cl):
+    lc = metin.lower()
+    a = {k: len(re.findall(p, lc)) for k, p in ANMA.items()}
+    kodlar = {}
+    for k in re.findall(r"\b" + KOD + r"\b", metin):
+        if k not in YASAK:
+            kodlar[k] = kodlar.get(k, 0) + 1
+    for k, n in sorted(kodlar.items(), key=lambda x: -x[1])[:5]:
+        if n >= 2:
+            a[k] = n
+    return {k: v for k, v in a.items() if v}
+
+
+def yuzde_beklenti(cl):
+    """'%12 yukselis potansiyeli', 'yuzde 3 gerileme' gibi acik yuzde beklentileri (varlik baglamiyla)."""
+    out = []
+    for c in cl:
+        lc = c.lower()
+        if not re.search(YUZDE_KEL, lc):
+            continue
+        for m in re.finditer(r"(?:%\s?|yüzde\s)(\d{1,2}(?:[.,]\d{1,2})?)|(\d{1,2}(?:[.,]\d{1,2})?)\s?%", lc):
+            v = sayi(m.group(1) or m.group(2))
+            if v is None or v == 0 or v > 60:
+                continue
+            pencere = lc[max(0, m.start() - 60): m.end() + 60]
+            if not re.search(YUZDE_KEL, pencere):
+                continue
+            neg = re.search(r"düş|geril|kayb|iskonto|aşağı", pencere) and not re.search(r"yüksel|artış|kazan|potansiyel", pencere)
+            varlik = next((k for k, p in ANMA.items() if re.search(p, lc)), None)
+            kodm = [k for k in re.findall(r"\b" + KOD + r"\b", c) if k not in YASAK]
+            out.append({"varlik": kodm[0] if kodm else varlik, "yuzde": -v if neg else v})
+    return out[:12]
 
 
 def cikar(metin, tablolar=None):
@@ -224,7 +264,8 @@ def cikar(metin, tablolar=None):
         d = sev.setdefault("XU100", {})
         for t, v in xu.items():
             d[t] = sorted(set(d.get(t, [])) | set(v))
-    return {"seviyeler": sev, "hedefler": list(hed.values()), "hisse_seviye": hs, "ton": ton(metin), "etiketler": etiketler(metin)}
+    return {"seviyeler": sev, "hedefler": list(hed.values()), "hisse_seviye": hs, "ton": ton(metin), "etiketler": etiketler(metin),
+            "anmalar": anmalar(metin, cl), "yuzdeler": yuzde_beklenti(cl)}
 
 
 # ---- Istege bagli yapay zeka katmani (GEMINI_API_KEY varsa calisir) ----

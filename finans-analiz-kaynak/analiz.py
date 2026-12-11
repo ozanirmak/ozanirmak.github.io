@@ -103,6 +103,82 @@ def temizle(R, ana_seri, hisse):
     return degisen
 
 
+AD = {"XU100": "BIST 100", "XAUUSD": "Ons altın", "USDTRY": "Dolar/TL", "EURUSD": "EUR/USD", "BRENT": "Brent petrol", "FAIZ": "Faiz ve tahvil"}
+
+
+def fmt(v):
+    if v is None:
+        return "—"
+    s = f"{v:,.2f}" if v < 1000 else f"{v:,.0f}"
+    return s.replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def yz(v):
+    return ("%+.1f" % v).replace(".", ",").replace("-", "−")
+
+
+def odak_hesapla(r, ana_seri, hisse):
+    """Raporun agirlikli ele aldigi varlik ve fiyata gore beklenen yuzde hareket (kendi cumlelerimizle)."""
+    anm = dict(r.get("anmalar") or {})
+    puan = dict(anm)
+    for v in (r.get("seviyeler") or {}):
+        puan[v] = puan.get(v, 0) + 4
+    for h in r.get("hedefler") or []:
+        puan[h["hisse"]] = puan.get(h["hisse"], 0) + 4
+    if not puan:
+        return None
+    if len(r.get("hisse_seviye") or {}) >= 5 and max(puan.values()) < 6:
+        return {"varlik": "HISSELER", "ad": f"{len(r['hisse_seviye'])} hisse", "yon": "yatay", "beklenen": None,
+                "aciklama": f"Rapor tek bir varlığa odaklanmıyor; {len(r['hisse_seviye'])} hisse için teknik destek ve direnç seviyeleri veriyor.",
+                "dagilim": []}
+    v = max(puan, key=puan.get)
+    ad = AD.get(v, v)
+    t = r["t"] or ""
+    seri = ana_seri.get(v) or hisse.get(v)
+    p = seri.kapanis(t) if seri else None
+    ton = r.get("ton") or 0
+    o = {"varlik": v, "ad": ad, "fiyat": p, "yon": "yatay", "beklenen": None, "kaynak": None,
+         "dagilim": [[AD.get(k, k), n] for k, n in sorted(anm.items(), key=lambda x: -x[1])[:5]]}
+    parca = [f"Raporun ağırlıklı konusu {ad}" + (f" ({anm.get(v, 0)} kez geçiyor)." if anm.get(v) else ".")]
+    hed = next((h for h in r.get("hedefler") or [] if h["hisse"] == v), None)
+    metin_y = [y["yuzde"] for y in r.get("yuzdeler") or [] if y.get("varlik") == v]
+    d = (r.get("seviyeler") or {}).get(v) or (r.get("hisse_seviye") or {}).get(v) or {}
+    if p:
+        ds = [x for x in d.get("destek", []) if x < p]
+        rs = [x for x in d.get("direnc", []) if x > p]
+        if ds:
+            o["asagi"] = {"seviye": max(ds), "yuzde": round((max(ds) / p - 1) * 100, 2)}
+        if rs:
+            o["yukari"] = {"seviye": min(rs), "yuzde": round((min(rs) / p - 1) * 100, 2)}
+        parca.append(f"Rapor günü kapanış {fmt(p)}.")
+    if hed and p:
+        o["beklenen"] = round((hed["hedef"] / p - 1) * 100, 1); o["kaynak"] = "hedef"
+        tav = {"AL": "al", "TUT": "tut", "SAT": "sat"}.get(hed.get("tavsiye") or "", "")
+        parca.append(f"Kurum {fmt(hed['hedef'])} TL hedef fiyat veriyor{(' ve ' + tav + ' tavsiyesi var') if tav else ''}; "
+                     f"bu, kapanışa göre %{yz(o['beklenen'])} potansiyel demek.")
+    elif metin_y:
+        o["beklenen"] = metin_y[0]; o["kaynak"] = "metin"
+        parca.append(f"Raporda {ad} için açıkça %{yz(metin_y[0])} hareket beklentisi yazıyor.")
+    elif o.get("yukari") or o.get("asagi"):
+        y, a = o.get("yukari"), o.get("asagi")
+        if y and (ton > 0.15 or not a):
+            o["beklenen"] = y["yuzde"]
+        elif a and (ton < -0.15 or not y):
+            o["beklenen"] = a["yuzde"]
+        o["kaynak"] = "seviye"
+        if y:
+            parca.append(f"İlk direnç {fmt(y['seviye'])}, kapanışın %{yz(y['yuzde'])} üzerinde.")
+        if a:
+            parca.append(f"İlk destek {fmt(a['seviye'])}, kapanışın %{yz(a['yuzde'])} altında.")
+        if o["beklenen"] is None:
+            parca.append("Ton nötr olduğu için tek yön yerine bu aralık izlenmeli.")
+    if o["beklenen"] is not None:
+        o["yon"] = "yukari" if o["beklenen"] > 0.2 else "asagi" if o["beklenen"] < -0.2 else "yatay"
+    parca.append({True: "Genel tonu olumlu.", False: "Genel tonu temkinli."}.get(ton > 0.15 if abs(ton) > 0.15 else None, "Genel tonu nötr."))
+    o["aciklama"] = " ".join(parca)
+    return o
+
+
 def ana():
     R = oku()
     F = json.load(open(os.path.join(KOK, "fiyatlar.json"), encoding="utf-8")) if os.path.exists(os.path.join(KOK, "fiyatlar.json")) else {}
@@ -115,6 +191,12 @@ def ana():
         from toplayici import arsiv_yaz
         arsiv_yaz(R)
         print(f"[analiz] fiyat doğrulaması: {n} raporda seviye ayıklandı", flush=True)
+    ana_seri = {k: Seri(F[k]) for k in AD if F.get(k)}
+    for r in R:
+        r["odak"] = odak_hesapla(r, ana_seri, hisse)
+    if ana_seri:
+        arsiv_yaz(R)
+    print(f"[analiz] odak: {sum(1 for r in R if r.get('odak'))} rapor, beklenen yüzde: {sum(1 for r in R if (r.get('odak') or {}).get('beklenen') is not None)}", flush=True)
 
     K = {}
     def kk(k):

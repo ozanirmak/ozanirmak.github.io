@@ -67,12 +67,14 @@ def sablon(baslik, aciklama, yol, govde, derinlik=2):
 <link rel="alternate" type="application/rss+xml" title="Analiz Masası" href="{k}rss.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{k}stil.css?v=2">
+<link rel="stylesheet" href="{k}stil.css?v=3">
 </head><body>
 <header class="ust"><a class="marka" href="{k}"><span class="logo">AM</span><div><b>Analiz Masası</b><small>Kurum raporlarından piyasa verisi</small></div></a>
 <nav class="sekmeler"><a class="sek" href="{k}#akis">Akış</a><a class="sek" href="{k}#hedef">Hedef Fiyatlar</a><a class="sek" href="{k}#karne">Kurum Karnesi</a></nav></header>
 {govde}
 <footer class="alt"><p>{YASAL}</p><p class="mono kucuk"><a class="ilink" href="{k}">Ana sayfa</a> · <a class="ilink" href="{k}rss.xml">RSS</a></p></footer>
+<div id="tamekran" class="tamekran" hidden><div class="tamekran-ic" id="tamekran-ic"></div><span class="tamekran-not">Kapatmak için dokun</span></div>
+<script>document.addEventListener("click",e=>{{const t=document.getElementById("tamekran"),z=e.target.closest(".grafik svg");if(z&&!e.target.closest("#tamekran")){{const k=document.getElementById("tamekran-ic");k.innerHTML="";k.appendChild(z.cloneNode(true));t.hidden=false;document.body.classList.add("kilit");}}else if(e.target.closest("#tamekran")){{t.hidden=true;document.body.classList.remove("kilit");}}}});document.addEventListener("keydown",e=>{{if(e.key==="Escape"){{document.getElementById("tamekran").hidden=true;document.body.classList.remove("kilit");}}}});</script>
 </body></html>"""
 
 

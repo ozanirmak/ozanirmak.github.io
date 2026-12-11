@@ -4,7 +4,7 @@ import httpx
 
 KOK = os.path.join(os.path.dirname(__file__), "..", "finans-analiz", "data")
 DOSYA = os.path.join(KOK, "fiyatlar.json")
-ANA = {"XU100": "XU100.IS", "XAUUSD": "GC=F", "USDTRY": "TRY=X"}
+ANA = {"XU100": "XU100.IS", "XAUUSD": "GC=F", "USDTRY": "TRY=X", "EURUSD": "EURUSD=X", "BRENT": "BZ=F"}
 c = httpx.Client(headers={"User-Agent": "Mozilla/5.0"}, timeout=30, follow_redirects=True)
 
 

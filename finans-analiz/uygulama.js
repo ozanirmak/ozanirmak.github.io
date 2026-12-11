@@ -94,9 +94,10 @@ function kartHtml(r) {
     olc.push(`<span class="olcu"><span class="ad">${ad}</span>${v.destek ? `<span class="mono d">D ${v.destek.map(x => fmt(x, d)).join(" / ")}</span>` : ""}${v.direnc ? `<span class="mono r">R ${v.direnc.map(x => fmt(x, d)).join(" / ")}</span>` : ""}</span>`);
   }
   (r.hedefler || []).slice(0, 6).forEach(h => olc.push(`<span class="olcu"><span class="mono" style="font-weight:600">${hisseLink(h.hisse)}</span><span class="mono">${fmt(h.hedef, 2)} TL</span>${h.tavsiye ? `<span class="tav ${h.tavsiye}">${h.tavsiye}</span>` : ""}</span>`));
-  return `<article class="rapor">
+  const o = r.odak;
+  return `<article class="rapor tikla" data-id="${esc(r.id)}" tabindex="0" role="button" aria-label="${esc(r.baslik)} ayrıntısı">
     <div class="zaman">${(r.t || "").slice(11, 16)}</div>
-    <div><div class="kurumad">${kurumLink(r.kurum)}</div><h3>${esc(r.baslik)}</h3>${r.ozet ? `<p class="ozet">${esc(r.ozet)}</p>` : ""}
+    <div><div class="kurumad">${kurumLink(r.kurum)}</div><h3>${esc(r.baslik)}</h3>${odakRozet(o)}${o && o.aciklama ? `<p class="aciklama">${esc(kisa(o.aciklama))}</p>` : ""}${r.ozet ? `<p class="ozet">${esc(r.ozet)}</p>` : ""}
       <div class="etiketler"><span class="etk tur">${esc(r.tur)}</span>${(r.etiketler || []).map(e => `<span class="etk">${esc(e)}</span>`).join("")}${r.okundu ? "" : `<span class="etk" title="PDF okunamadı veya ek yok">yalnızca bağlantı</span>`}</div>
       ${olc.length ? `<div class="veri">${olc.join("")}</div>` : ""}${hisseSeviye(r.hisse_seviye)}</div>
     <div class="sag">${r.okundu ? tonMini(r.ton || 0) : "<span></span>"}<a class="git" href="${esc(r.dosya || r.url)}" target="_blank" rel="noopener">Orijinal rapor ↗</a></div>
@@ -263,3 +264,85 @@ const saat = () => $("#saat").textContent = new Date().toLocaleTimeString("tr-TR
 saat(); setInterval(saat, 1000);
 if (location.hash.slice(1) && document.getElementById("g-" + location.hash.slice(1))) git(location.hash.slice(1));
 yukle(); setInterval(yukle, 10 * 60 * 1000);
+
+
+/* ---------- Odak rozeti, ayrıntı penceresi, tam ekran grafik ---------- */
+const YON = {yukari: ["▲", "yukari"], asagi: ["▼", "asagi"], yatay: ["◆", "yatay"]};
+const KAYNAK = {hedef: "hedef fiyattan", metin: "raporda yazılı", seviye: "ilk seviyeye uzaklık"};
+const yzd = v => v == null ? "" : (v > 0 ? "+" : v < 0 ? "−" : "") + "%" + Math.abs(v).toLocaleString("tr-TR", {maximumFractionDigits: 1});
+const kisa = t => { const c = t.split(/(?<=\.)\s/); return c.slice(1, 3).join(" ") || c[0]; };
+function odakRozet(o) {
+  if (!o) return "";
+  const [ok, cls] = YON[o.yon] || YON.yatay;
+  return `<div class="odak ${cls}"><span class="odak-v">${esc(o.ad)}</span>${o.beklenen != null ? `<span class="odak-y mono">${ok} ${yzd(o.beklenen)}</span><span class="odak-k">${KAYNAK[o.kaynak] || ""}</span>` : `<span class="odak-k">yön belirtilmemiş</span>`}</div>`;
+}
+function seriBul(v) {
+  if (!FY) return null;
+  if (FY[v]) return FY[v].map(x => [x[0], x[4]]);
+  if (FY.hisse && FY.hisse[v]) return FY.hisse[v];
+  return null;
+}
+function detayGrafik(r) {
+  const o = r.odak; if (!o || !o.varlik) return "";
+  const seri = seriBul(o.varlik); if (!seri || seri.length < 5) return "";
+  const s = seri.slice(-90), d = s.map(x => x[1]);
+  const lv = (r.seviyeler || {})[o.varlik] || (r.hisse_seviye || {})[o.varlik] || {};
+  const hd = (r.hedefler || []).find(h => h.hisse === o.varlik);
+  const cizgi = [...(lv.destek || []).map(v => [v, "#22C38E", "destek"]), ...(lv.direnc || []).map(v => [v, "#F23645", "direnç"]), ...(hd ? [[hd.hedef, "#FFA028", "hedef"]] : [])];
+  let lo = Math.min(...d, ...cizgi.map(c => c[0])), hi = Math.max(...d, ...cizgi.map(c => c[0])); const pad = (hi - lo) * .06 || 1; lo -= pad; hi += pad;
+  const W = 760, H = 300, L = 8, Rm = 74, T = 14, B = 26, x = i => L + i / (s.length - 1) * (W - L - Rm), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const ri = s.findIndex(p => p[0] >= gun(r.t));
+  let g = "";
+  for (let i = 0; i <= 4; i++) { const v = lo + (hi - lo) * i / 4; g += `<line x1="${L}" x2="${W - Rm}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.05)"/><text x="${W - Rm + 6}" y="${y(v) + 4}">${fmt(v)}</text>`; }
+  cizgi.forEach(([v, c, ad]) => g += `<line x1="${L}" x2="${W - Rm}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-dasharray="5 4" stroke-width="1.3"/><text x="${W - Rm + 6}" y="${y(v) + 4}" style="fill:${c}">${fmt(v)}</text>`);
+  if (ri >= 0) g += `<line x1="${x(ri)}" x2="${x(ri)}" y1="${T}" y2="${H - B}" stroke="rgba(255,160,40,.5)" stroke-dasharray="2 3"/><text x="${x(ri) - 4}" y="${T + 10}" text-anchor="end" style="fill:#FFA028">rapor günü</text>`;
+  g += `<polyline fill="none" stroke="#5B8CFF" stroke-width="2" points="${s.map((p, i) => `${x(i).toFixed(1)},${y(p[1]).toFixed(1)}`).join(" ")}"/>`;
+  g += `<text x="${L}" y="${H - 6}">${gunAd(s[0][0])}</text><text x="${W - Rm}" y="${H - 6}" text-anchor="end">${gunAd(s[s.length - 1][0])}</text>`;
+  return `<div class="panel ic"><div class="panel-bas"><h2>${esc(o.ad)} · son 90 gün ve rapordaki seviyeler</h2><span class="not">Büyütmek için grafiğe dokun</span></div><div class="grafik"><svg class="zoom" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.ad)} fiyat grafiği">${g}</svg></div></div>`;
+}
+function detay(id) {
+  const r = R.find(x => String(x.id) === String(id)); if (!r) return;
+  const o = r.odak || {}, p = o.fiyat;
+  const uz = v => p ? ` <span class="soluk">(${yzd((v / p - 1) * 100)})</span>` : "";
+  const sev = Object.entries(r.seviyeler || {}).map(([k, v]) => { const pp = seriBul(k); const kp = pp ? pp.filter(x => x[0] <= gun(r.t)).pop() : null; const u = w => kp ? ` <span class="soluk">(${yzd((w / kp[1] - 1) * 100)})</span>` : "";
+    return `<tr><td>${esc((VARLIK[k] || [k])[0])}</td><td class="n d">${(v.destek || []).map(w => fmt(w) + u(w)).join("<br>") || "—"}</td><td class="n r">${(v.direnc || []).map(w => fmt(w) + u(w)).join("<br>") || "—"}</td></tr>`; }).join("");
+  const hed = (r.hedefler || []).map(h => { const pp = seriBul(h.hisse); const kp = pp ? pp.filter(x => x[0] <= gun(r.t)).pop() : null;
+    return `<tr><td class="kod">${hisseLink(h.hisse)}</td><td class="n">${fmt(h.hedef, 2)} TL</td><td class="n">${kp ? fmt(kp[1], 2) : "—"}</td><td class="n ${kp && h.hedef > kp[1] ? "d" : "r"}">${kp ? yzd((h.hedef / kp[1] - 1) * 100) : "—"}</td><td>${h.tavsiye ? `<span class="tav ${h.tavsiye}">${h.tavsiye}</span>` : "—"}</td></tr>`; }).join("");
+  const dag = (o.dagilim || []), mx = Math.max(1, ...dag.map(x => x[1]));
+  const yz = (r.yuzdeler || []).map(y => `<span class="olcu"><span class="ad">${esc((VARLIK[y.varlik] || [y.varlik || "genel"])[0])}</span><span class="mono ${y.yuzde > 0 ? "d" : "r"}">${yzd(y.yuzde)}</span></span>`).join("");
+  const [ok, cls] = YON[o.yon] || YON.yatay;
+  $("#detay-ic").innerHTML = `
+    <div class="d-bas"><div><div class="kurumad">${kurumLink(r.kurum)} · ${gunAd(gun(r.t))} ${(r.t || "").slice(11, 16)}</div><h2>${esc(r.baslik)}</h2>
+      <div class="etiketler"><span class="etk tur">${esc(r.tur)}</span>${(r.etiketler || []).map(e => `<span class="etk">${esc(e)}</span>`).join("")}</div></div>
+      <button class="kapat" data-kapat aria-label="Kapat">✕</button></div>
+    ${o.ad ? `<div class="d-odak ${cls}"><div><h5>Ağırlıklı konu</h5><b>${esc(o.ad)}</b>${p ? `<small class="mono">Rapor günü kapanış ${fmt(p)}</small>` : ""}</div>
+      <div><h5>Beklenen hareket</h5><b class="mono">${o.beklenen != null ? `${ok} ${yzd(o.beklenen)}` : "—"}</b><small>${o.beklenen != null ? KAYNAK[o.kaynak] || "" : "raporda yön yok"}</small></div>
+      ${o.yukari || o.asagi ? `<div><h5>Aralık</h5><b class="mono"><span class="d">↑ ${o.yukari ? yzd(o.yukari.yuzde) : "—"}</span> <span class="soluk">/</span> <span class="r">↓ ${o.asagi ? yzd(o.asagi.yuzde) : "—"}</span></b><small>ilk dirence / ilk desteğe uzaklık</small></div>` : ""}
+      <div><h5>Ton</h5>${tonMini(r.ton || 0)}<small class="mono">${(r.ton || 0) >= 0 ? "+" : ""}${(r.ton || 0).toFixed(2)}</small></div></div>` : ""}
+    <div class="d-yorum"><h4>Yorum</h4><p>${esc(o.aciklama || "Bu raporda yorumlanabilecek sayısal veri bulunamadı; orijinal rapora bakın.")}</p>${r.ozet ? `<p class="ozet">${esc(r.ozet)}</p>` : ""}
+      <p class="not">Yorum, rapordan otomatik çıkarılan sayılar ve rapor günündeki kapanış fiyatıyla hesaplanır; kurumun kendi cümlesi değildir.</p></div>
+    ${detayGrafik(r)}
+    ${dag.length ? `<div class="d-blok"><h4>Raporda en çok geçen konular</h4>${dag.map(([a, n]) => `<div class="cubuk"><span>${esc(a)}</span><i style="width:${n / mx * 100}%"></i><b class="mono">${n}</b></div>`).join("")}</div>` : ""}
+    ${sev ? `<div class="d-blok"><h4>Destek ve direnç seviyeleri</h4><div class="tablo-sar"><table class="tablo mini"><thead><tr><th>Varlık</th><th class="n">Destek</th><th class="n">Direnç</th></tr></thead><tbody>${sev}</tbody></table></div></div>` : ""}
+    ${hed ? `<div class="d-blok"><h4>Hedef fiyatlar</h4><div class="tablo-sar"><table class="tablo mini"><thead><tr><th>Hisse</th><th class="n">Hedef</th><th class="n">Rapor günü</th><th class="n">Potansiyel</th><th>Tavsiye</th></tr></thead><tbody>${hed}</tbody></table></div></div>` : ""}
+    ${yz ? `<div class="d-blok"><h4>Raporda geçen yüzde beklentileri</h4><div class="veri">${yz}</div></div>` : ""}
+    ${r.hisse_seviye && Object.keys(r.hisse_seviye).length ? `<div class="d-blok"><h4>Hisse bazlı teknik seviyeler</h4>${hisseSeviye(r.hisse_seviye).replace("<details class=\"hs\">", "<details class=\"hs\" open>")}</div>` : ""}
+    <div class="d-alt"><a class="git birincil" href="${esc(r.dosya || r.url)}" target="_blank" rel="noopener">Orijinal raporu ve grafiklerini aç ↗</a>
+      <span class="not">Raporun kendi grafikleri telif hakkı nedeniyle burada kopyalanmaz.</span></div>`;
+  $("#detay").hidden = false; document.body.classList.add("kilit");
+  history.pushState({detay: r.id}, "", "#rapor-" + r.id);
+}
+function detayKapat() { if ($("#detay").hidden) return; $("#detay").hidden = true; document.body.classList.remove("kilit"); if (location.hash.startsWith("#rapor-")) history.back(); }
+document.addEventListener("click", e => {
+  const z = e.target.closest("svg.zoom, .grafik svg");
+  if (z && !e.target.closest("#tamekran")) { const k = $("#tamekran-ic"); k.innerHTML = ""; const c = z.cloneNode(true); c.removeAttribute("width"); c.removeAttribute("height"); k.appendChild(c); $("#tamekran").hidden = false; document.body.classList.add("kilit"); return; }
+  if (e.target.closest("#tamekran")) { $("#tamekran").hidden = true; if ($("#detay").hidden) document.body.classList.remove("kilit"); return; }
+  if (e.target.closest("[data-kapat]") || e.target.id === "detay") { detayKapat(); return; }
+  const k = e.target.closest("article.rapor.tikla");
+  if (k && !e.target.closest("a, summary, details, button")) detay(k.dataset.id);
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { if (!$("#tamekran").hidden) { $("#tamekran").hidden = true; if ($("#detay").hidden) document.body.classList.remove("kilit"); } else detayKapat(); }
+  if (e.key === "Enter" && e.target.matches && e.target.matches("article.rapor.tikla")) detay(e.target.dataset.id);
+});
+window.addEventListener("popstate", () => { if (!location.hash.startsWith("#rapor-") && !$("#detay").hidden) { $("#detay").hidden = true; document.body.classList.remove("kilit"); } });
