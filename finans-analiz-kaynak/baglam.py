@@ -18,9 +18,34 @@ ULKE = {"CHN": "Çin", "POL": "Polonya", "TUR": "Türkiye", "IND": "Hindistan", 
         "QAT": "Katar", "SGP": "Singapur", "KAZ": "Kazakistan", "UZB": "Özbekistan", "THA": "Tayland", "IRQ": "Irak",
         "SAU": "Suudi Arabistan", "GBR": "İngiltere", "NLD": "Hollanda", "PHL": "Filipinler", "EGY": "Mısır", "BRA": "Brezilya",
         "AZE": "Azerbaycan", "SRB": "Sırbistan", "GHA": "Gana", "KGZ": "Kırgızistan", "MNG": "Moğolistan"}
-SEKTOR = {"XBANK": "Banka", "XUSIN": "Sanayi", "XHOLD": "Holding", "XULAS": "Ulaştırma", "XGIDA": "Gıda",
-          "XELKT": "Elektrik", "XKMYA": "Kimya", "XMANA": "Metal ana", "XILTM": "İletişim", "XINSA": "İnşaat",
-          "XTRZM": "Turizm", "XBLSM": "Bilişim", "XGMYO": "GYO", "XSGRT": "Sigorta", "XTCRT": "Ticaret", "XU030": "BIST 30"}
+# Yahoo cogu BIST sektor endeksini vermiyor; sektor, buyuk hisselerinin esit agirlikli ortalamasiyla izlenir.
+SEKTOR = {"Banka": ["AKBNK", "GARAN", "ISCTR", "YKBNK", "HALKB", "VAKBN"], "Holding": ["KCHOL", "SAHOL", "DOHOL", "AGHOL", "TKFEN"],
+          "Ulaştırma": ["THYAO", "PGSUS", "TAVHL", "CLEBI"], "Gıda-içecek": ["ULKER", "CCOLA", "AEFES", "TATGD"],
+          "Perakende": ["BIMAS", "MGROS", "SOKM", "MAVI"], "Enerji": ["ENJSA", "AKSEN", "ZOREN", "ODAS"],
+          "Petrokimya": ["TUPRS", "PETKM", "SASA", "AKSA", "GUBRF"], "Metal": ["EREGL", "KRDMD"],
+          "Otomotiv": ["FROTO", "TOASO", "DOAS", "TTRAK", "OTKAR"], "İletişim": ["TCELL", "TTKOM"], "Savunma": ["ASELS", "OTKAR"],
+          "İnşaat-çimento": ["ENKAI", "CIMSA", "OYAKC"], "GYO": ["EKGYO", "ISGYO", "TRGYO"], "Sigorta": ["ANSGR", "AKGRT", "TURSG", "AGESA"],
+          "Cam": ["SISE"], "Madencilik": ["KOZAL", "TRALT", "KOZAA"]}
+
+
+def sektorler():
+    out = []
+    for ad, kodlar in SEKTOR.items():
+        ozetler = []
+        for k in kodlar:
+            try:
+                sr = yahoo(k + ".IS", "1y")
+                if len(sr) > 30:
+                    ozetler.append(ozet(sr, 0))
+            except Exception:
+                pass
+            time.sleep(0.1)
+        if not ozetler:
+            continue
+        ort = lambda a: round(sum(o[a] for o in ozetler if o[a] is not None) / max(1, sum(o[a] is not None for o in ozetler)), 2) \
+            if any(o[a] is not None for o in ozetler) else None
+        out.append({"ad": ad, "hisseler": kodlar, "g1": ort("g1"), "h1": ort("h1"), "a1": ort("a1"), "yb": ort("yb")})
+    return out
 
 
 def log(m):
@@ -60,7 +85,7 @@ def ytd(seri):
 
 def ozet(seri, n=180):
     return {"deger": seri[-1][1], "tarih": seri[-1][0], "g1": getiri(seri, 1), "h1": getiri(seri, 5), "a1": getiri(seri, 21),
-            "yb": ytd(seri), "seri": seri[-n:]}
+            "yb": ytd(seri), "seri": seri[-n:] if n else []}
 
 
 def fred(kod):
@@ -185,8 +210,7 @@ def ana():
         ("altin", "reel_faiz", lambda: ozet(fred("DFII10")[-500:], 250) | {"kaynak": "FRED DFII10"}),
         ("altin", "dolar_endeksi", lambda: ozet(yahoo("DX-Y.NYB", "2y"))),
         ("borsa", "vix", lambda: ozet(yahoo("^VIX", "1y"))),
-        ("borsa", "sektorler", lambda: [{"kod": k, "ad": ad, **{x: y for x, y in ozet(yahoo(k + ".IS", "1y"), 60).items() if x != "seri"}}
-                                        for k, ad in SEKTOR.items()]),
+        ("borsa", "sektorler", sektorler),
         ("borsa", "usd_bist", lambda: (lambda b, u: ozet([[d, round(b[d] / u[d], 2)] for d in sorted(b) if d in u], 250))(
             dict(yahoo("XU100.IS", "2y")), dict(yahoo("TRY=X", "2y")))),
         ("doviz", "kurlar", lambda: (lambda u, e, g: {"USDTRY": ozet(u), "EURTRY": ozet(e), "GBPTRY": ozet(g),

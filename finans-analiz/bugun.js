@@ -153,7 +153,7 @@ function derinlik(p) {
     if (sek.length) {
       const mx = Math.max(1, ...sek.map(x => Math.abs(x[sekDonem])));
       h += `<section class="b-kart b-genis"><h4>Sektörler <span class="b-ikili">${[["g1", "1 gün"], ["h1", "1 hafta"], ["a1", "1 ay"], ["yb", "Yılbaşı"]].map(([k, a]) => `<button data-sek="${k}" class="${k === sekDonem ? "on" : ""}">${a}</button>`).join("")}</span></h4>
-        <div class="b-isi">${sek.map(x => { const v = x[sekDonem], a = Math.min(1, Math.abs(v) / mx) * .55 + .08; return `<div style="background:${v >= 0 ? `rgba(34,195,142,${a})` : `rgba(242,54,69,${a})`}"><b>${esc(x.ad)}</b><span class="mono">${dgs(v)}</span></div>`; }).join("")}</div></section>`;
+        <p class="b-not" style="margin:-4px 0 10px">Her sektör, en büyük hisselerinin eşit ağırlıklı ortalamasıdır.</p><div class="b-isi">${sek.map(x => { const v = x[sekDonem], a = Math.min(1, Math.abs(v) / mx) * .55 + .08; return `<div title="${esc((x.hisseler || []).join(", "))}" style="background:${v >= 0 ? `rgba(34,195,142,${a})` : `rgba(242,54,69,${a})`}"><b>${esc(x.ad)}</b><span class="mono">${dgs(v)}</span></div>`; }).join("")}</div></section>`;
     }
     h += `<div class="b-dort">`;
     if (B.usd_bist) h += metrik("Dolar bazlı BIST 100", "$" + fmt(B.usd_bist.deger, 2), donemler(B.usd_bist), miniCizgi(B.usd_bist.seri), "Endeksin dolar karşılığı; kurdaki artıştan arındırılmış gerçek performansı gösterir.");
