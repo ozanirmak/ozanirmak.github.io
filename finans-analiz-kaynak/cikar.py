@@ -281,24 +281,25 @@ def llm_cikar(metin, anahtar, model="gemini-2.5-flash"):
     sema = {"type": "OBJECT", "properties": {
         "ozet": {"type": "STRING"},
         "hedefler": {"type": "ARRAY", "items": {"type": "OBJECT", "properties": {
-            "hisse": {"type": "STRING"}, "hedef": {"type": "NUMBER"}, "tavsiye": {"type": "STRING", "enum": ["AL", "TUT", "SAT", ""]}},
+            "hisse": {"type": "STRING"}, "hedef": {"type": "NUMBER"}, "tavsiye": {"type": "STRING", "enum": ["AL", "TUT", "SAT", "YOK"]}},
             "required": ["hisse", "hedef"]}},
         "seviyeler": {"type": "ARRAY", "items": {"type": "OBJECT", "properties": {
             "varlik": {"type": "STRING", "enum": list(VARLIK)}, "tip": {"type": "STRING", "enum": ["destek", "direnc"]},
             "deger": {"type": "NUMBER"}}, "required": ["varlik", "tip", "deger"]}}}, "required": ["ozet"]}
     istem = ("Aşağıdaki Türkçe aracı kurum raporu parçasından yalnızca açıkça yazılmış verileri çıkar. "
-             "hedefler: BIST hisse kodu, TL hedef fiyat ve tavsiye (Al/Endeks Üstü=AL, Tut/Nötr/Endekse Paralel=TUT, Sat/Endeks Altı=SAT). "
+             "hedefler: BIST hisse kodu, TL hedef fiyat ve tavsiye (Al/Endeks Üstü=AL, Tut/Nötr/Endekse Paralel=TUT, Sat/Endeks Altı=SAT, belirtilmemişse YOK). "
              "seviyeler: XU100 (BIST 100), XAUUSD (ons altın, dolar), USDTRY için destek/direnç. Metinde olmayan sayı yazma. "
              "ozet: raporun ana görüşünü kendi cümlenle en fazla 25 kelimeyle yaz, metinden cümle kopyalama.\n\n" + parca)
     r = httpx.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={anahtar}",
                    json={"contents": [{"parts": [{"text": istem}]}],
                          "generationConfig": {"responseMimeType": "application/json", "responseSchema": sema, "temperature": 0}},
                    timeout=60)
-    r.raise_for_status()
+    if r.status_code != 200:
+        raise RuntimeError(f"Gemini {r.status_code}: {r.text[:300]}")
     veri = json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
     sayilar = {sayi(n) for n in re.findall(NUM, metin)} - {None}
     var = lambda v: any(abs(v - s) < 0.006 for s in sayilar)
-    hed = [{"hisse": h["hisse"].upper(), "hedef": h["hedef"], "tavsiye": h.get("tavsiye") or None}
+    hed = [{"hisse": h["hisse"].upper(), "hedef": h["hedef"], "tavsiye": h.get("tavsiye") if h.get("tavsiye") in ("AL", "TUT", "SAT") else None}
            for h in veri.get("hedefler", []) if re.fullmatch(KOD, h["hisse"].upper()) and var(h["hedef"])]
     sev = {}
     for s in veri.get("seviyeler", []):

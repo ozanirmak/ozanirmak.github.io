@@ -201,7 +201,7 @@ def ana():
                         for k, d in ek["seviyeler"].items():
                             veri["seviyeler"].setdefault(k, d)
                 except Exception as e:
-                    print(f"  yapay zeka adımı atlandı: {type(e).__name__} {str(e)[:120]}", flush=True)
+                    print(f"  yapay zeka adımı atlandı: {type(e).__name__} {str(e)[:300]}", flush=True)
             yeni.append({"id": it["id"], "t": it["t"], "kurum": kurum, "baslik": ad, "tur": tur_bul(ad),
                          "url": it["url"], "dosya": dosya, "okundu": bool(metin), **veri})
             adim(n, len(adaylar), f"{kurum[:28]:28} | {ad[:50]}")
@@ -226,7 +226,7 @@ def ana():
                         r.setdefault("seviyeler", {}).setdefault(k, d)
                     ok += 1
             except Exception as e:
-                print(f"  yapay zeka (geriye dönük) atlandı: {type(e).__name__} {str(e)[:120]}", flush=True)
+                print(f"  yapay zeka (geriye dönük) atlandı: {type(e).__name__} {str(e)[:300]}", flush=True)
             adim(n, len(aday), f"Gemini özet (geriye dönük) {r['kurum'][:24]}")
             time.sleep(1)
         print(f"Gemini: {ok}/{len(aday)} eski rapora özet eklendi", flush=True)
