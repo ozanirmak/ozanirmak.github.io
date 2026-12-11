@@ -35,6 +35,9 @@ jobs:
       - name: 2/5 Gun sonu fiyatlari
         run: python3 finans-analiz-kaynak/fiyat.py
         continue-on-error: true
+      - name: 2b/5 Piyasa baglam verileri
+        run: python3 finans-analiz-kaynak/baglam.py
+        continue-on-error: true
       - name: 3/5 Kurum karnesi ve sinyaller
         run: python3 finans-analiz-kaynak/analiz.py
       - name: 4/5 Hisse ve kurum sayfalari, sitemap, RSS
