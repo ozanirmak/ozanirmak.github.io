@@ -13,10 +13,11 @@ KOK = os.path.join(os.path.dirname(__file__), "..", "finans-analiz", "data")
 YOL = os.path.join(KOK, "baglam.json")
 c = httpx.Client(headers={"User-Agent": "Mozilla/5.0 (compatible; RasatBot/1.0)"}, timeout=40, follow_redirects=True)
 TON = 31.1035  # milyon ons -> ton
-ULKE = {"CN": "Çin", "PL": "Polonya", "TR": "Türkiye", "IN": "Hindistan", "RU": "Rusya", "US": "ABD", "DE": "Almanya",
-        "IT": "İtalya", "FR": "Fransa", "CH": "İsviçre", "JP": "Japonya", "CZ": "Çekya", "HU": "Macaristan",
-        "QA": "Katar", "SG": "Singapur", "KZ": "Kazakistan", "UZ": "Özbekistan", "TH": "Tayland", "IQ": "Irak",
-        "SA": "Suudi Arabistan", "GB": "İngiltere", "NL": "Hollanda", "PH": "Filipinler", "EG": "Mısır", "BR": "Brezilya"}
+ULKE = {"CHN": "Çin", "POL": "Polonya", "TUR": "Türkiye", "IND": "Hindistan", "RUS": "Rusya", "USA": "ABD", "DEU": "Almanya",
+        "ITA": "İtalya", "FRA": "Fransa", "CHE": "İsviçre", "JPN": "Japonya", "CZE": "Çekya", "HUN": "Macaristan",
+        "QAT": "Katar", "SGP": "Singapur", "KAZ": "Kazakistan", "UZB": "Özbekistan", "THA": "Tayland", "IRQ": "Irak",
+        "SAU": "Suudi Arabistan", "GBR": "İngiltere", "NLD": "Hollanda", "PHL": "Filipinler", "EGY": "Mısır", "BRA": "Brezilya",
+        "AZE": "Azerbaycan", "SRB": "Sırbistan", "GHA": "Gana", "KGZ": "Kırgızistan", "MNG": "Moğolistan"}
 SEKTOR = {"XBANK": "Banka", "XUSIN": "Sanayi", "XHOLD": "Holding", "XULAS": "Ulaştırma", "XGIDA": "Gıda",
           "XELKT": "Elektrik", "XKMYA": "Kimya", "XMANA": "Metal ana", "XILTM": "İletişim", "XINSA": "İnşaat",
           "XTRZM": "Turizm", "XBLSM": "Bilişim", "XGMYO": "GYO", "XSGRT": "Sigorta", "XTCRT": "Ticaret", "XU030": "BIST 30"}
@@ -75,25 +76,56 @@ def dbnomics(seri_kodlari, kaynak="IMF/IFS"):
     return out
 
 
+def imf_altin():
+    """IMF IRFCL: resmi rezervlerdeki altin hacmi (ince troy ons), aylik."""
+    bas = f"{dt.date.today().year - 2}-01"
+    u = (f"https://api.imf.org/external/sdmx/2.1/data/IMF.STA,IRFCL/{'+'.join(ULKE)}.IRFCLDT1_IRFCL56V_FTO..M"
+         f"?startPeriod={bas}&dimensionAtObservation=TIME_PERIOD")
+    j = c.get(u, headers={"Accept": "application/json"}, timeout=90).json()
+    st_ = j.get("structure") or j["data"]["structure"] if "data" in j else j["structure"]
+    seri_boyut = st_["dimensions"]["series"]
+    zaman = [v["id"] for v in st_["dimensions"]["observation"][0]["values"]]
+    ds = (j.get("dataSets") or j["data"]["dataSets"])[0]
+    ulke_i = next(i for i, d in enumerate(seri_boyut) if d["id"] == "COUNTRY")
+    out = {}
+    for anahtar, ser in ds["series"].items():
+        kod = seri_boyut[ulke_i]["values"][int(anahtar.split(":")[ulke_i])]["id"]
+        obs = sorted((zaman[int(k)], float(v[0])) for k, v in ser["observations"].items() if v and v[0] not in (None, ""))
+        if obs and (kod not in out or len(obs) > len(out[kod])):
+            out[kod] = obs
+    return out
+
+
 def merkez_bankalari():
-    kodlar = [f"M.{k}.RAFAGOLDV_OZT" for k in ULKE]
-    veri = dbnomics(kodlar)
+    veri = imf_altin()
     satir = []
     for k, ad in ULKE.items():
-        s = veri.get(f"M.{k}.RAFAGOLDV_OZT") or []
+        s = veri.get(k) or []
         if len(s) < 13:
             continue
+        ton = lambda v: round(v / 1e6 * TON, 1)
         son = s[-1]
-        def ton(v):
-            return round(v * TON, 1)
-        bir_yil = next((x for x in reversed(s) if x[0] <= f"{int(son[0][:4]) - 1}{son[0][4:]}"), s[0])
-        satir.append({"ulke": ad, "kod": k, "donem": son[0], "ton": ton(son[1]), "degisim_1a": round(ton(son[1]) - ton(s[-2][1]), 1),
+        yil, ay = son[0].split("-M") if "-M" in son[0] else son[0].split("-")
+        hedef = f"{int(yil) - 1}-{ay}"
+        bir_yil = next((x for x in reversed(s) if x[0].replace("-M", "-") <= hedef), s[0])
+        satir.append({"ulke": ad, "kod": k, "donem": son[0].replace("-M", "-"), "ton": ton(son[1]), "degisim_1a": round(ton(son[1]) - ton(s[-2][1]), 1),
                       "degisim_12a": round(ton(son[1]) - ton(bir_yil[1]), 1),
-                      "seri": [[p, ton(v)] for p, v in s[-24:]]})
+                      "seri": [[p.replace("-M", "-"), ton(v)] for p, v in s[-24:]]})
     satir.sort(key=lambda x: -x["degisim_12a"])
     log(f"merkez bankaları: {len(satir)} ülke, son dönemler: {sorted({x['donem'] for x in satir})[-3:]}")
     return {"ulkeler": satir, "toplam_12a": round(sum(x["degisim_12a"] for x in satir), 1),
-            "kaynak": "IMF Uluslararası Finansal İstatistikler (DBnomics)"}
+            "kaynak": "IMF, uluslararası rezerv şablonu (IRFCL)"}
+
+
+def karsilastirma():
+    ons, kur, gum, bist = dict(yahoo("GC=F", "2y")), dict(yahoo("TRY=X", "2y")), dict(yahoo("SI=F", "2y")), dict(yahoo("XU100.IS", "2y"))
+    gram = {d: ons[d] * kur[d] / TON for d in ons if d in kur}
+    sira = lambda m: sorted(m.items())
+    out = []
+    for ad, m in [("Gram altın", gram), ("Ons altın ($)", ons), ("Gümüş ($)", gum), ("Dolar/TL", kur), ("BIST 100", bist)]:
+        sr = [[d, v] for d, v in sira(m)]
+        out.append({"ad": ad, "yb": ytd(sr), "a1": getiri(sr, 21), "y1": getiri(sr, 250)})
+    return out
 
 
 def gld():
@@ -121,7 +153,7 @@ def ana():
     v.setdefault("altin", {}); v.setdefault("borsa", {}); v.setdefault("doviz", {})
     adimlar = [
         ("altin", "merkez_bankalari", merkez_bankalari),
-        ("altin", "etf", gld),
+        ("altin", "karsilastirma", karsilastirma),
         ("altin", "altin_gumus", lambda: (lambda a, g: ozet([[d, round(a[d] / g[d], 2)] for d in sorted(a) if d in g]))(
             dict(yahoo("GC=F", "2y")), dict(yahoo("SI=F", "2y")))),
         ("altin", "reel_faiz", lambda: ozet(fred("DFII10")[-500:], 250) | {"kaynak": "FRED DFII10"}),
