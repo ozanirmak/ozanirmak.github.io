@@ -332,6 +332,8 @@ def llm_cikar(metin, anahtar, model=None):
     metin = yasal_kes(metin)
     secili = [c for c in cumleler(metin) if re.search(r"hedef|destek|diren|tavsiye|beklenti|öneri", c, re.I)]
     parca = "\n".join(secili)[:6000]
+    if len(parca) < 1500:  # bülten/strateji raporu: anahtar cümle az, özet için metnin başını da ekle
+        parca = (parca + "\n" + " ".join(cumleler(metin))[:6000 - len(parca)]).strip()
     if len(parca) < 200:
         return {}
     sema = {"type": "OBJECT", "properties": {

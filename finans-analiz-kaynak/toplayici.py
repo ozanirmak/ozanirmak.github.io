@@ -214,7 +214,7 @@ def ana():
     # Gemini anahtari varsa: daha once ozetsiz islenmis raporlari geriye donuk tamamla
     geri = int(os.environ.get("LLM_GERI", "15"))
     if GEMINI and geri:
-        aday = [r for r in eski if r.get("okundu") and r.get("dosya") and not r.get("ozet") and r.get("ozet_deneme", 0) < 3]
+        aday = [r for r in eski if r.get("okundu") and r.get("dosya") and not r.get("ozet") and r.get("ozet_deneme", 0) < 5]
         aday.sort(key=lambda r: r.get("t") or "", reverse=True)
         aday = aday[:geri]
         ok = 0
