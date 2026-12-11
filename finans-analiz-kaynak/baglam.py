@@ -160,28 +160,35 @@ def pka():
     out = {"kur": [], "faiz": [], "enflasyon": [], "kaynak": "TCMB Piyasa Katılımcıları Anketi", "url": url}
     donem = _re.search(r"(Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık)\s+(20\d\d)", metin)
     out["donem"] = donem.group(0) if donem else None
+    out["buyume"] = []
     for cu in cumleler:
         lc = cu.lower()
-        if "beklenti" not in lc:
+        if "beklenti" not in lc or lc.startswith("grafik") or len(cu) > 400:
             continue
-        say = _re.findall(r"%?\s?(\d{1,3}(?:[.,]\d{1,2})?)\s?(?:TL|%)?", cu)
-        uf = _re.search(r"(20\d\d)\s*yıl\s*sonu|(\d{1,2})\s*ay\s*sonra|cari ay", lc)
-        if not uf:
-            continue
-        ufuk = f"{uf.group(1)} yıl sonu" if uf.group(1) else f"{uf.group(2)} ay sonrası" if uf.group(2) else "bu ay"
-        ikili = _re.search(r"(\d{1,3},\d{1,2})\s?(?:TL|%)?\s*(?:iken|seviyesinden)[^0-9]{0,80}?(\d{1,3},\d{1,2})", cu)
-        if ("dolar" in lc or "döviz kuru" in lc) and ikili:
+        uf = _re.search(r"cari yıl sonu|(\d{1,2})\s*ay\s*sonrası|(20\d\d)\s*yılı", lc)
+        ikili = _re.search(r"(\d{1,3},\d{1,2})\s?(?:TL)?\s*iken[^0-9]{0,80}?(\d{1,3},\d{1,2})", cu)
+        tek = _re.search(r"yüzde\s*(\d{1,3},\d{1,2})", cu)
+        if uf:
+            ufuk = "yıl sonu" if uf.group(0).startswith("cari") else f"{uf.group(1)} ay sonra" if uf.group(1) else uf.group(2)
+        else:
+            ufuk = "bu ay"
+        if ("döviz kuru" in lc or "dolar" in lc) and ikili:
             out["kur"].append({"ufuk": ufuk, "onceki": sayi_(ikili.group(1)), "simdi": sayi_(ikili.group(2))})
-        elif "politika faizi" in lc and ikili:
-            out["faiz"].append({"ufuk": ufuk, "onceki": sayi_(ikili.group(1)), "simdi": sayi_(ikili.group(2))})
-        elif ("tüfe" in lc or "enflasyon" in lc) and ikili and "yıllık" in lc:
+        elif "politika faiz" in lc and (ikili or tek):
+            out["faiz"].append({"ufuk": ufuk, "onceki": sayi_(ikili.group(1)) if ikili else None, "simdi": sayi_(ikili.group(2) if ikili else tek.group(1))})
+        elif ("tüfe" in lc or "enflasyon" in lc) and ikili:
             out["enflasyon"].append({"ufuk": ufuk, "onceki": sayi_(ikili.group(1)), "simdi": sayi_(ikili.group(2))})
-    for k in ("kur", "faiz", "enflasyon"):
+        elif "büyüme" in lc and ikili:
+            out["buyume"].append({"ufuk": ufuk, "onceki": sayi_(ikili.group(1)), "simdi": sayi_(ikili.group(2))})
+    yol = _re.search(r"Repo Gecelik Faiz Oranı \(Cari Ay Sonu\)\s*((?:\d{1,2},\d\s*){3,8})", metin)
+    if yol:
+        out["faiz_patikasi"] = [sayi_(x) for x in yol.group(1).split()]
+    for k in ("kur", "faiz", "enflasyon", "buyume"):
         tekil = {}
         for x in out[k]:
             tekil.setdefault(x["ufuk"], x)
         out[k] = list(tekil.values())[:4]
-    log(f"PKA {out['donem']}: kur {out['kur']}, faiz {out['faiz']}, enflasyon {out['enflasyon']}")
+    log(f"PKA {out['donem']}: kur {out['kur']}, faiz {out['faiz']} patika {out.get('faiz_patikasi')}, enflasyon {out['enflasyon']}, büyüme {out['buyume']}")
     return out
 
 
