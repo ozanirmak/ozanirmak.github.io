@@ -201,7 +201,7 @@ def ana():
                         for k, d in ek["seviyeler"].items():
                             veri["seviyeler"].setdefault(k, d)
                 except Exception as e:
-                    print(f"  yapay zeka adımı atlandı: {type(e).__name__}", flush=True)
+                    print(f"  yapay zeka adımı atlandı: {type(e).__name__} {str(e)[:120]}", flush=True)
             yeni.append({"id": it["id"], "t": it["t"], "kurum": kurum, "baslik": ad, "tur": tur_bul(ad),
                          "url": it["url"], "dosya": dosya, "okundu": bool(metin), **veri})
             adim(n, len(adaylar), f"{kurum[:28]:28} | {ad[:50]}")
@@ -209,6 +209,27 @@ def ana():
             hata += 1
             adim(n, len(adaylar), f"HATA {it['url'][-60:]}: {e}")
         time.sleep(0.6)
+    # Gemini anahtari varsa: daha once ozetsiz islenmis raporlari geriye donuk tamamla
+    geri = int(os.environ.get("LLM_GERI", "15"))
+    if GEMINI and geri:
+        aday = [r for r in eski if r.get("okundu") and r.get("dosya") and "ozet" not in r][:geri]
+        ok = 0
+        for n, r in enumerate(aday, 1):
+            try:
+                metin, _, _ = pdf_metni(r["dosya"])
+                ek = llm_cikar(metin, GEMINI) if metin else {}
+                r["ozet"] = (ek or {}).get("ozet", "")
+                if ek:
+                    if not r.get("hedefler"):
+                        r["hedefler"] = ek["hedefler"]
+                    for k, d in ek["seviyeler"].items():
+                        r.setdefault("seviyeler", {}).setdefault(k, d)
+                    ok += 1
+            except Exception as e:
+                print(f"  yapay zeka (geriye dönük) atlandı: {type(e).__name__} {str(e)[:120]}", flush=True)
+            adim(n, len(aday), f"Gemini özet (geriye dönük) {r['kurum'][:24]}")
+            time.sleep(1)
+        print(f"Gemini: {ok}/{len(aday)} eski rapora özet eklendi", flush=True)
     tum = arsiv_yaz(yeni + eski)
     json.dump({"guncelleme": dt.datetime.now(dt.timezone(dt.timedelta(hours=3))).isoformat(timespec="minutes"),
                "toplam": len(tum), "son_eklenen": len(yeni), "hata": hata,

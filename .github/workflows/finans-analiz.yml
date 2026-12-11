@@ -31,6 +31,7 @@ jobs:
         env:
           MAKS_YENI: ${{ github.event.inputs.maks || '60' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          LLM_GERI: ${{ github.event.inputs.maks && '120' || '15' }}
       - name: 2/5 Gun sonu fiyatlari
         run: python3 finans-analiz-kaynak/fiyat.py
         continue-on-error: true
