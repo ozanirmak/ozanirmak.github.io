@@ -85,7 +85,9 @@ def detay(item):
         if not item["t"]:
             d = re.search(r"-(\d\d)-(\d\d)-(\d\d)/?$", item["url"])
             item["t"] = f"20{d.group(3)}-{d.group(2)}-{d.group(1)}T09:00" if d else dt.datetime.now().isoformat()[:16]
+    h = h.replace("\\u002F", "/").replace("\\/", "/")
     m = re.search(r'href="(https?://[^"]+?\.(?:pdf|xlsx?)(?:\?[^"]*)?)"', h, re.I) or \
+        re.search(r'(https://mona-forinvest[^"\s<>\\]+?\.pdf)', h, re.I) or \
         re.search(r'(https://news-files\.foreks\.com/attachment/[^"\s<]+)', h) or \
         re.search(r'<a[^>]+href="(https?://[^"]+)"[^>]*>\s*(?:<[^>]+>\s*)*Raporun tamam', h, re.I)
     return m.group(1).replace("&amp;", "&") if m else None
@@ -126,7 +128,11 @@ def ana():
         try:
             dosya = detay(it)
             kurum, ad = ayir(it["baslik"] or "")
-            metin, dosya = pdf_metni(dosya)
+            try:
+                metin, dosya = pdf_metni(dosya)
+            except Exception as e:
+                print(f"  dosya okunamadı ({type(e).__name__}), yalnızca bağlantı kaydedildi", flush=True)
+                metin = ""
             veri = cikar(metin) if metin else {"seviyeler": {}, "hedefler": [], "ton": 0.0, "etiketler": []}
             yeni.append({"id": it["id"], "t": it["t"], "kurum": kurum, "baslik": ad, "tur": tur_bul(ad),
                          "url": it["url"], "dosya": dosya, "okundu": bool(metin), **veri})

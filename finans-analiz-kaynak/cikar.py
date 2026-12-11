@@ -9,12 +9,12 @@ YASAK = set("BIST TCMB ABD TÜFE TUFE ÜFE VIOP VİOP USD EUR TRY GBP FED ECB IM
             "XU100 XU030 XBANK XUSIN GSYH GSYİH PMI CDS YBB YOY QOQ FAVÖK FAVOK NET TL MN MLR MİLYON MİLYAR DAX "
             "NASDAQ BRENT WTI ONS OPEC FAİZ FAIZ CAD JPY CHF RUB CNY IPO TEFAS HEDEF FİYAT TAVSİYE".split())
 VARLIK = {
-    "XU100": (r"bist|xu100|borsa istanbul", 5000, 60000),
+    "XU100": (r"bist|xu100|borsa istanbul|endeks", 5000, 60000),
     "XAUUSD": (r"ons\s*altın|ons altin|xau|ons", 1500, 9000),
     "USDTRY": (r"usd/?try|dolar/?tl|usd/?tl|dolar/türk lirası", 20, 90),
 }
 TON_POZ = r"olumlu|pozitif|yükseliş|toparlan|güçlü|iyileş|alım iştah|rekor|artış|destekleyici"
-TON_NEG = r"olumsuz|negatif|düşüş|zayıf|baskı|risk|gerile|kayıp|endişe|belirsizlik"
+TON_NEG = r"olumsuz|negatif|düşüş|zayıf|baskı|gerile|kayıp|endişe|belirsizlik"
 NUM = r"\d{1,3}(?:[.,]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?"
 
 
@@ -45,6 +45,8 @@ def seviyeler(cl):
             continue
         for kod, (pat, lo, hi) in VARLIK.items():
             if not re.search(pat, lc):
+                continue
+            if kod == "XU100" and re.search(r"dax|dow|nasdaq|s&p|nikkei|ftse|cac|hang seng|stoxx|dolar endeks|dxy", lc):
                 continue
             kels = [(m.start(), m.end(), "destek" if m.group().startswith("destek") else "direnc")
                     for m in re.finditer(r"destek|diren[çc]", lc)]
@@ -114,6 +116,13 @@ def etiketler(metin):
     return t
 
 
+def yasal_kes(metin):
+    """Yasal uyari / sorumluluk reddi bolumunu atar (ton ve etiketleri bozmasin)."""
+    m = re.search(r"yasal uyar|uyarı notu|sorumluluk reddi|disclaimer|yatırım danışmanlığı kapsamında", metin, re.I)
+    return metin[:m.start()] if m and m.start() > len(metin) * 0.3 else metin
+
+
 def cikar(metin):
+    metin = yasal_kes(metin)
     cl = cumleler(metin)
     return {"seviyeler": seviyeler(cl), "hedefler": hedefler(cl), "ton": ton(metin), "etiketler": etiketler(metin)}

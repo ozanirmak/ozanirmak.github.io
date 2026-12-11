@@ -29,7 +29,7 @@ function kpi() {
   const tonYazi = ton > .15 ? "Olumlu" : ton < -.15 ? "Temkinli" : "Nötr";
   $("#kpi").innerHTML = `
     <div class="kart"><h5>Rapor · ${gunAd(g)}</h5><div class="buyuk">${bugun.length}</div><div class="alt-y">${new Set(bugun.map(r => r.kurum)).size} kurum yayımladı</div></div>
-    <div class="kart"><h5>Kurumların ortak tonu</h5><div class="buyuk" style="color:${ton > .15 ? "var(--yukari)" : ton < -.15 ? "var(--asagi)" : "var(--yazi)"}">${tonYazi} <span style="font-size:15px;color:var(--soluk)">${ton >= 0 ? "+" : ""}${ton.toFixed(2)}</span></div><div class="tonbar"><i style="left:calc(${(ton + 1) * 50}% - 1px)"></i></div></div>
+    <div class="kart"><h5>Kurumların ortak tonu</h5><div class="buyuk" style="color:${ton > .15 ? "var(--yukari)" : ton < -.15 ? "var(--asagi)" : "var(--yazi)"}"><span style="font-family:var(--sans);letter-spacing:-.02em">${tonYazi}</span> <span style="font-size:15px;color:var(--soluk)">${ton >= 0 ? "+" : ""}${ton.toFixed(2)}</span></div><div class="tonbar"><i style="left:calc(${(ton + 1) * 50}% - 1px)"></i></div></div>
     <div class="kart"><h5>BIST 100 destek (medyan)</h5><div class="buyuk d">${fmt(s.md, 0)}</div><div class="alt-y">${s.kurumlar.length} kurumun seviyesi</div></div>
     <div class="kart"><h5>BIST 100 direnç (medyan)</h5><div class="buyuk r">${fmt(s.mr, 0)}</div><div class="alt-y">Son ${s.gunSayi} iş günü</div></div>`;
 }
@@ -94,7 +94,9 @@ function seviyeTopla(k) {
   const gunler = [...new Set(R.filter(r => r.seviyeler && r.seviyeler[k]).map(r => gun(r.t)))].slice(0, 3);
   const enSon = {};
   R.filter(r => gunler.includes(gun(r.t)) && r.seviyeler && r.seviyeler[k]).forEach(r => { if (!enSon[r.kurum]) enSon[r.kurum] = {...r.seviyeler[k], t: r.t, url: r.dosya || r.url}; });
-  const kurumlar = Object.entries(enSon);
+  let kurumlar = Object.entries(enSon);
+  const ham = medyan(kurumlar.flatMap(([, v]) => [...(v.destek || []), ...(v.direnc || [])]));
+  if (ham) kurumlar = kurumlar.map(([k, v]) => [k, {...v, destek: (v.destek || []).filter(x => Math.abs(x - ham) <= ham * .12), direnc: (v.direnc || []).filter(x => Math.abs(x - ham) <= ham * .12)}]).filter(([, v]) => v.destek.length || v.direnc.length);
   const D = kurumlar.flatMap(([, v]) => v.destek || []), Rr = kurumlar.flatMap(([, v]) => v.direnc || []);
   return {kurumlar, md: medyan(D), mr: medyan(Rr), gunSayi: gunler.length || 0};
 }
@@ -166,6 +168,7 @@ function git(g) {
   history.replaceState(null, "", "#" + g); scrollTo({top: 0, behavior: "smooth"});
 }
 document.querySelector(".sekmeler").onclick = e => { const b = e.target.closest(".sek"); if (b) git(b.dataset.g); };
+$("#filtre-ac").onclick = () => $(".filtre").classList.toggle("acik");
 $("#f-kurum").onchange = e => { F.kurum = e.target.value; sayfa = 60; akis(); };
 let zam; $("#ara").oninput = e => { clearTimeout(zam); zam = setTimeout(() => { F.ara = e.target.value.trim(); sayfa = 60; akis(); }, 150); };
 const saat = () => $("#saat").textContent = new Date().toLocaleTimeString("tr-TR", {timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit", second: "2-digit"}) + " TSİ";

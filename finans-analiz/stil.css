@@ -52,6 +52,7 @@ main{padding:20px 28px 40px}
 .filtre{position:sticky;top:78px;display:flex;flex-direction:column;gap:18px;padding:16px;background:var(--panel);
   border:1px solid var(--cizgi);border-radius:var(--r)}
 .filtre h4{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--silik);margin-bottom:8px}
+.filtre-ac{display:none;border:1px solid var(--cizgi2);background:var(--yuk);border-radius:var(--r2);padding:8px 12px;cursor:pointer;color:var(--soluk)}
 .ara input,.filtre select{width:100%;background:var(--yuk);border:1px solid var(--cizgi);border-radius:var(--r2);padding:9px 12px;outline:0}
 .ara input:focus,.filtre select:focus{border-color:var(--amber);box-shadow:0 0 0 3px var(--amber-d)}
 .cipler{display:flex;flex-wrap:wrap;gap:6px}
@@ -123,7 +124,8 @@ main{padding:20px 28px 40px}
   .sekmeler{order:3;width:100%;overflow:auto}.sek{flex:1;white-space:nowrap}
   .kpi{grid-template-columns:repeat(2,1fr);margin:14px 16px 0}
   main{padding:14px 16px 30px}
-  #g-akis.aktif{grid-template-columns:1fr}.filtre{position:static}
+  #g-akis.aktif{grid-template-columns:1fr}.filtre{position:static;padding:12px;gap:12px}
+  .filtre-ac{display:block}.filtre .grup{display:none}.filtre.acik .grup{display:block}
   .rapor{grid-template-columns:1fr;gap:6px}.sag{flex-direction:row;align-items:center}
   .sev-izgara{grid-template-columns:1fr}
 }
