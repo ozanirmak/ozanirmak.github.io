@@ -161,9 +161,9 @@ def odak_hesapla(r, ana_seri, hisse):
         parca.append(f"Raporda {ad} için açıkça %{yz(metin_y[0])} hareket beklentisi yazıyor.")
     elif o.get("yukari") or o.get("asagi"):
         y, a = o.get("yukari"), o.get("asagi")
-        if y and (ton > 0.15 or not a):
+        if ton > 0.15 and y:
             o["beklenen"] = y["yuzde"]
-        elif a and (ton < -0.15 or not y):
+        elif ton < -0.15 and a:
             o["beklenen"] = a["yuzde"]
         o["kaynak"] = "seviye"
         if y:
@@ -171,7 +171,9 @@ def odak_hesapla(r, ana_seri, hisse):
         if a:
             parca.append(f"İlk destek {fmt(a['seviye'])}, kapanışın %{yz(a['yuzde'])} altında.")
         if o["beklenen"] is None:
-            parca.append("Ton nötr olduğu için tek yön yerine bu aralık izlenmeli.")
+            parca.append("Raporun tonu bir yönü öne çıkarmadığı için bu aralık izlenmeli.")
+        else:
+            parca.append("Yön, raporun genel tonuna göre seçildi.")
     if o["beklenen"] is not None:
         o["yon"] = "yukari" if o["beklenen"] > 0.2 else "asagi" if o["beklenen"] < -0.2 else "yatay"
     parca.append({True: "Genel tonu olumlu.", False: "Genel tonu temkinli."}.get(ton > 0.15 if abs(ton) > 0.15 else None, "Genel tonu nötr."))
@@ -325,9 +327,149 @@ def ana():
     json.dump({"guncelleme": simdi, "revizyonlar": rev, "ton_seri": ton_seri, "ayrisma": ayrisma,
                "konsensus": konsensus, "seviye_konsensus": seviye_kons},
               open(os.path.join(KOK, "sinyaller.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    gunluk_yaz(R, F, ana_seri, hisse, rev, konsensus, ayrisma)
     olcum = sum(v["seviye"]["test"] + v["hedef"]["n"] for v in karne.values())
     print(f"[analiz] BİTTİ: {len(karne)} kurum, {olcum} ölçülen tahmin, {len(rev)} revizyon, {len(konsensus)} hisse konsensüsü, "
           f"{len(seviye_kons)} hisse seviye konsensüsü, {len(ayrisma)} ayrışma uyarısı", flush=True)
+
+
+HEDEF_VARLIK = {"XAUUSD": ("Ons altın", "$"), "XU100": ("BIST 100", ""), "USDTRY": ("Dolar/TL", "₺")}
+
+
+def ek(n):
+    """Sayidan sonra iyelik eki: 8'i, 2'si, 3'u..."""
+    n = int(n)
+    if n == 0:
+        return "'ı"
+    son = n % 10
+    if son:
+        return {1: "'i", 2: "'si", 3: "'ü", 4: "'ü", 5: "'i", 6: "'sı", 7: "'si", 8: "'i", 9: "'u"}[son]
+    onlar = (n // 10) % 10
+    if onlar:
+        return {1: "'u", 2: "'si", 3: "'u", 4: "'ı", 5: "'si", 6: "'ı", 7: "'i", 8: "'i", 9: "'ı"}[onlar]
+    return "'ü"
+
+
+def gunun_cumlesi(v, d):
+    ad = HEDEF_VARLIK[v][0]
+    o = d["oylama"]; n = o["yukari"] + o["yatay"] + o["asagi"]
+    if not n and not d.get("medyan_destek"):
+        return f"Bugün {ad} hakkında yön bildiren kurum raporu yok."
+    parca = []
+    if n == 1:
+        tek = "yukarı" if o["yukari"] else "aşağı" if o["asagi"] else "yatay"
+        parca.append(f"Yön bildiren tek kurum {tek} bekliyor.")
+    elif n:
+        y, a = o["yukari"], o["asagi"]
+        if y and not a:
+            parca.append(f"Yön bildiren {n} kurumun " + ("tamamı" if y == n else f"{y}{ek(y)}") + " yukarı bekliyor; aşağı diyen yok.")
+        elif a and not y:
+            parca.append(f"Yön bildiren {n} kurumun " + ("tamamı" if a == n else f"{a}{ek(a)}") + " aşağı bekliyor; yukarı diyen yok.")
+        elif not y and not a:
+            parca.append(f"Yön bildiren {n} kurum yatay bir seyir bekliyor.")
+        else:
+            bas = "yükseliş" if y > a else "düşüş" if a > y else None
+            parca.append(f"Yön bildiren {n} kurumun {y}{ek(y)} yukarı, {a}{ek(a)} aşağı bekliyor" +
+                         (f"; ağırlık {bas} tarafında." if bas else "; görüşler dengeli."))
+    if d.get("medyan_destek") and d.get("medyan_direnc"):
+        parca.append(f"Kurumların ortak aralığı {fmt(d['medyan_destek'])} destek ile {fmt(d['medyan_direnc'])} direnç arası.")
+    elif d.get("medyan_destek"):
+        parca.append(f"Ortak destek {fmt(d['medyan_destek'])}.")
+    return " ".join(parca)
+
+
+def llm_cumle(v, d):
+    """Gemini varsa gunun cumlesini sadece hesaplanmis olgulardan, kendi cumlesiyle yazdirir."""
+    anahtar = os.environ.get("GEMINI_API_KEY")
+    if not anahtar:
+        return None
+    sys.path.insert(0, os.path.dirname(__file__))
+    import httpx
+    from cikar import model_sec
+    olgular = {"varlik": HEDEF_VARLIK[v][0], "fiyat": d.get("fiyat"), "gunluk_degisim_yuzde": d.get("degisim"),
+               "kurum_oylamasi": d["oylama"], "ortak_destek": d.get("medyan_destek"), "ortak_direnc": d.get("medyan_direnc"),
+               "one_cikan_konular": [k for k, _ in d.get("konular", [])[:4]],
+               "kurum_ozetleri": [g.get("ozet") for g in d.get("gorusler", []) if g.get("ozet")][:6]}
+    istem = ("Aşağıdaki olgulardan bir yatırımcının sabah okuyacağı en fazla 2 cümlelik, sade Türkçe bir günlük özet yaz. "
+             "Yalnızca verilen sayıları kullan, yeni sayı uydurma, tavsiye verme ('al', 'sat' deme), kurum adı verme. "
+             "Olgular: " + json.dumps(olgular, ensure_ascii=False))
+    try:
+        r = httpx.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model_sec(anahtar)}:generateContent?key={anahtar}",
+                       json={"contents": [{"parts": [{"text": istem}]}], "generationConfig": {"temperature": 0.2, "maxOutputTokens": 200}}, timeout=60)
+        if r.status_code != 200:
+            return None
+        t = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+        izinli = {round(float(x), 2) for x in re.findall(r"\d+(?:\.\d+)?", json.dumps(olgular))}
+        for n in re.findall(r"\d+(?:[.,]\d+)*", t):
+            val = float(n.replace(".", "").replace(",", ".")) if re.search(r"\.\d{3}", n) else float(n.replace(",", "."))
+            if round(val, 2) not in izinli and not any(abs(val - i) < 0.6 for i in izinli):
+                return None
+        return t[:400]
+    except Exception:
+        return None
+
+
+def gunluk_yaz(R, F, ana_seri, hisse, rev, konsensus, ayrisma):
+    yol = os.path.join(KOK, "gunluk.json")
+    eski = json.load(open(yol, encoding="utf-8")) if os.path.exists(yol) else {}
+    out = {"guncelleme": simdi, "varliklar": {}}
+    gunler = sorted({(r["t"] or "")[:10] for r in R}, reverse=True)
+    for v, (ad, birim) in HEDEF_VARLIK.items():
+        satir = F.get(v) or []
+        d = {"ad": ad, "birim": birim}
+        if satir:
+            d["fiyat"] = satir[-1][4]
+            d["degisim"] = round((satir[-1][4] / satir[-2][4] - 1) * 100, 2) if len(satir) > 1 else None
+            d["seri"] = [[x[0], x[4]] for x in satir[-90:]]
+        ilgili = []
+        for g in gunler[:3]:
+            ilgili += [r for r in R if (r["t"] or "")[:10] == g and ((r.get("odak") or {}).get("varlik") == v or v in (r.get("seviyeler") or {}))]
+            if len({r["kurum"] for r in ilgili}) >= 4:
+                break
+        son = {}
+        for r in sorted(ilgili, key=lambda r: r["t"] or "", reverse=True):
+            son.setdefault(r["kurum"], r)
+        oy = {"yukari": 0, "yatay": 0, "asagi": 0}
+        ds, rs, konu, gor = [], [], {}, []
+        for k, r in son.items():
+            o = r.get("odak") or {}
+            if o.get("varlik") == v and o.get("yon") in oy and o.get("beklenen") is not None:
+                oy[o["yon"]] += 1
+            lv = (r.get("seviyeler") or {}).get(v) or {}
+            a, b = en_yakin(lv)
+            if a: ds.append(a)
+            if b: rs.append(b)
+            for e in r.get("etiketler") or []:
+                konu[e] = konu.get(e, 0) + 1
+            gor.append({"id": r["id"], "kurum": k, "t": r["t"], "baslik": r["baslik"], "yon": o.get("yon") if o.get("varlik") == v else None,
+                        "beklenen": o.get("beklenen") if o.get("varlik") == v else None, "aciklama": o.get("aciklama"), "ozet": r.get("ozet")})
+        d.update({"oylama": oy, "kurum": len(son), "medyan_destek": round(st.median(ds), 2) if ds else None,
+                  "medyan_direnc": round(st.median(rs), 2) if rs else None,
+                  "konular": sorted(konu.items(), key=lambda x: -x[1])[:6],
+                  "gorusler": sorted(gor, key=lambda g: (g["beklenen"] is not None, bool(g.get("ozet")), g["t"] or ""), reverse=True)[:8],
+                  "tarih": (ilgili[0]["t"] or "")[:10] if ilgili else None})
+        temel = gunun_cumlesi(v, d)
+        onceki = (eski.get("varliklar") or {}).get(v) or {}
+        imza = json.dumps([d["oylama"], d["medyan_destek"], d["medyan_direnc"], d["tarih"]])
+        if onceki.get("imza") == imza and onceki.get("cumle"):
+            d["cumle"], d["cumle_kaynak"] = onceki["cumle"], onceki.get("cumle_kaynak", "kural")
+        else:
+            lc = llm_cumle(v, d)
+            d["cumle"], d["cumle_kaynak"] = (lc, "yz") if lc else (temel, "kural")
+        d["imza"] = imza
+        out["varliklar"][v] = d
+    if F.get("XAUUSD") and F.get("USDTRY"):
+        ons, kur = F["XAUUSD"], {x[0]: x[4] for x in F["USDTRY"]}
+        gram = [[x[0], round(x[4] * kur[x[0]] / 31.1035, 2)] for x in ons if x[0] in kur][-90:]
+        if len(gram) > 1:
+            out["varliklar"]["XAUUSD"]["gram"] = {"fiyat": gram[-1][1], "degisim": round((gram[-1][1] / gram[-2][1] - 1) * 100, 2), "seri": gram}
+    son7 = [x for x in rev if x["t"][:10] >= (dt.date.fromisoformat(gunler[0]) - dt.timedelta(days=7)).isoformat()] if gunler else []
+    out["borsa"] = {"yukselen": sorted([x for x in son7 if x["degisim"] > 0], key=lambda x: -x["degisim"])[:8],
+                    "dusen": sorted([x for x in son7 if x["degisim"] < 0], key=lambda x: x["degisim"])[:8],
+                    "potansiyel": [k for k in konsensus if k.get("potansiyel") is not None][:12], "ayrisma": ayrisma,
+                    "hisseler": sorted(hisse.keys())}
+    json.dump(out, open(yol, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print(f"[analiz] günlük özet: " + ", ".join(f"{k} {v['kurum']} kurum/{v['cumle_kaynak']}" for k, v in out["varliklar"].items()), flush=True)
 
 
 if __name__ == "__main__":

@@ -6,15 +6,20 @@
 <title>Analiz Masası — Kurum raporlarından günlük piyasa verisi</title>
 <meta name="description" content="Banka ve aracı kurumların günlük analizlerinden çıkarılan destek/direnç seviyeleri, hedef fiyatlar ve piyasa tonu tek ekranda.">
 <meta name="theme-color" content="#07090D">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="ikon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="stil.css?v=3">
+<link rel="stylesheet" href="stil.css?v=4">
 </head>
-<body>
+<body data-g="bugun">
 <header class="ust">
   <div class="marka"><span class="logo">AM</span><div><b>Analiz Masası</b><small>Kurum raporlarından piyasa verisi</small></div></div>
   <nav class="sekmeler" role="tablist">
-    <button class="sek aktif" data-g="akis">Akış</button>
+    <button class="sek aktif" data-g="bugun">Bugün</button>
+    <button class="sek" data-g="akis">Raporlar</button>
     <button class="sek" data-g="seviye">Seviyeler</button>
     <button class="sek" data-g="hedef">Hedef Fiyatlar</button>
     <button class="sek" data-g="sinyal">Sinyaller</button>
@@ -27,7 +32,8 @@
 <section class="kpi" id="kpi"></section>
 
 <main>
-  <section class="gorunum aktif" id="g-akis">
+  <section class="gorunum aktif" id="g-bugun"><div id="bugun-ic"></div></section>
+  <section class="gorunum" id="g-akis">
     <aside class="filtre">
       <button class="filtre-ac" id="filtre-ac">Filtreler ▾</button>
       <label class="ara"><input id="ara" type="search" placeholder="Rapor, kurum veya hisse ara"></label>
@@ -50,8 +56,18 @@
   <p>Buradaki bilgiler yatırım danışmanlığı kapsamında değildir. Raporların tüm hakları yayımlayan kurumlara aittir; bu sayfada yalnızca başlık, tarih, orijinal bağlantı ve raporlardan otomatik çıkarılan sayısal veriler gösterilir. Otomatik çıkarımda hata olabilir; karar vermeden önce orijinal raporu okuyun.</p>
   <p class="mono kucuk"><a class="ilink" href="rss.xml">RSS akışı</a> · Kaynak akışı: ForInvest (foreks.com) analiz yayını · Güncelleme: iş günleri 08:00–19:30, 30 dk'da bir</p>
 </footer>
+<div id="profil-sec" class="profil-sec" hidden><div class="ps-ic" role="dialog" aria-modal="true" aria-labelledby="ps-b">
+  <span class="logo">AM</span><h2 id="ps-b">Her sabah neyi takip ediyorsun?</h2><p>Seçimine göre ekranını sadeleştirelim. İstediğin an üstteki düğmelerden değiştirebilirsin.</p>
+  <div class="ps-kartlar">
+    <button data-prof="altin"><i>◉</i><b>Altın</b><small>Ons ve gram altın, kurumların ortak görüşü</small></button>
+    <button data-prof="borsa"><i>▤</i><b>Borsa</b><small>BIST 100, izleme listen, hedef revizyonları</small></button>
+    <button data-prof="doviz"><i>₺</i><b>Döviz</b><small>Dolar/TL için destek, direnç ve yön</small></button>
+    <button data-prof="hepsi"><i>✦</i><b>Hepsi</b><small>Üç piyasanın özeti tek ekranda</small></button>
+  </div></div></div>
 <div id="detay" class="detay" hidden><div class="detay-ic" id="detay-ic" role="dialog" aria-modal="true"></div></div>
 <div id="tamekran" class="tamekran" hidden><div class="tamekran-ic" id="tamekran-ic"></div><span class="tamekran-not">Kapatmak için dokun</span></div>
-<script src="uygulama.js?v=3"></script>
+<script src="abone-ayar.js?v=1"></script>
+<script src="uygulama.js?v=4"></script>
+<script src="bugun.js?v=1"></script>
 </body>
 </html>

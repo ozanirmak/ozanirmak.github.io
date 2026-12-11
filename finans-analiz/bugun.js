@@ -1,0 +1,169 @@
+"use strict";
+/* "Bugün" ekranı: kişinin seçtiği piyasaya göre sade, her gün bakılacak özet. */
+const PROFIL = {
+  altin: {ad: "Altın", v: "XAUUSD", ikon: "◉", alt: "Ons ve gram altın, kurumların ortak görüşü"},
+  borsa: {ad: "Borsa", v: "XU100", ikon: "▤", alt: "BIST 100, izleme listen, hedef revizyonları"},
+  doviz: {ad: "Döviz", v: "USDTRY", ikon: "₺", alt: "Dolar/TL için destek, direnç ve yön"},
+  hepsi: {ad: "Hepsi", v: null, ikon: "✦", alt: "Üç piyasanın özeti tek ekranda"}
+};
+const sakla = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const oku = (k, d) => { try { const x = localStorage.getItem(k); return x ? JSON.parse(x) : d; } catch { return d; } };
+let GN = null, profil = oku("am_profil", null), gramGoster = oku("am_gram", true);
+const sonZiyaret = oku("am_son", null);
+sakla("am_son", new Date().toISOString());
+
+const ok = y => y === "yukari" ? "▲" : y === "asagi" ? "▼" : "◆";
+const yzd2 = v => v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + "%" + Math.abs(v).toLocaleString("tr-TR", {maximumFractionDigits: 2});
+const fiyatYaz = (v, birim) => v == null ? "—" : (birim === "$" ? "$" : "") + fmt(v, v < 100 ? 2 : 0) + (birim === "₺" ? " ₺" : "");
+
+function spark(seri, h = 64) {
+  if (!seri || seri.length < 2) return "";
+  const d = seri.map(x => x[1]), lo = Math.min(...d), hi = Math.max(...d), W = 600, y = v => 4 + (hi - v) / ((hi - lo) || 1) * (h - 8);
+  const pts = d.map((v, i) => `${(i / (d.length - 1) * W).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  const renk = d[d.length - 1] >= d[0] ? "#22C38E" : "#F23645";
+  return `<svg class="zoom b-spark" viewBox="0 0 ${W} ${h}" preserveAspectRatio="none" role="img" aria-label="Son 90 gün"><defs><linearGradient id="sg${h}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${renk}" stop-opacity=".28"/><stop offset="1" stop-color="${renk}" stop-opacity="0"/></linearGradient></defs><polygon points="0,${h} ${pts} ${W},${h}" fill="url(#sg${h})"/><polyline points="${pts}" fill="none" stroke="${renk}" stroke-width="2" vector-effect="non-scaling-stroke"/><text x="4" y="${h - 4}">${gunAd(seri[0][0])}</text><text x="${W - 4}" y="${h - 4}" text-anchor="end">${gunAd(seri[seri.length - 1][0])}</text></svg>`;
+}
+
+function hero(v, d, buyuk = true) {
+  const gram = v === "XAUUSD" && d.gram && gramGoster;
+  const f = gram ? d.gram.fiyat : d.fiyat, dg = gram ? d.gram.degisim : d.degisim, seri = gram ? d.gram.seri : d.seri;
+  return `<section class="b-kart b-hero">
+    <div class="b-hero-ust"><div><h2>${gram ? "Gram altın" : esc(d.ad)}</h2><small>${d.tarih ? gunAd(d.tarih) + " raporları" : "Rapor bekleniyor"} · ${d.kurum || 0} kurum</small></div>
+      ${v === "XAUUSD" && d.gram ? `<div class="b-ikili" role="group"><button data-gram="1" class="${gram ? "on" : ""}">Gram ₺</button><button data-gram="0" class="${gram ? "" : "on"}">Ons $</button></div>` : ""}</div>
+    <div class="b-fiyat"><span class="mono">${gram ? fmt(f, 2) + " ₺" : fiyatYaz(f, d.birim)}</span><span class="b-deg ${dg > 0 ? "d" : dg < 0 ? "r" : ""}">${dg == null ? "" : (dg > 0 ? "▲ " : dg < 0 ? "▼ " : "") + yzd2(dg)}</span></div>
+    ${buyuk ? `<div class="grafik b-grafik">${spark(seri)}</div>` : ""}
+    <div class="b-cumle"><h5>Günün özeti${d.cumle_kaynak === "yz" ? ` <span class="b-yz">yapay zekâ ile özetlendi</span>` : ""}</h5><p>${esc(d.cumle || "")}</p></div>
+  </section>`;
+}
+
+function pusula(d, v) {
+  const p = d.fiyat, ds = d.medyan_destek, rs = d.medyan_direnc;
+  if (!p || (!ds && !rs)) return `<section class="b-kart"><h4>Pusula</h4><p class="b-bos">Bugün ortak destek/direnç çıkarılabilecek kadar rapor yok.</p></section>`;
+  const vals = [p, ds, rs].filter(x => x != null), lo = Math.min(...vals) * 0.997, hi = Math.max(...vals) * 1.003, x = v => ((v - lo) / (hi - lo) * 100).toFixed(2);
+  const yer = rs && p > rs ? "Fiyat ortak direncin üzerinde: kurumların beklediği aralığın dışına çıktı." : ds && p < ds ? "Fiyat ortak desteğin altında: aralığın dışına düştü." : "Fiyat kurumların ortak aralığı içinde.";
+  return `<section class="b-kart"><h4>Pusula <span class="not">${v === "XAUUSD" ? "ons altın ($) · " : ""}kurumların ortak destek ve direnci</span></h4>
+    <div class="b-pusula">
+      ${ds && rs ? `<div class="b-bant" style="left:${x(ds)}%;width:${x(rs) - x(ds)}%"></div>` : ""}
+      ${ds ? `<div class="b-isaret d" style="left:${x(ds)}%"><i></i><span>Destek<br><b class="mono">${fmt(ds, ds < 100 ? 2 : 0)}</b><em>${yzd2((ds / p - 1) * 100)}</em></span></div>` : ""}
+      ${rs ? `<div class="b-isaret r" style="left:${x(rs)}%"><i></i><span>Direnç<br><b class="mono">${fmt(rs, rs < 100 ? 2 : 0)}</b><em>${yzd2((rs / p - 1) * 100)}</em></span></div>` : ""}
+      <div class="b-simdi" style="left:${x(p)}%"><i></i><span class="mono">${fmt(p, p < 100 ? 2 : 0)}</span></div>
+    </div><p class="b-not">${yer}</p></section>`;
+}
+
+function oylama(d) {
+  const o = d.oylama || {}, n = (o.yukari || 0) + (o.yatay || 0) + (o.asagi || 0);
+  if (!n) return `<section class="b-kart"><h4>Kurum oylaması</h4><p class="b-bos">Bugün bu piyasa için yön bildiren kurum yok.</p></section>`;
+  const w = k => (o[k] || 0) / n * 100;
+  return `<section class="b-kart"><h4>Kurum oylaması <span class="not">${n} kurum yön bildirdi</span></h4>
+    <div class="b-oy"><i class="d" style="width:${w("yukari")}%"></i><i class="y" style="width:${w("yatay")}%"></i><i class="r" style="width:${w("asagi")}%"></i></div>
+    <div class="b-oy-etk"><span class="d">▲ Yukarı <b>${o.yukari || 0}</b></span><span>◆ Yatay <b>${o.yatay || 0}</b></span><span class="r">▼ Aşağı <b>${o.asagi || 0}</b></span></div></section>`;
+}
+
+function gorusler(d, baslik = "Kurumlar ne diyor") {
+  const l = (d.gorusler || []).slice(0, 6);
+  if (!l.length) return "";
+  return `<section class="b-kart b-genis"><h4>${baslik} <span class="not">dokun, ayrıntılı yorumu aç</span></h4>
+    ${l.map(g => `<button class="b-gorus" data-rid="${esc(g.id)}"><span class="b-yon ${g.yon || "yatay"}">${g.yon ? ok(g.yon) : "•"}</span>
+      <span class="b-g-ic"><b>${esc(g.kurum)}</b><small>${esc(g.baslik)} · ${(g.t || "").slice(11, 16)}</small><span>${esc(g.ozet || kisa(g.aciklama || "") || "")}</span></span>
+      <span class="b-g-y mono ${g.yon === "yukari" ? "d" : g.yon === "asagi" ? "r" : ""}">${g.beklenen != null ? yzd2(g.beklenen) : ""}</span></button>`).join("")}</section>`;
+}
+
+function konular(d) {
+  if (!(d.konular || []).length) return "";
+  return `<section class="b-kart"><h4>Raporların gündemi</h4><div class="b-konu">${d.konular.map(([k, n]) => `<span>${esc(k)} <b>${n}</b></span>`).join("")}</div></section>`;
+}
+
+function izleme() {
+  const liste = oku("am_izle", []), hs = (GN.borsa && GN.borsa.hisseler) || [];
+  const kons = {}; ((SN && SN.konsensus) || []).forEach(k => kons[k.hisse] = k);
+  const sev = {}; ((SN && SN.seviye_konsensus) || []).forEach(k => sev[k.hisse] = k);
+  const fyt = k => { const s = FY && FY.hisse && FY.hisse[k]; return s && s.length ? [s[s.length - 1][1], s.length > 1 ? (s[s.length - 1][1] / s[s.length - 2][1] - 1) * 100 : null] : [null, null]; };
+  const sat = liste.map(k => { const [p, dg] = fyt(k), c = kons[k], s = sev[k];
+    return `<tr><td class="kod">${hisseLink(k)}</td><td class="n">${fmt(p, 2)}</td><td class="n ${dg > 0 ? "d" : dg < 0 ? "r" : ""}">${yzd2(dg)}</td><td class="n">${c ? fmt(c.ort, 2) : "—"}</td><td class="n ${c && c.potansiyel > 0 ? "d" : "r"}">${c ? yzd2(c.potansiyel) : "—"}</td><td class="n d">${s && s.destek ? fmt(s.destek, 2) : "—"}</td><td class="n r">${s && s.direnc ? fmt(s.direnc, 2) : "—"}</td><td><button class="b-sil" data-sil="${esc(k)}" aria-label="${esc(k)} listeden çıkar">✕</button></td></tr>`; }).join("");
+  return `<section class="b-kart b-genis"><h4>İzleme listem <span class="not">bu cihazda saklanır</span></h4>
+    <form class="b-ekle" id="izle-form"><input id="izle-gir" list="izle-dl" placeholder="Hisse kodu ekle (ör. THYAO)" autocomplete="off" maxlength="6"><datalist id="izle-dl">${hs.map(h => `<option value="${h}">`).join("")}</datalist><button>Ekle</button></form>
+    ${liste.length ? `<div class="tablo-sar"><table class="tablo mini"><thead><tr><th>Hisse</th><th class="n">Fiyat</th><th class="n">Gün</th><th class="n">Ort. hedef</th><th class="n">Potansiyel</th><th class="n">Destek</th><th class="n">Direnç</th><th></th></tr></thead><tbody>${sat}</tbody></table></div>` : `<p class="b-bos">Takip ettiğin hisseleri ekle; kurumların hedefi, potansiyel ve en yakın seviyeler burada tek satırda görünsün.</p>`}</section>`;
+}
+
+function hareketler() {
+  const b = GN.borsa || {}, sat = l => l.map(x => `<div class="b-hrk"><span class="kod">${hisseLink(x.hisse)}</span><span>${esc(x.kurum)}</span><span class="mono">${fmt(x.eski, 2)} → ${fmt(x.yeni, 2)}</span><b class="mono ${x.degisim > 0 ? "d" : "r"}">${yzd2(x.degisim)}</b></div>`).join("");
+  const pot = (b.potansiyel || []).slice(0, 6).map(k => `<div class="b-hrk"><span class="kod">${hisseLink(k.hisse)}</span><span>${k.kurum} kurum</span><span class="mono">hedef ${fmt(k.ort, 2)}</span><b class="mono ${k.potansiyel > 0 ? "d" : "r"}">${yzd2(k.potansiyel)}</b></div>`).join("");
+  return `<section class="b-kart"><h4>Hedefi yükseltilenler <span class="not">son 7 gün</span></h4>${sat(b.yukselen || []) || `<p class="b-bos">Bu hafta hedef yükseltmesi yakalanmadı.</p>`}</section>
+    <section class="b-kart"><h4>Hedefi düşürülenler <span class="not">son 7 gün</span></h4>${sat(b.dusen || []) || `<p class="b-bos">Bu hafta hedef düşürmesi yakalanmadı.</p>`}</section>
+    ${pot ? `<section class="b-kart b-genis"><h4>Kurumlara göre en yüksek potansiyel <span class="not">ortalama hedef / son fiyat</span></h4>${pot}</section>` : ""}`;
+}
+
+function eposta() {
+  const A = window.AM_ABONE || {};
+  if (!A.url || !A.anahtar) return "";
+  return `<section class="b-kart b-genis b-mail"><div><h3>Her sabah 08:45'te 1 dakikalık özet</h3><p>Altın, borsa ve dolar için kurumların ortak görüşü e-postana gelsin. Ücretsiz, istediğin an tek tıkla bırakırsın.</p></div>
+    <form id="mail-form"><input type="email" id="mail-gir" required placeholder="e-posta adresin" autocomplete="email">
+      <label class="b-onay"><input type="checkbox" id="mail-onay" required> <span><a class="ilink" href="aydinlatma.html" target="_blank">Aydınlatma metnini</a> okudum; günlük özet e-postası almayı kabul ediyorum.</span></label>
+      <button>Abone ol</button><p class="b-sonuc" id="mail-sonuc" role="status"></p></form></section>`;
+}
+
+function yeniRapor() {
+  if (!sonZiyaret || !R.length) return "";
+  const n = R.filter(r => (r.t || "") > sonZiyaret.slice(0, 16)).length;
+  return n ? `<div class="b-yeni">Son ziyaretinden beri <b>${n}</b> yeni rapor geldi · <a class="ilink" href="#akis" data-git="akis">raporları gör</a></div>` : "";
+}
+
+function bugun() {
+  const kok = $("#bugun-ic");
+  if (!GN || !GN.varliklar) { kok.innerHTML = `<div class="bos">Günlük özet hazırlanıyor. Toplayıcı iş günlerinde 30 dakikada bir çalışır.</div>`; return; }
+  const p = PROFIL[profil] ? profil : "hepsi";
+  let govde = "";
+  if (p === "hepsi") {
+    govde = `<div class="b-uclu">${["XAUUSD", "XU100", "USDTRY"].map(v => `<div class="b-mini" data-prof="${{XAUUSD: "altin", XU100: "borsa", USDTRY: "doviz"}[v]}">${hero(v, GN.varliklar[v], false)}${oylama(GN.varliklar[v])}</div>`).join("")}</div>
+      ${gorusler({gorusler: [].concat(...["XAUUSD", "XU100", "USDTRY"].map(v => (GN.varliklar[v].gorusler || []).filter(g => g.beklenen != null))).sort((a, b) => Math.abs(b.beklenen) - Math.abs(a.beklenen))}, "Günün en net görüşleri")}`;
+  } else {
+    const v = PROFIL[p].v, d = GN.varliklar[v];
+    govde = `<div class="b-izgara">${hero(v, d)}<div class="b-yan">${pusula(d, v)}${oylama(d)}${konular(d)}</div></div>
+      ${p === "borsa" ? `<div class="b-izgara2">${izleme()}${hareketler()}</div>` : ""}${gorusler(d)}`;
+  }
+  kok.innerHTML = `<div class="b-profil" role="tablist">${Object.entries(PROFIL).map(([k, o]) => `<button class="${k === p ? "on" : ""}" data-prof="${k}">${o.ad}</button>`).join("")}</div>
+    ${yeniRapor()}${govde}${eposta()}`;
+}
+
+function profilSec(goster) {
+  $("#profil-sec").hidden = !goster;
+  document.body.classList.toggle("kilit", goster);
+}
+
+document.addEventListener("click", e => {
+  const pr = e.target.closest("[data-prof]");
+  if (pr && !e.target.closest("a")) { profil = pr.dataset.prof; sakla("am_profil", profil); profilSec(false); bugun(); scrollTo({top: 0, behavior: "smooth"}); return; }
+  const gr = e.target.closest("[data-gram]");
+  if (gr) { gramGoster = gr.dataset.gram === "1"; sakla("am_gram", gramGoster); bugun(); return; }
+  const g = e.target.closest(".b-gorus");
+  if (g) { detay(g.dataset.rid); return; }
+  const s = e.target.closest("[data-sil]");
+  if (s) { sakla("am_izle", oku("am_izle", []).filter(x => x !== s.dataset.sil)); bugun(); return; }
+  const gt = e.target.closest("[data-git]");
+  if (gt) { e.preventDefault(); git(gt.dataset.git); }
+});
+document.addEventListener("submit", async e => {
+  if (e.target.id === "izle-form") {
+    e.preventDefault();
+    const k = $("#izle-gir").value.trim().toLocaleUpperCase("tr");
+    if (/^[A-ZÇĞİÖŞÜ0-9]{3,6}$/.test(k)) { const l = oku("am_izle", []); if (!l.includes(k)) l.push(k); sakla("am_izle", l.slice(0, 30)); bugun(); }
+  }
+  if (e.target.id === "mail-form") {
+    e.preventDefault();
+    const A = window.AM_ABONE, m = $("#mail-gir").value.trim(), sonuc = $("#mail-sonuc");
+    sonuc.textContent = "Kaydediliyor…";
+    try {
+      const r = await fetch(A.url + "/rest/v1/finans_abone", {method: "POST", headers: {apikey: A.anahtar, Authorization: "Bearer " + A.anahtar, "Content-Type": "application/json", Prefer: "return=minimal"},
+        body: JSON.stringify({eposta: m, profil: profil || "hepsi", onay: true, kaynak: location.pathname})});
+      sonuc.textContent = r.ok || r.status === 409 ? "Tamam! Yarın sabah ilk özet gelecek." : "Kaydedilemedi, biraz sonra tekrar dene.";
+      if (r.ok || r.status === 409) { sakla("am_abone", true); e.target.reset(); }
+    } catch { sonuc.textContent = "Bağlantı hatası, tekrar dene."; }
+  }
+});
+
+async function bugunYukle() {
+  GN = await al("data/gunluk.json");
+  bugun();
+  if (!profil) profilSec(true);
+}
+bugunYukle(); setInterval(bugunYukle, 10 * 60 * 1000);

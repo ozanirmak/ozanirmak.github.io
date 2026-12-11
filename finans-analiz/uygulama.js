@@ -23,6 +23,7 @@ async function yukle() {
   if (F.gun === 0) await arsivYukle(true);
   $("#guncel").textContent = META.guncelleme ? "Güncelleme " + META.guncelleme.slice(11, 16) + " · " + gunAd(META.guncelleme.slice(0, 10)) : "Veri bekleniyor";
   filtreKur(); kpi(); akis(); seviyeler(); hedefler(); kurumlar(); sinyaller(); karne();
+  if (typeof bugun === "function") bugun();
 }
 
 async function arsivYukle(sessiz) {
@@ -254,6 +255,7 @@ function karne() {
 function git(g) {
   document.querySelectorAll(".sek").forEach(b => b.classList.toggle("aktif", b.dataset.g === g));
   document.querySelectorAll(".gorunum").forEach(s => s.classList.toggle("aktif", s.id === "g-" + g));
+  document.body.dataset.g = g;
   history.replaceState(null, "", "#" + g); scrollTo({top: 0, behavior: "smooth"});
 }
 document.querySelector(".sekmeler").onclick = e => { const b = e.target.closest(".sek"); if (b) git(b.dataset.g); };
@@ -262,7 +264,7 @@ $("#f-kurum").onchange = e => { F.kurum = e.target.value; sayfa = 60; akis(); };
 let zam; $("#ara").oninput = e => { clearTimeout(zam); zam = setTimeout(() => { F.ara = e.target.value.trim(); sayfa = 60; akis(); }, 150); };
 const saat = () => $("#saat").textContent = new Date().toLocaleTimeString("tr-TR", {timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit", second: "2-digit"}) + " TSİ";
 saat(); setInterval(saat, 1000);
-if (location.hash.slice(1) && document.getElementById("g-" + location.hash.slice(1))) git(location.hash.slice(1));
+git(location.hash.slice(1) && document.getElementById("g-" + location.hash.slice(1)) ? location.hash.slice(1) : "bugun");
 yukle(); setInterval(yukle, 10 * 60 * 1000);
 
 
