@@ -6,7 +6,8 @@ import json, os, re, sys, time, datetime as dt
 import httpx
 import pymupdf as fitz
 sys.path.insert(0, os.path.dirname(__file__))
-from cikar import cikar
+from cikar import cikar, llm_cikar
+GEMINI = os.environ.get("GEMINI_API_KEY", "")
 
 KOK = os.path.join(os.path.dirname(__file__), "..", "finans-analiz", "data")
 DOSYA = os.path.join(KOK, "raporlar.json")
@@ -134,6 +135,17 @@ def ana():
                 print(f"  dosya okunamadı ({type(e).__name__}), yalnızca bağlantı kaydedildi", flush=True)
                 metin = ""
             veri = cikar(metin) if metin else {"seviyeler": {}, "hedefler": [], "ton": 0.0, "etiketler": []}
+            if metin and GEMINI:
+                try:
+                    ek = llm_cikar(metin, GEMINI)
+                    if ek:
+                        veri["ozet"] = ek["ozet"]
+                        if not veri["hedefler"]:
+                            veri["hedefler"] = ek["hedefler"]
+                        for k, d in ek["seviyeler"].items():
+                            veri["seviyeler"].setdefault(k, d)
+                except Exception as e:
+                    print(f"  yapay zeka adımı atlandı: {type(e).__name__}", flush=True)
             yeni.append({"id": it["id"], "t": it["t"], "kurum": kurum, "baslik": ad, "tur": tur_bul(ad),
                          "url": it["url"], "dosya": dosya, "okundu": bool(metin), **veri})
             adim(n, len(adaylar), f"{kurum[:28]:28} | {ad[:50]}")

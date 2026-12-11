@@ -126,3 +126,44 @@ def cikar(metin):
     metin = yasal_kes(metin)
     cl = cumleler(metin)
     return {"seviyeler": seviyeler(cl), "hedefler": hedefler(cl), "ton": ton(metin), "etiketler": etiketler(metin)}
+
+
+# ---- Istege bagli yapay zeka katmani (GEMINI_API_KEY varsa calisir) ----
+def llm_cikar(metin, anahtar, model="gemini-2.5-flash"):
+    """Yalnizca anahtar kelime gecen cumleleri gonderir (token tasarrufu).
+    Donen her sayi metinde aynen geciyorsa kabul edilir (uydurma korumasi)."""
+    import json, httpx
+    metin = yasal_kes(metin)
+    secili = [c for c in cumleler(metin) if re.search(r"hedef|destek|diren|tavsiye|beklenti|öneri", c, re.I)]
+    parca = "\n".join(secili)[:6000]
+    if len(parca) < 200:
+        return {}
+    sema = {"type": "OBJECT", "properties": {
+        "ozet": {"type": "STRING"},
+        "hedefler": {"type": "ARRAY", "items": {"type": "OBJECT", "properties": {
+            "hisse": {"type": "STRING"}, "hedef": {"type": "NUMBER"}, "tavsiye": {"type": "STRING", "enum": ["AL", "TUT", "SAT", ""]}},
+            "required": ["hisse", "hedef"]}},
+        "seviyeler": {"type": "ARRAY", "items": {"type": "OBJECT", "properties": {
+            "varlik": {"type": "STRING", "enum": list(VARLIK)}, "tip": {"type": "STRING", "enum": ["destek", "direnc"]},
+            "deger": {"type": "NUMBER"}}, "required": ["varlik", "tip", "deger"]}}}, "required": ["ozet"]}
+    istem = ("Aşağıdaki Türkçe aracı kurum raporu parçasından yalnızca açıkça yazılmış verileri çıkar. "
+             "hedefler: BIST hisse kodu, TL hedef fiyat ve tavsiye (Al/Endeks Üstü=AL, Tut/Nötr/Endekse Paralel=TUT, Sat/Endeks Altı=SAT). "
+             "seviyeler: XU100 (BIST 100), XAUUSD (ons altın), USDTRY için destek/direnç. Metinde olmayan sayı yazma. "
+             "ozet: raporun ana görüşünü kendi cümlenle en fazla 25 kelimeyle yaz, metinden cümle kopyalama.\n\n" + parca)
+    r = httpx.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={anahtar}",
+                   json={"contents": [{"parts": [{"text": istem}]}],
+                         "generationConfig": {"responseMimeType": "application/json", "responseSchema": sema, "temperature": 0}},
+                   timeout=60)
+    r.raise_for_status()
+    veri = json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
+    sayilar = {sayi(n) for n in re.findall(NUM, metin)} - {None}
+    var = lambda v: any(abs(v - s) < 0.006 for s in sayilar)
+    hed = [{"hisse": h["hisse"].upper(), "hedef": h["hedef"], "tavsiye": h.get("tavsiye") or None}
+           for h in veri.get("hedefler", []) if re.fullmatch(r"[A-ZÇĞİÖŞÜ]{4,6}", h["hisse"].upper()) and var(h["hedef"])]
+    sev = {}
+    for s in veri.get("seviyeler", []):
+        lo, hi = VARLIK[s["varlik"]][1:]
+        if lo <= s["deger"] <= hi and var(s["deger"]):
+            sev.setdefault(s["varlik"], {}).setdefault(s["tip"], []).append(s["deger"])
+    return {"ozet": (veri.get("ozet") or "").strip()[:220], "hedefler": hed,
+            "seviyeler": {k: {t: sorted(set(v)) for t, v in d.items()} for k, d in sev.items()}}

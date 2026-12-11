@@ -72,7 +72,7 @@ function kartHtml(r) {
   (r.hedefler || []).slice(0, 6).forEach(h => olc.push(`<span class="olcu"><span class="mono" style="font-weight:600">${esc(h.hisse)}</span><span class="mono">${fmt(h.hedef, 2)} TL</span>${h.tavsiye ? `<span class="tav ${h.tavsiye}">${h.tavsiye}</span>` : ""}</span>`));
   return `<article class="rapor">
     <div class="zaman">${(r.t || "").slice(11, 16)}</div>
-    <div><div class="kurumad">${esc(r.kurum)}</div><h3>${esc(r.baslik)}</h3>
+    <div><div class="kurumad">${esc(r.kurum)}</div><h3>${esc(r.baslik)}</h3>${r.ozet ? `<p class="ozet">${esc(r.ozet)}</p>` : ""}
       <div class="etiketler"><span class="etk tur">${esc(r.tur)}</span>${(r.etiketler || []).map(e => `<span class="etk">${esc(e)}</span>`).join("")}${r.okundu ? "" : `<span class="etk" title="PDF okunamadı veya ek yok">yalnızca bağlantı</span>`}</div>
       ${olc.length ? `<div class="veri">${olc.join("")}</div>` : ""}</div>
     <div class="sag">${r.okundu ? tonMini(r.ton || 0) : "<span></span>"}<a class="git" href="${esc(r.dosya || r.url)}" target="_blank" rel="noopener">Orijinal rapor ↗</a></div>

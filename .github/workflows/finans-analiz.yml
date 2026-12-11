@@ -26,6 +26,7 @@ jobs:
         run: python3 finans-analiz-kaynak/toplayici.py
         env:
           MAKS_YENI: ${{ github.event.inputs.maks || '60' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - name: Veriyi yayinla
         run: |
           git config user.name "github-actions"
