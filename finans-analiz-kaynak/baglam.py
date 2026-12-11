@@ -144,6 +144,62 @@ def bis(akis, anahtar):
     return dbnomics([anahtar], f"BIS/{akis}").get(anahtar, [])
 
 
+def pka():
+    """TCMB Piyasa Katilimcilari Anketi raporu (PDF): kur, politika faizi ve enflasyon beklentileri."""
+    import re as _re
+    sayfa = c.get("https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Egilim+Anketleri/Piyasa+Katilimcilari+Anketi/").text
+    m = _re.search(r'href="([^"]*PKA_Rapor\.pdf[^"]*)"', sayfa)
+    if not m:
+        raise RuntimeError("PKA raporu bağlantısı yok")
+    import pymupdf
+    url = "https://www.tcmb.gov.tr" + m.group(1).replace("&amp;", "&")
+    d = pymupdf.open(stream=c.get(url).content, filetype="pdf")
+    metin = _re.sub(r"\s+", " ", " ".join(p.get_text() for p in d))
+    sayi_ = lambda x: float(x.replace(".", "").replace(",", ".")) if _re.search(r",", x) else float(x)
+    cumleler = _re.split(r"(?<=[.])\s+(?=[A-ZÇĞİÖŞÜ0-9])", metin)
+    out = {"kur": [], "faiz": [], "enflasyon": [], "kaynak": "TCMB Piyasa Katılımcıları Anketi", "url": url}
+    donem = _re.search(r"(Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık)\s+(20\d\d)", metin)
+    out["donem"] = donem.group(0) if donem else None
+    for cu in cumleler:
+        lc = cu.lower()
+        if "beklenti" not in lc:
+            continue
+        say = _re.findall(r"%?\s?(\d{1,3}(?:[.,]\d{1,2})?)\s?(?:TL|%)?", cu)
+        uf = _re.search(r"(20\d\d)\s*yıl\s*sonu|(\d{1,2})\s*ay\s*sonra|cari ay", lc)
+        if not uf:
+            continue
+        ufuk = f"{uf.group(1)} yıl sonu" if uf.group(1) else f"{uf.group(2)} ay sonrası" if uf.group(2) else "bu ay"
+        ikili = _re.search(r"(\d{1,3},\d{1,2})\s?(?:TL|%)?\s*(?:iken|seviyesinden)[^0-9]{0,80}?(\d{1,3},\d{1,2})", cu)
+        if ("dolar" in lc or "döviz kuru" in lc) and ikili:
+            out["kur"].append({"ufuk": ufuk, "onceki": sayi_(ikili.group(1)), "simdi": sayi_(ikili.group(2))})
+        elif "politika faizi" in lc and ikili:
+            out["faiz"].append({"ufuk": ufuk, "onceki": sayi_(ikili.group(1)), "simdi": sayi_(ikili.group(2))})
+        elif ("tüfe" in lc or "enflasyon" in lc) and ikili and "yıllık" in lc:
+            out["enflasyon"].append({"ufuk": ufuk, "onceki": sayi_(ikili.group(1)), "simdi": sayi_(ikili.group(2))})
+    for k in ("kur", "faiz", "enflasyon"):
+        tekil = {}
+        for x in out[k]:
+            tekil.setdefault(x["ufuk"], x)
+        out[k] = list(tekil.values())[:4]
+    log(f"PKA {out['donem']}: kur {out['kur']}, faiz {out['faiz']}, enflasyon {out['enflasyon']}")
+    return out
+
+
+def faiz_getirisi(pf_aylik):
+    """Politika faiziyle (aylik ortalama, brut) yilbasindan bugune gunluk bilesik getiri."""
+    if not pf_aylik:
+        return None
+    oran = dict(pf_aylik)
+    bugun = dt.date.today()
+    g, top = dt.date(bugun.year, 1, 1), 1.0
+    son = pf_aylik[-1][1]
+    while g < bugun:
+        r = oran.get(g.strftime("%Y-%m"), son)
+        top *= 1 + r / 100 / 365
+        g += dt.timedelta(days=1)
+    return round((top - 1) * 100, 2)
+
+
 def merkez_bankalari():
     veri = imf_altin()
     satir = []
@@ -176,6 +232,12 @@ def karsilastirma():
     for ad, m in [("Gram altın", gram), ("Ons altın ($)", ons), ("Gümüş ($)", gum), ("Dolar/TL", kur), ("BIST 100", bist)]:
         sr = [[d, v] for d, v in sira(m)]
         out.append({"ad": ad, "yb": ytd(sr), "a1": getiri(sr, 21), "y1": getiri(sr, 250)})
+    try:
+        pf = bis("WS_CBPOL", "M.TR")
+        out.append({"ad": "TL faiz (brüt)", "yb": faiz_getirisi(pf), "a1": round(pf[-1][1] / 12, 2) if pf else None, "y1": pf[-1][1] if pf else None,
+                    "not": "Politika faiziyle günlük bileşik, vergi öncesi"})
+    except Exception as e:
+        log(f"faiz getirisi hesaplanamadı: {e}")
     return out
 
 
@@ -216,6 +278,7 @@ def ana():
         ("doviz", "kurlar", lambda: (lambda u, e, g: {"USDTRY": ozet(u), "EURTRY": ozet(e), "GBPTRY": ozet(g),
                                                      "SEPET": ozet([[d, round((dict(u)[d] + dict(e)[d]) / 2, 4)] for d, _ in u if d in dict(e)])})(
             yahoo("TRY=X", "2y"), yahoo("EURTRY=X", "2y"), yahoo("GBPTRY=X", "2y"))),
+        ("doviz", "pka", pka),
         ("doviz", "makro", lambda: {"politika_faizi": bis("WS_CBPOL", "M.TR")[-24:], "enflasyon": bis("WS_LONG_CPI", "M.TR.771")[-24:],
                                     "kaynak": "BIS (Uluslararası Ödemeler Bankası)"}),
     ]

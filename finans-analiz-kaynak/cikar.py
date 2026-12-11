@@ -254,6 +254,25 @@ def yuzde_beklenti(cl):
     return out[:12]
 
 
+def dolar_tahmin(cl):
+    """'2027 yil sonu dolar/TL tahminimiz 52,40' gibi ileriye donuk kur tahminleri."""
+    out = []
+    for c in cl:
+        lc = c.lower()
+        if not re.search(r"dolar|usd|kur", lc) or not re.search(r"tahmin|beklenti|öngör|bekliyoruz|projeksiyon", lc):
+            continue
+        uf = re.search(r"(20\d\d)\s*(?:yıl\s*sonu|yılsonu|sonu|sonunda)|(\d{1,2})\s*ay\s*sonra|yıl\s*sonu", lc)
+        if not uf or re.search(r"euro|eur/|sepet|parite", lc):
+            continue
+        ufuk = f"{uf.group(1)} sonu" if uf.group(1) else f"{uf.group(2)} ay sonra" if uf.group(2) else "yıl sonu"
+        for m in re.finditer(NUM, c):
+            v = sayi(m.group())
+            if v and 30 <= v <= 150 and not re.match(r"20\d\d$", m.group()):
+                out.append({"ufuk": ufuk, "deger": v})
+                break
+    return out[:4]
+
+
 def cikar(metin, tablolar=None):
     metin = yasal_kes(metin)
     cl = cumleler(metin)
@@ -267,7 +286,7 @@ def cikar(metin, tablolar=None):
         for t, v in xu.items():
             d[t] = sorted(set(d.get(t, [])) | set(v))
     return {"seviyeler": sev, "hedefler": list(hed.values()), "hisse_seviye": hs, "ton": ton(metin), "etiketler": etiketler(metin),
-            "anmalar": anmalar(metin, cl), "yuzdeler": yuzde_beklenti(cl)}
+            "anmalar": anmalar(metin, cl), "yuzdeler": yuzde_beklenti(cl), "dolar_tahmin": dolar_tahmin(cl)}
 
 
 # ---- Istege bagli yapay zeka katmani (GEMINI_API_KEY varsa calisir) ----
