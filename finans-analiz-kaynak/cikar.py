@@ -321,7 +321,7 @@ def llm_cikar(metin, anahtar, model=None):
     import time
     global _MODEL
     model = model or model_sec(anahtar)
-    for deneme in range(4):
+    for deneme in range(3):
         r = httpx.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={anahtar}",
                        json={"contents": [{"parts": [{"text": istem}]}],
                              "generationConfig": {"responseMimeType": "application/json", "responseSchema": sema, "temperature": 0}},
@@ -330,7 +330,7 @@ def llm_cikar(metin, anahtar, model=None):
             break
         if r.status_code == 429:
             m = re.search(r'"retryDelay":\s*"(\d+)', r.text)
-            time.sleep(min(int(m.group(1)) + 1 if m else 20, 45))
+            time.sleep(min(int(m.group(1)) + 1 if m else 15, 20))
         elif r.status_code in (500, 503) and len(_ADAYLAR) > 1:
             i = _ADAYLAR.index(model) if model in _ADAYLAR else -1
             model = _MODEL = _ADAYLAR[(i + 1) % len(_ADAYLAR)]

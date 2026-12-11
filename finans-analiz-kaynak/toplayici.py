@@ -214,7 +214,11 @@ def ana():
     if GEMINI and geri:
         aday = [r for r in eski if r.get("okundu") and r.get("dosya") and "ozet" not in r][:geri]
         ok = 0
+        butce = time.time() + int(os.environ.get("LLM_SURE_SN", "420"))
         for n, r in enumerate(aday, 1):
+            if time.time() > butce:
+                print(f"Gemini süre bütçesi doldu; kalan {len(aday) - n + 1} rapor sonraki çalışmaya kaldı", flush=True)
+                break
             try:
                 metin, _, _ = pdf_metni(r["dosya"])
                 ek = llm_cikar(metin, GEMINI) if metin else {}
