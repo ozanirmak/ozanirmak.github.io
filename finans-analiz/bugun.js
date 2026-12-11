@@ -8,7 +8,7 @@ const PROFIL = {
 };
 const sakla = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const oku = (k, d) => { try { const x = localStorage.getItem(k); return x ? JSON.parse(x) : d; } catch { return d; } };
-let GN = null, profil = oku("am_profil", null), gramGoster = oku("am_gram", true);
+let GN = null, BG = null, sekDonem = oku("am_sek", "a1"), profil = oku("am_profil", null), gramGoster = oku("am_gram", true);
 const sonZiyaret = oku("am_son", null);
 sakla("am_son", new Date().toISOString());
 
@@ -108,6 +108,70 @@ function yeniRapor() {
   return n ? `<div class="b-yeni">Son ziyaretinden beri <b>${n}</b> yeni rapor geldi · <a class="ilink" href="#akis" data-git="akis">raporları gör</a></div>` : "";
 }
 
+/* ---------- Derinlik: o varlığı yakından izleyenin seveceği bağlam verileri ---------- */
+const dgs = (v, birim = "%") => v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + (birim === "%" ? "%" : "") + Math.abs(v).toLocaleString("tr-TR", {maximumFractionDigits: 2}) + (birim !== "%" ? " " + birim : "");
+const renkS = v => v == null ? "" : v > 0 ? "d" : v < 0 ? "r" : "";
+function miniCizgi(seri, h = 70, renk) {
+  if (!seri || seri.length < 2) return "";
+  const d = seri.map(x => x[1]), lo = Math.min(...d), hi = Math.max(...d), W = 400, y = v => 6 + (hi - v) / ((hi - lo) || 1) * (h - 20);
+  const r = renk || (d[d.length - 1] >= d[0] ? "#22C38E" : "#F23645");
+  return `<div class="grafik b-mg"><svg class="zoom" viewBox="0 0 ${W} ${h}" preserveAspectRatio="none" role="img"><polyline fill="none" stroke="${r}" stroke-width="2" vector-effect="non-scaling-stroke" points="${d.map((v, i) => `${(i / (d.length - 1) * W).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}"/><text x="2" y="${h - 3}">${gunAd(String(seri[0][0]).slice(0, 10).length === 7 ? seri[0][0] + "-01" : seri[0][0])}</text><text x="${W - 2}" y="${h - 3}" text-anchor="end">${fmt(d[d.length - 1], 2)}</text></svg></div>`;
+}
+function metrik(baslik, deger, alt, cizgi, aciklama) {
+  return `<section class="b-kart b-metrik"><h4>${baslik}</h4><div class="b-m-deger mono">${deger}</div><div class="b-m-alt">${alt || ""}</div>${cizgi || ""}${aciklama ? `<p class="b-not">${aciklama}</p>` : ""}</section>`;
+}
+function donemler(o) {
+  return `<span class="b-don">${[["g1", "1G"], ["h1", "1H"], ["a1", "1A"], ["yb", "YB"]].map(([k, a]) => `<span>${a} <b class="${renkS(o[k])}">${dgs(o[k])}</b></span>`).join("")}</span>`;
+}
+function merkezBankalari(m) {
+  if (!m || !(m.ulkeler || []).length) return "";
+  const l = m.ulkeler, alici = l.filter(x => x.degisim_12a > 0.5).slice(0, 8), satici = l.filter(x => x.degisim_12a < -0.5).sort((a, b) => a.degisim_12a - b.degisim_12a).slice(0, 3);
+  const tr = l.find(x => x.kod === "TR"), mx = Math.max(1, ...l.map(x => Math.abs(x.degisim_12a)));
+  const satir = x => `<div class="b-mb${x.kod === "TR" ? " tr" : ""}"><span>${esc(x.ulke)}</span><span class="b-mb-bar"><i class="${x.degisim_12a >= 0 ? "d" : "r"}" style="width:${Math.abs(x.degisim_12a) / mx * 100}%"></i></span><b class="mono ${renkS(x.degisim_12a)}">${dgs(x.degisim_12a, "ton")}</b><small class="mono">${fmt(x.ton, 0)} ton</small></div>`;
+  const enb = alici[0];
+  return `<section class="b-kart b-genis"><h4>Merkez bankaları ne yapıyor <span class="not">son 12 ay, raporlayan ülkeler · ${esc(m.kaynak || "")}</span></h4>
+    <p class="b-manset">Takip edilen ${l.length} merkez bankası son 12 ayda net <b class="${renkS(m.toplam_12a)}">${dgs(m.toplam_12a, "ton")}</b> altın ${m.toplam_12a >= 0 ? "ekledi" : "azalttı"}${enb ? `; en büyük alıcı <b>${esc(enb.ulke)}</b> (${dgs(enb.degisim_12a, "ton")})` : ""}.${tr ? ` Türkiye: ${fmt(tr.ton, 0)} ton rezerv, 12 ayda ${dgs(tr.degisim_12a, "ton")}.` : ""}</p>
+    <div class="b-mb-l"><h6>En çok alanlar</h6>${alici.map(satir).join("")}${satici.length ? `<h6>Azaltanlar</h6>${satici.map(satir).join("")}` : ""}${tr && !alici.includes(tr) && !satici.includes(tr) ? `<h6>Türkiye</h6>${satir(tr)}` : ""}</div>
+    <p class="b-not">Rezervler IMF'e bildirilen resmî verilerdir; ülkeler 1–3 ay gecikmeli raporlar. Son dönem: ${esc(l[0].donem)}.</p></section>`;
+}
+function derinlik(p) {
+  if (!BG) return "";
+  const A = BG.altin || {}, B = BG.borsa || {}, D = BG.doviz || {};
+  let h = "";
+  if (p === "altin") {
+    h += merkezBankalari(A.merkez_bankalari);
+    h += `<div class="b-dort">`;
+    if (A.etf) h += metrik("Altın ETF'lerinin kasası", fmt(A.etf.ton, 1) + " ton", `30 gün <b class="${renkS(A.etf.degisim_30g)}">${dgs(A.etf.degisim_30g, "ton")}</b> · yılbaşından <b class="${renkS(A.etf.degisim_yb)}">${dgs(A.etf.degisim_yb, "ton")}</b>`, miniCizgi(A.etf.seri), "Dünyanın en büyük altın fonu SPDR GLD'nin tuttuğu fiziki altın. Artış, yatırımcı talebinin işaretidir.");
+    if (A.altin_gumus) h += metrik("Altın / gümüş oranı", fmt(A.altin_gumus.deger, 1), donemler(A.altin_gumus), miniCizgi(A.altin_gumus.seri, 70, "#FFA028"), "1 ons altınla kaç ons gümüş alınacağı. Oran yüksekse altın gümüşe göre pahalıdır.");
+    if (A.reel_faiz) h += metrik("ABD 10 yıllık reel faiz", "%" + fmt(A.reel_faiz.deger, 2), `1 ay ${dgs(A.reel_faiz.deger - (A.reel_faiz.seri[A.reel_faiz.seri.length - 22] || [0, A.reel_faiz.deger])[1], "puan")}`, miniCizgi(A.reel_faiz.seri, 70, "#5B8CFF"), "Enflasyondan arındırılmış faiz. Reel faiz düşerken getirisi olmayan altın genelde güçlenir.");
+    if (A.dolar_endeksi) h += metrik("Dolar endeksi (DXY)", fmt(A.dolar_endeksi.deger, 2), donemler(A.dolar_endeksi), miniCizgi(A.dolar_endeksi.seri), "Doların güçlenmesi ons altını genelde baskılar.");
+    h += `</div>`;
+  }
+  if (p === "borsa") {
+    const sek = (B.sektorler || []).filter(x => x[sekDonem] != null).sort((a, b) => b[sekDonem] - a[sekDonem]);
+    if (sek.length) {
+      const mx = Math.max(1, ...sek.map(x => Math.abs(x[sekDonem])));
+      h += `<section class="b-kart b-genis"><h4>Sektörler <span class="b-ikili">${[["g1", "1 gün"], ["h1", "1 hafta"], ["a1", "1 ay"], ["yb", "Yılbaşı"]].map(([k, a]) => `<button data-sek="${k}" class="${k === sekDonem ? "on" : ""}">${a}</button>`).join("")}</span></h4>
+        <div class="b-isi">${sek.map(x => { const v = x[sekDonem], a = Math.min(1, Math.abs(v) / mx) * .55 + .08; return `<div style="background:${v >= 0 ? `rgba(34,195,142,${a})` : `rgba(242,54,69,${a})`}"><b>${esc(x.ad)}</b><span class="mono">${dgs(v)}</span></div>`; }).join("")}</div></section>`;
+    }
+    h += `<div class="b-dort">`;
+    if (B.usd_bist) h += metrik("Dolar bazlı BIST 100", "$" + fmt(B.usd_bist.deger, 2), donemler(B.usd_bist), miniCizgi(B.usd_bist.seri), "Endeksin dolar karşılığı; kurdaki artıştan arındırılmış gerçek performansı gösterir.");
+    if (B.vix) { const v = B.vix.deger; h += metrik("Küresel korku endeksi (VIX)", fmt(v, 1), `<span class="${v > 25 ? "r" : v < 15 ? "d" : ""}">${v > 25 ? "Yüksek gerginlik" : v < 15 ? "Sakin piyasa" : "Normal"}</span> · ${donemler(B.vix)}`, miniCizgi(B.vix.seri, 70, "#FFA028"), "ABD hisse opsiyonlarının beklediği oynaklık. Yükselişi gelişen piyasalardan çıkışla birlikte görülür."); }
+    h += `</div>`;
+  }
+  if (p === "doviz") {
+    const K = D.kurlar || {};
+    if (Object.keys(K).length) h += `<section class="b-kart b-genis"><h4>Kur panosu</h4><div class="b-kurlar">${[["USDTRY", "Dolar/TL"], ["EURTRY", "Euro/TL"], ["GBPTRY", "Sterlin/TL"], ["SEPET", "Sepet (½$ + ½€)"]].filter(([k]) => K[k]).map(([k, a]) => `<div><h6>${a}</h6><b class="mono">${fmt(K[k].deger, 4)}</b>${donemler(K[k])}${miniCizgi(K[k].seri, 50)}</div>`).join("")}</div></section>`;
+    const M = D.makro || {}, pf = (M.politika_faizi || []).slice(-1)[0], enf = (M.enflasyon || []).slice(-1)[0];
+    h += `<div class="b-dort">`;
+    if (pf && enf) h += metrik("TL'nin reel faizi", dgs(pf[1] - enf[1], "puan"), `Politika faizi %${fmt(pf[1], 2)} (${esc(pf[0])}) · yıllık TÜFE %${fmt(enf[1], 2)} (${esc(enf[0])})`, miniCizgi((M.politika_faizi || []).map((x, i) => [x[0], x[1] - (((M.enflasyon || [])[i] || [0, 0])[1])]), 70, "#5B8CFF"), "Politika faizi ile enflasyon farkı. Pozitif ve yükselen reel faiz TL'yi destekler. Kaynak: IMF.");
+    if (K.USDTRY && K.USDTRY.yb != null) h += metrik("Kurdaki yıllık tempo", dgs(K.USDTRY.yb), "Dolar/TL'nin yılbaşından bu yana değişimi", "", pf ? `Politika faizi %${fmt(pf[1], 2)} iken TL mevduatın kur artışına göre avantajını gösterir.` : "");
+    if (BG.altin && BG.altin.dolar_endeksi) h += metrik("Dolar endeksi (DXY)", fmt(BG.altin.dolar_endeksi.deger, 2), donemler(BG.altin.dolar_endeksi), miniCizgi(BG.altin.dolar_endeksi.seri), "Doların dünya paralarına karşı gücü.");
+    h += `</div>`;
+  }
+  return h ? `<h3 class="b-bolum">Derinlik <span>${{altin: "altını yakından izleyenler için", borsa: "borsanın iç dinamikleri", doviz: "kurun arkasındaki veriler"}[p]}</span></h3>${h}` : "";
+}
+
 function bugun() {
   const kok = $("#bugun-ic");
   if (!GN || !GN.varliklar) { kok.innerHTML = `<div class="bos">Günlük özet hazırlanıyor. Toplayıcı iş günlerinde 30 dakikada bir çalışır.</div>`; return; }
@@ -119,7 +183,7 @@ function bugun() {
   } else {
     const v = PROFIL[p].v, d = GN.varliklar[v];
     govde = `<div class="b-izgara">${hero(v, d)}<div class="b-yan">${pusula(d, v)}${oylama(d)}${konular(d)}</div></div>
-      ${p === "borsa" ? `<div class="b-izgara2">${izleme()}${hareketler()}</div>` : ""}${gorusler(d)}`;
+      ${p === "borsa" ? `<div class="b-izgara2">${izleme()}${hareketler()}</div>` : ""}${gorusler(d)}${derinlik(p)}`;
   }
   kok.innerHTML = `<div class="b-profil" role="tablist">${Object.entries(PROFIL).map(([k, o]) => `<button class="${k === p ? "on" : ""}" data-prof="${k}">${o.ad}</button>`).join("")}</div>
     ${yeniRapor()}${govde}${eposta()}`;
@@ -133,6 +197,8 @@ function profilSec(goster) {
 document.addEventListener("click", e => {
   const pr = e.target.closest("[data-prof]");
   if (pr && !e.target.closest("a")) { profil = pr.dataset.prof; sakla("am_profil", profil); profilSec(false); bugun(); scrollTo({top: 0, behavior: "smooth"}); return; }
+  const sk = e.target.closest("[data-sek]");
+  if (sk) { sekDonem = sk.dataset.sek; sakla("am_sek", sekDonem); bugun(); return; }
   const gr = e.target.closest("[data-gram]");
   if (gr) { gramGoster = gr.dataset.gram === "1"; sakla("am_gram", gramGoster); bugun(); return; }
   const g = e.target.closest(".b-gorus");
@@ -162,7 +228,7 @@ document.addEventListener("submit", async e => {
 });
 
 async function bugunYukle() {
-  GN = await al("data/gunluk.json");
+  [GN, BG] = await Promise.all([al("data/gunluk.json"), al("data/baglam.json")]);
   bugun();
   if (!profil) profilSec(true);
 }

@@ -64,12 +64,12 @@ def sablon(baslik, aciklama, yol, govde, derinlik=2):
 <link rel="canonical" href="{SITE}{yol}">
 <meta property="og:title" content="{e(baslik)}"><meta property="og:description" content="{e(aciklama)}"><meta property="og:type" content="website"><meta property="og:url" content="{SITE}{yol}">
 <meta name="theme-color" content="#07090D">
-<link rel="alternate" type="application/rss+xml" title="Analiz Masası" href="{k}rss.xml">
+<link rel="alternate" type="application/rss+xml" title="Rasat" href="{k}rss.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{k}stil.css?v=3">
 </head><body>
-<header class="ust"><a class="marka" href="{k}"><span class="logo">AM</span><div><b>Analiz Masası</b><small>Kurum raporlarından piyasa verisi</small></div></a>
+<header class="ust"><a class="marka" href="{k}"><span class="logo">R</span><div><b>Rasat</b><small>Kurumların piyasa görüşü, tek ekranda</small></div></a>
 <nav class="sekmeler"><a class="sek" href="{k}#akis">Akış</a><a class="sek" href="{k}#hedef">Hedef Fiyatlar</a><a class="sek" href="{k}#karne">Kurum Karnesi</a></nav></header>
 {govde}
 <footer class="alt"><p>{YASAL}</p><p class="mono kucuk"><a class="ilink" href="{k}">Ana sayfa</a> · <a class="ilink" href="{k}rss.xml">RSS</a></p></footer>
@@ -187,7 +187,7 @@ def main():
 </main>"""
         yol = f"hisse/{kod}/"
         yaz(os.path.join(CIKTI, "hisse", kod, "index.html"),
-            sablon(f"{kod} {'hedef fiyat ve aracı kurum tavsiyeleri' if son else 'destek ve direnç seviyeleri'} | Analiz Masası", aciklama, yol, govde))
+            sablon(f"{kod} {'hedef fiyat ve aracı kurum tavsiyeleri' if son else 'destek ve direnç seviyeleri'} | Rasat", aciklama, yol, govde))
         url_list.append((SITE + yol, ((rap[0].get("t") if rap else None) or bugun)[:10]))
 
     # --- kurum sayfalari
@@ -212,7 +212,7 @@ def main():
 <main><div class="panel"><div class="panel-bas"><h2>Son raporlar</h2></div>{rapor_listesi(l[:50], k)}</div></main>"""
         yol = f"kurum/{s}/"
         yaz(os.path.join(CIKTI, "kurum", s, "index.html"),
-            sablon(f"{ad} analiz raporları ve tahmin karnesi | Analiz Masası", aciklama, yol, govde))
+            sablon(f"{ad} analiz raporları ve tahmin karnesi | Rasat", aciklama, yol, govde))
         url_list.append((SITE + yol, (l[0].get("t") or bugun)[:10]))
 
     # --- sitemap
@@ -232,7 +232,7 @@ def main():
         for r in R[:50])
     yaz(os.path.join(CIKTI, "rss.xml"), f"""<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
-<title>Analiz Masası — kurum raporları</title><link>{SITE}</link>
+<title>Rasat — kurum raporları</title><link>{SITE}</link>
 <atom:link href="{SITE}rss.xml" rel="self" type="application/rss+xml"/>
 <description>Banka ve aracı kurumların günlük analiz raporları</description><language>tr</language>
 <lastBuildDate>{format_datetime(dt.datetime.now(dt.timezone.utc))}</lastBuildDate>

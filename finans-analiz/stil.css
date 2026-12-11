@@ -308,3 +308,28 @@ body[data-g="bugun"] .kpi{display:none}
   .b-mail form{grid-template-columns:1fr}
   .b-hrk{grid-template-columns:62px 1fr auto;}.b-hrk>span:nth-child(3){display:none}
 }
+
+/* Derinlik */
+.b-bolum{font-size:20px;letter-spacing:-.01em;margin:30px 0 14px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.b-bolum span{font-size:13px;color:var(--silik);font-weight:400}
+.b-dort{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-bottom:16px}
+.b-metrik .b-m-deger{font-size:28px;font-weight:600;letter-spacing:-.02em}
+.b-m-alt{color:var(--soluk);font-size:12.5px;margin-top:4px}
+.b-m-alt b{font-family:var(--mono);font-weight:500}
+.b-mg{padding:0;margin-top:10px}.b-mg svg{width:100%;height:70px}.b-mg text{font:10px var(--mono);fill:var(--silik)}
+.b-don{display:inline-flex;gap:10px;flex-wrap:wrap}.b-don span{color:var(--silik);font-size:11.5px}.b-don b{font-family:var(--mono);font-weight:500}
+.b-manset{font-size:15.5px;line-height:1.55;margin-bottom:14px}
+.b-mb-l h6{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--silik);margin:12px 0 4px}
+.b-mb{display:grid;grid-template-columns:120px 1fr 96px 80px;gap:12px;align-items:center;padding:6px 0;font-size:13px}
+.b-mb.tr{background:var(--amber-d);border-radius:8px;padding:6px 8px;margin:0 -8px}
+.b-mb-bar{height:8px;background:var(--yuk2);border-radius:4px;overflow:hidden}
+.b-mb-bar i{display:block;height:100%;border-radius:4px}.b-mb-bar i.d{background:var(--yukari)}.b-mb-bar i.r{background:var(--asagi)}
+.b-mb b{text-align:right}.b-mb small{text-align:right;color:var(--silik)}
+.b-isi{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.b-isi div{border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:4px;border:1px solid rgba(255,255,255,.05)}
+.b-isi b{font-size:13px}.b-isi span{font-size:15px;font-weight:600}
+.b-kurlar{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--cizgi);border-radius:12px;overflow:hidden}
+.b-kurlar>div{background:var(--panel);padding:14px}
+.b-kurlar h6{font-size:11px;color:var(--soluk);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.b-kurlar>div>b{font-size:22px;font-weight:600;display:block;margin-bottom:4px}
+@media (max-width:980px){.b-kurlar{grid-template-columns:1fr 1fr}.b-mb{grid-template-columns:92px 1fr 80px}.b-mb small{display:none}}

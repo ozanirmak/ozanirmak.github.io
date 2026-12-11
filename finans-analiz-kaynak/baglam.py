@@ -95,8 +95,8 @@ def merkez_bankalari():
 
 
 def gld():
-    t = c.get("https://www.spdrgoldshares.com/assets/dynamic/GLD/GLD_US_archive_EN.csv").text
-    rows = list(csv.reader(io.StringIO(t)))
+    t = c.get("https://www.spdrgoldshares.com/assets/dynamic/GLD/GLD_US_archive_EN.csv").text.replace("\r\n", "\n").replace("\r", "\n")
+    rows = list(csv.reader(io.StringIO(t, newline="")))
     bas = next(i for i, r in enumerate(rows) if r and r[0].strip().lower() == "date")
     h = [x.strip().lower() for x in rows[bas]]
     ti = next(i for i, x in enumerate(h) if "tonnes" in x)

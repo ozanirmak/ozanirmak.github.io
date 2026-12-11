@@ -27,7 +27,7 @@ def ana():
             gonderilen.add(a)
             satir.append("⚠ " + x["mesaj"])
     if satir:
-        metin = "Analiz Masası\n" + "\n".join(satir[:25]) + f"\n\n{SITE}#sinyal"
+        metin = "Rasat\n" + "\n".join(satir[:25]) + f"\n\n{SITE}#sinyal"
         httpx.post(f"https://api.telegram.org/bot{TOKEN}/sendMessage", json={"chat_id": CHAT, "text": metin}, timeout=30)
     json.dump(sorted(gonderilen)[-2000:], open(yol, "w"))
     print(f"[bildirim] {len(satir)} yeni bildirim gönderildi", flush=True)
