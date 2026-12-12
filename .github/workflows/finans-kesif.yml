@@ -1,8 +1,0 @@
-name: finans-kesif
-on: workflow_dispatch
-jobs:
-  k:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: pip install -q httpx && python3 finans-analiz-kaynak/_probe.py
