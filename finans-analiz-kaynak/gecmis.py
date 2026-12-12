@@ -56,8 +56,10 @@ def isyatirim(tur, kurum="İş Yatırım"):
         h = al(url).text
         if "Müşterilere Özel" in h:
             return {"ozel": True}
+        y, a_, g_ = m.group(1), m.group(2), m.group(3)
+        bicim = (gun, f"{g_}.{a_}.{y}", f"{g_}{a_}{y[2:]}", f"{g_}-{a_}-{y}", f"{g_}_{a_}_{y}")
         pdf = [p for p in re.findall(r'href="([^"]+/wp-content/uploads/[^"]+\.pdf)"', h)
-               if f"/{m.group(1)}/{m.group(2)}/" in p or gun in p]
+               if f"/{y}/{a_}/" in p or any(b in p for b in bicim)]
         baslik = re.search(r"<h1[^>]*>(.*?)</h1>", h, re.S)
         return {"kurum": kurum, "t": gun + "T07:30", "baslik": re.sub(r"<[^>]+>", "", baslik.group(1)).strip() if baslik else tur,
                 "url": url, "dosya": pdf[0] if pdf else None}
@@ -97,7 +99,9 @@ def ana():
     ap.add_argument("--baslangic", default="2023-01-01", help="bu tarihten eski raporlara inme")
     a = ap.parse_args()
     os.makedirs(KOK, exist_ok=True)
-    durum = json.load(open(DURUM, encoding="utf-8")) if os.path.exists(DURUM) else {"bitti": {}}
+    durum = json.load(open(DURUM, encoding="utf-8")) if os.path.exists(DURUM) else {"bitti": {}, "surum": 2}
+    if durum.get("surum", 1) < 2:  # PDF eşleştirme genişledi: 'pdf-yok' kalanları bir kez daha dene
+        durum["bitti"] = {u: v for u, v in durum["bitti"].items() if v != "pdf-yok"}; durum["surum"] = 2
     bas, yeni = time.time(), {}
     for ad in a.kaynak.split(","):
         liste, oku, tur = KAYNAKLAR[ad]
