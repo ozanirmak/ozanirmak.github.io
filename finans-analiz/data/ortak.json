@@ -1,10 +1,10 @@
 {
  "surum": 1,
- "guncelleme": "2026-12-12T06:13+03:00",
+ "guncelleme": "2026-12-12T12:08+03:00",
  "kaynak_not": "Rasat derlemesi; yatırım danışmanlığı değildir.",
  "altin": {
-  "fiyat": 3753.3999,
-  "gunluk_degisim_yuzde": 0.2,
+  "fiyat": 3743.7,
+  "gunluk_degisim_yuzde": -0.06,
   "kurum_oylama": {
    "yukari": 0,
    "yatay": 0,
@@ -13,8 +13,8 @@
   "medyan_destek": 3642.0,
   "medyan_direnc": 3797.0,
   "ozet": "Yön bildiren 5 kurumun tamamı aşağı bekliyor; yukarı diyen yok. Kurumların ortak aralığı 3.642 destek ile 3.797 direnç arası.",
-  "gram_tl": 6176.59,
-  "gram_tl_gunluk_degisim_yuzde": 0.56,
+  "gram_tl": 6160.63,
+  "gram_tl_gunluk_degisim_yuzde": 0.3,
   "merkez_bankasi_12ay_net_ton": 312.8,
   "altin_gumus_orani": 85.53,
   "abd_reel_faiz_10y": [
@@ -52,7 +52,85 @@
    "yıl sonu": 51.68,
    "12 ay sonra": 61.89
   },
-  "kurum_tahminleri": []
+  "kurum_tahminleri": [
+   {
+    "kurum": "Tacirler Yatırım",
+    "ufuk": "2026 sonu",
+    "deger": 48.0,
+    "t": "2026-12-11T15:56",
+    "id": "6b1bf31a229a0d740f7b0022"
+   },
+   {
+    "kurum": "Şeker Yatırım",
+    "ufuk": "2026 sonu",
+    "deger": 42.0,
+    "t": "2026-12-11T15:04",
+    "id": "6b1be6e9229a0d740f7aff8d"
+   },
+   {
+    "kurum": "Ahlatcı Yatırım",
+    "ufuk": "2026 sonu",
+    "deger": 30.04,
+    "t": "2026-12-11T15:03",
+    "id": "6b1be69602cc4f6e734a1273"
+   },
+   {
+    "kurum": "Türkiye Sigorta",
+    "ufuk": "2026 sonu",
+    "deger": 44.4,
+    "t": "2026-12-11T12:12",
+    "id": "6b1bbe805623134edb2da985"
+   },
+   {
+    "kurum": "Anadolu Yatırım",
+    "ufuk": "2026 sonu",
+    "deger": 44.3,
+    "t": "2026-12-11T11:43",
+    "id": "6b1bb7a85623134edb2da943"
+   },
+   {
+    "kurum": "Kuveyt Türk",
+    "ufuk": "yıl sonu",
+    "deger": 44.4,
+    "t": "2026-12-11T11:10",
+    "id": "6b1baff8229a0d740f7afdc7"
+   },
+   {
+    "kurum": "Kuveyt Türk",
+    "ufuk": "2026 sonu",
+    "deger": 84.0,
+    "t": "2026-12-11T11:10",
+    "id": "6b1baff8229a0d740f7afdc7"
+   },
+   {
+    "kurum": "Ziraat Bankası",
+    "ufuk": "1 ay sonra",
+    "deger": 90.0,
+    "t": "2026-12-11T11:02",
+    "id": "6b1bae1402cc4f6e734a10b3"
+   },
+   {
+    "kurum": "İntegral Yatırım",
+    "ufuk": "yıl sonu",
+    "deger": 30.0,
+    "t": "2026-12-11T09:32",
+    "id": "6b1b98eb5623134edb2da814"
+   },
+   {
+    "kurum": "Akbank",
+    "ufuk": "2025 sonu",
+    "deger": 90.2,
+    "t": "2026-12-11T09:20",
+    "id": "6b1b9648229a0d740f7afcac"
+   },
+   {
+    "kurum": "PhillipCapital",
+    "ufuk": "yıl sonu",
+    "deger": 30.04,
+    "t": "2026-12-11T09:06",
+    "id": "6b1b92dd5623134edb2da7f0"
+   }
+  ]
  },
  "faiz": {
   "politika_faizi": 36.0,
