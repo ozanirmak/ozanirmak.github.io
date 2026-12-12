@@ -388,3 +388,8 @@ details.yontem p{margin-top:8px;line-height:1.6}
 .ci b{position:absolute;top:1px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--amber)}
 table.karne td{vertical-align:middle}
 .karne-ozet{padding:12px 18px 0}#karne-icerik details.yontem{padding:0 18px}
+
+tr.acilir{cursor:pointer}tr.acilir td:nth-child(2)::after{content:" ▾";color:var(--silik);font-size:11px}
+.yillar{display:grid;gap:6px;padding:6px 0}.yillar>b{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--silik)}
+.yil{display:grid;grid-template-columns:48px 140px 48px 1fr;gap:10px;align-items:center;font-family:var(--mono);font-size:12.5px}
+.yil-bar{height:6px;border-radius:3px;background:var(--yuk2);overflow:hidden}.yil-bar i{display:block;height:100%;background:var(--mavi-a)}

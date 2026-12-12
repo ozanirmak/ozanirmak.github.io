@@ -252,12 +252,19 @@ function karne() {
     ${KR.yontem ? `<details class="yontem"><summary>Skor nasıl hesaplanıyor ve nasıl test edildi?</summary><p>${esc(KR.yontem)}</p></details>` : ""}
     <div class="tablo-sar"><table class="tablo karne"><thead><tr><th>#</th><th>Kurum</th><th class="n">Skor</th><th>Şansa göre (%95 aralık)</th><th class="n">Seviye isabeti</th><th class="n">Ertesi gün yön</th><th class="n">Hedef alfa (20 gün)</th><th class="n">Gözlem</th></tr></thead><tbody>
     ${l.map(([k, o], i) => { const t = o.toplam, h = o.hedef, [ka, kc] = KANIT[o.kanit] || KANIT.yetersiz;
-      return `<tr><td class="n soluk-y">${i + 1}</td><td>${kurumLink(k)} <span class="kn ${kc}">${ka}${o.kanit === "guclu" && t && t.fark < 0 ? " (şanstan kötü)" : ""}</span>${o.tutarli === false ? ` <span class="kn kn-y" title="Gözlemlerin ilk ve ikinci yarısında sonuç ters">tutarsız</span>` : ""}</td>
+      return `<tr data-k="${esc(k)}" class="${o.yillar && Object.keys(o.yillar).length > 1 ? "acilir" : ""}"><td class="n soluk-y">${i + 1}</td><td>${kurumLink(k)} <span class="kn ${kc}">${ka}${o.kanit === "guclu" && t && t.fark < 0 ? " (şanstan kötü)" : ""}</span>${o.tutarli === false ? ` <span class="kn kn-y" title="Gözlemlerin ilk ve ikinci yarısında sonuç ters">tutarsız</span>` : ""}</td>
         <td class="n"><span class="skor ${o.skor == null ? "" : o.skor >= 60 ? "d" : o.skor <= 40 ? "r" : ""}">${o.skor == null ? "—" : o.skor}</span></td><td>${aralik(t)}</td>
         <td class="n">${hucre(o.seviye)}</td><td class="n">${hucre(o.yon)}</td>
         <td class="n">${h && h.n ? `<b class="${h.ort_alfa >= 0 ? "d" : "r"}">${h.ort_alfa >= 0 ? "+" : ""}${fmt(h.ort_alfa, 1)} puan</b> <span class="not">${h.n}${h.t != null ? " · t " + fmt(h.t, 1) : ""}</span>` : `<span class="soluk-y">—</span>`}</td>
         <td class="n">${n(o)}<span class="not"> / ${o.rapor ?? "—"} rapor</span></td></tr>`; }).join("")}
     </tbody></table></div></div>`;
+  el.querySelector("table.karne").onclick = e => {
+    if (e.target.closest("a")) return;
+    const tr = e.target.closest("tr.acilir"); if (!tr) return;
+    if (tr.nextElementSibling && tr.nextElementSibling.classList.contains("alt-satir")) { tr.nextElementSibling.remove(); return; }
+    const y = KR.kurumlar[tr.dataset.k].yillar, mx = Math.max(...Object.values(y).map(v => v.n));
+    tr.insertAdjacentHTML("afterend", `<tr class="alt-satir"><td></td><td colspan="7"><div class="yillar"><b>Yıllara göre</b>${Object.entries(y).map(([yil, v]) => `<div class="yil"><span>${yil}</span><span class="yil-bar"><i style="width:${v.n / mx * 100}%"></i></span><b class="${v.fark > 0 ? "d" : v.fark < 0 ? "r" : ""}">%${fmt(v.oran * 100, 0)}</b><span class="not">şans %${fmt(v.sans * 100, 0)} · ${v.n} gözlem${v.p < 0.05 ? " · anlamlı" : ""}</span></div>`).join("")}</div></td></tr>`);
+  };
 }
 
 const ALT = {piyasa: [["seviye", "Seviyeler"], ["hedef", "Hedef fiyatlar"], ["sinyal", "Sinyaller"]], kurumlar: [["karne", "Karne"], ["kurum", "Tüm kurumlar"]]};
