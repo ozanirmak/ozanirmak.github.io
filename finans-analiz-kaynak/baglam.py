@@ -134,7 +134,7 @@ def bis(akis, anahtar):
     """BIS SDMX API (guncel); olmazsa DBnomics yedegi."""
     try:
         t = c.get(f"https://stats.bis.org/api/v2/data/dataflow/BIS/{akis}/1.0/{anahtar}",
-                  params={"startPeriod": f"{dt.date.today().year - 3}-01", "format": "csv"}).text
+                  params={"startPeriod": f"{dt.date.today().year - 5}-01", "format": "csv"}).text
         rows = list(csv.DictReader(io.StringIO(t)))
         out = sorted([r["TIME_PERIOD"][:7], float(r["OBS_VALUE"])] for r in rows if r.get("OBS_VALUE") not in (None, "", "NaN"))
         if out:
@@ -286,7 +286,11 @@ def ana():
                                                      "SEPET": ozet([[d, round((dict(u)[d] + dict(e)[d]) / 2, 4)] for d, _ in u if d in dict(e)])})(
             yahoo("TRY=X", "2y"), yahoo("EURTRY=X", "2y"), yahoo("GBPTRY=X", "2y"))),
         ("doviz", "pka", pka),
-        ("doviz", "makro", lambda: {"politika_faizi": bis("WS_CBPOL", "M.TR")[-24:], "enflasyon": bis("WS_LONG_CPI", "M.TR.771")[-24:],
+        ("faiz", "abd", lambda: {"politika_faizi": bis("WS_CBPOL", "M.US")[-60:], "enflasyon": bis("WS_LONG_CPI", "M.US.771")[-60:],
+                                 "tahvil10": ozet(fred("DGS10")[-1300:], 1250), "tahvil2": ozet(fred("DGS2")[-1300:], 1250),
+                                 "reel10": ozet(fred("DFII10")[-1300:], 1250),
+                                 "kaynak": "BIS (politika faizi, TÜFE), FRED (tahvil faizleri)"}),
+        ("doviz", "makro", lambda: {"politika_faizi": bis("WS_CBPOL", "M.TR")[-60:], "enflasyon": bis("WS_LONG_CPI", "M.TR.771")[-60:],
                                     "kaynak": "BIS (Uluslararası Ödemeler Bankası)"}),
     ]
     tamam = 0
