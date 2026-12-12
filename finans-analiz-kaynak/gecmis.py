@@ -55,7 +55,7 @@ def isyatirim(tur, kurum="İş Yatırım"):
         gun = f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
         h = al(url).text
         if "Müşterilere Özel" in h:
-            return None
+            return {"ozel": True}
         pdf = [p for p in re.findall(r'href="([^"]+/wp-content/uploads/[^"]+\.pdf)"', h)
                if f"/{m.group(1)}/{m.group(2)}/" in p or gun in p]
         baslik = re.search(r"<h1[^>]*>(.*?)</h1>", h, re.S)
@@ -113,6 +113,8 @@ def ana():
                 print("[geçmiş] süre bütçesi doldu; kalan raporlar sonraki çalışmada", flush=True); break
             try:
                 r = oku(u)
+                if r and r.get("ozel"):
+                    durum["bitti"][u] = "musteri-ozel"; continue
                 if not r or not r["dosya"]:
                     durum["bitti"][u] = "pdf-yok"; continue
                 metin, tablolar = pdf_oku(r["dosya"])
