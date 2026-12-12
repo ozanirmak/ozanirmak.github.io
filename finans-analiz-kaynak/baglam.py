@@ -297,7 +297,7 @@ def ana():
     for i, (bolum, ad, f) in enumerate(adimlar, 1):
         t0 = time.time()
         try:
-            v[bolum][ad] = f()
+            v.setdefault(bolum, {})[ad] = f()
             tamam += 1
             log(f"[{'#' * (i * 20 // len(adimlar)):20}] %{i * 100 // len(adimlar)} {bolum}/{ad} tamam ({time.time() - t0:.1f} sn)")
         except Exception as e:
