@@ -1,6 +1,6 @@
 {
  "surum": 1,
- "guncelleme": "2026-12-12T13:59+03:00",
+ "guncelleme": "2026-12-12T14:10+03:00",
  "kaynak_not": "Rasat derlemesi; yatırım danışmanlığı değildir.",
  "altin": {
   "fiyat": 3743.7,
@@ -10,9 +10,9 @@
    "yatay": 0,
    "asagi": 5
   },
-  "medyan_destek": 3636.0,
-  "medyan_direnc": 3783.5,
-  "ozet": "Yön bildiren 5 kurumun tamamı aşağı bekliyor; yukarı diyen yok. Kurumların ortak aralığı 3.636 destek ile 3.784 direnç arası.",
+  "medyan_destek": 3632.25,
+  "medyan_direnc": 3770,
+  "ozet": "Yön bildiren 5 kurumun tamamı aşağı bekliyor; yukarı diyen yok. Kurumların ortak aralığı 3.632 destek ile 3.770 direnç arası.",
   "gram_tl": 6160.63,
   "gram_tl_gunluk_degisim_yuzde": 0.3,
   "merkez_bankasi_12ay_net_ton": 241.5,
@@ -29,11 +29,11 @@
   "kurum_oylama": {
    "yukari": 2,
    "yatay": 0,
-   "asagi": 1
+   "asagi": 2
   },
-  "medyan_destek": 10715.0,
-  "medyan_direnc": 10868.73,
-  "ozet": "Yön bildiren 3 kurumun 2'si yukarı, 1'i aşağı bekliyor; ağırlık yükseliş tarafında. Kurumların ortak aralığı 10.715 destek ile 10.869 direnç arası."
+  "medyan_destek": 10723.0,
+  "medyan_direnc": 10904.0,
+  "ozet": "Yön bildiren 4 kurumun 2'si yukarı, 2'si aşağı bekliyor; görüşler dengeli. Kurumların ortak aralığı 10.723 destek ile 10.904 direnç arası."
  },
  "dolar": {
   "fiyat": 51.1839,
