@@ -1,6 +1,6 @@
 {
  "surum": 1,
- "guncelleme": "2026-12-12T12:08+03:00",
+ "guncelleme": "2026-12-12T13:59+03:00",
  "kaynak_not": "Rasat derlemesi; yatırım danışmanlığı değildir.",
  "altin": {
   "fiyat": 3743.7,
@@ -10,18 +10,18 @@
    "yatay": 0,
    "asagi": 5
   },
-  "medyan_destek": 3642.0,
-  "medyan_direnc": 3797.0,
-  "ozet": "Yön bildiren 5 kurumun tamamı aşağı bekliyor; yukarı diyen yok. Kurumların ortak aralığı 3.642 destek ile 3.797 direnç arası.",
+  "medyan_destek": 3636.0,
+  "medyan_direnc": 3783.5,
+  "ozet": "Yön bildiren 5 kurumun tamamı aşağı bekliyor; yukarı diyen yok. Kurumların ortak aralığı 3.636 destek ile 3.784 direnç arası.",
   "gram_tl": 6160.63,
   "gram_tl_gunluk_degisim_yuzde": 0.3,
-  "merkez_bankasi_12ay_net_ton": 312.8,
-  "altin_gumus_orani": 85.53,
+  "merkez_bankasi_12ay_net_ton": 241.5,
+  "altin_gumus_orani": 86.48,
   "abd_reel_faiz_10y": [
    "2026-12-10",
    2.8
   ],
-  "dolar_endeksi": 105.493
+  "dolar_endeksi": 105.51
  },
  "borsa": {
   "fiyat": 10776.0,
@@ -161,9 +161,9 @@
   "para_piyasasi_guncelleme": null
  },
  "yilbasindan_getiri_yuzde": {
-  "Gram altın": 3.03,
-  "Ons altın ($)": -13.54,
-  "Gümüş ($)": -37.43,
+  "Gram altın": 2.77,
+  "Ons altın ($)": -13.76,
+  "Gümüş ($)": -38.27,
   "Dolar/TL": 19.17,
   "BIST 100": -4.31,
   "TL faiz (brüt)": 41.56
