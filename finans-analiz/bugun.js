@@ -63,7 +63,7 @@ function oylama(d) {
 function gorusler(d, baslik = "Kurumlar ne diyor") {
   const l = (d.gorusler || []).slice(0, 6);
   if (!l.length) return "";
-  return `<section class="b-kart b-genis"><h4>${baslik} <span class="not">dokun, ayrıntılı yorumu aç</span></h4>
+  return `<section class="b-kart b-genis" id="b-gorus"><h4>${baslik} <span class="not">dokun, ayrıntılı yorumu aç</span></h4>
     ${l.map(g => `<button class="b-gorus" data-rid="${esc(g.id)}"><span class="b-yon ${g.yon || "yatay"}">${g.yon ? ok(g.yon) : "•"}</span>
       <span class="b-g-ic"><b>${esc(g.kurum)}</b><small>${esc(g.baslik)} · ${(g.t || "").slice(11, 16)}</small><span>${esc(g.ozet || kisa(g.aciklama || "") || "")}</span></span>
       <span class="b-g-y mono ${g.yon === "yukari" ? "d" : g.yon === "asagi" ? "r" : ""}">${g.beklenen != null ? yzd2(g.beklenen) : ""}</span></button>`).join("")}</section>`;
@@ -209,7 +209,7 @@ function derinlik(p) {
     if (BG.altin && BG.altin.dolar_endeksi) h += metrik("Dolar endeksi (DXY)", fmt(BG.altin.dolar_endeksi.deger, 2), donemler(BG.altin.dolar_endeksi), miniCizgi(BG.altin.dolar_endeksi.seri), "Doların dünya paralarına karşı gücü.");
     h += `</div>`;
   }
-  return h ? `<h3 class="b-bolum">Derinlik <span>${{altin: "altını yakından izleyenler için", borsa: "borsanın iç dinamikleri", doviz: "kurun arkasındaki veriler"}[p]}</span></h3>${h}` : "";
+  return h ? `<h3 class="b-bolum" id="b-derin">Derinlik <span>${{altin: "altını yakından izleyenler için", borsa: "borsanın iç dinamikleri", doviz: "kurun arkasındaki veriler"}[p]}</span></h3>${h}` : "";
 }
 
 function bugun() {
@@ -229,7 +229,10 @@ function bugun() {
   }
   kok.innerHTML = `<div class="b-profil" role="tablist">${Object.entries(PROFIL).map(([k, o]) => `<button class="${k === p ? "on" : ""}" data-prof="${k}">${o.ad}</button>`).join("")}</div>
     ${yeniRapor()}${govde}${eposta()}`;
+  const hed = [["Özet", ".b-izgara,.b-uclu,.b-hero"], ["Kurumlar ne diyor", "#b-gorus"], ["Derinlik", "#b-derin"]].filter(([, q]) => kok.querySelector(q));
+  if (hed.length > 2) kok.querySelector(".b-profil").insertAdjacentHTML("afterend", `<nav class="b-atla" aria-label="Sayfa içi">${hed.map(([a, q]) => `<button data-atla="${q}">${a}</button>`).join("")}</nav>`);
 }
+document.addEventListener("click", e => { const b = e.target.closest("[data-atla]"); if (!b) return; const t = document.querySelector("#bugun-ic " + b.dataset.atla.split(",").join(",#bugun-ic ")); if (t) scrollTo({top: t.getBoundingClientRect().top + scrollY - (innerWidth <= 980 ? 70 : 90), behavior: "smooth"}); });
 
 function profilSec(goster) {
   $("#profil-sec").hidden = !goster;

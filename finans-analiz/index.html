@@ -12,19 +12,16 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="stil.css?v=7">
+<link rel="stylesheet" href="stil.css?v=8">
 </head>
 <body data-g="bugun">
 <header class="ust">
   <div class="marka"><span class="logo">R</span><div><b>Rasat</b><small>Kurumların piyasa görüşü, tek ekranda</small></div></div>
-  <nav class="sekmeler" role="tablist">
-    <button class="sek aktif" data-g="bugun">Bugün</button>
-    <button class="sek" data-g="akis">Raporlar</button>
-    <button class="sek" data-g="seviye">Seviyeler</button>
-    <button class="sek" data-g="hedef">Hedef Fiyatlar</button>
-    <button class="sek" data-g="sinyal">Sinyaller</button>
-    <button class="sek" data-g="karne">Kurum Karnesi</button>
-    <button class="sek" data-g="kurum">Kurumlar</button>
+  <nav class="sekmeler" role="tablist" aria-label="Ana bölümler">
+    <button class="sek aktif" data-g="bugun"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Bugün</span></button>
+    <button class="sek" data-g="akis"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg><span>Raporlar</span></button>
+    <button class="sek" data-g="piyasa"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Piyasa</span></button>
+    <button class="sek" data-g="kurumlar"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg><span>Kurumlar</span></button>
   </nav>
   <div class="durum"><span class="nokta"></span><span id="saat" class="mono"></span><small id="guncel">—</small></div>
 </header>
@@ -32,6 +29,7 @@
 <section class="kpi" id="kpi"></section>
 
 <main>
+  <div id="alt-sek" class="alt-sek" role="tablist" hidden></div>
   <section class="gorunum aktif" id="g-bugun"><div id="bugun-ic"></div></section>
   <section class="gorunum" id="g-akis">
     <aside class="filtre">
@@ -41,12 +39,13 @@
       <div class="grup"><h4>Konu</h4><div class="cipler" id="f-etiket"></div></div>
       <div class="grup"><h4>Kurum</h4><select id="f-kurum"><option value="">Tüm kurumlar</option></select></div>
       <div class="grup"><h4>Dönem</h4><div class="cipler" id="f-gun"></div></div>
+      <div class="grup"><button class="git" id="csv-rapor" type="button">Filtrelenen raporları CSV indir</button></div>
     </aside>
     <div class="liste" id="liste"></div>
   </section>
 
   <section class="gorunum" id="g-seviye"><div id="seviyeler"></div></section>
-  <section class="gorunum" id="g-hedef"><div class="panel"><div class="panel-bas"><h2>Hisse bazlı hedef fiyat konsensüsü</h2><span class="not">Son 90 gün · kurum başına en güncel hedef</span></div><div class="tablo-sar"><table class="tablo" id="hedef-tablo"></table></div></div></section>
+  <section class="gorunum" id="g-hedef"><div class="panel"><div class="panel-bas"><h2>Hisse bazlı hedef fiyat konsensüsü</h2><span class="not">Son 90 gün · kurum başına en güncel hedef · satıra dokun, kurumları gör</span><button class="git" id="csv-hedef" type="button">CSV indir</button></div><div class="tablo-sar"><table class="tablo" id="hedef-tablo"></table></div></div></section>
   <section class="gorunum" id="g-sinyal"><div id="sinyal-icerik"></div></section>
   <section class="gorunum" id="g-karne"><div id="karne-icerik"></div></section>
   <section class="gorunum" id="g-kurum"><div class="kurum-izgara" id="kurumlar"></div></section>
@@ -54,10 +53,10 @@
 
 <footer class="alt">
   <p>Buradaki bilgiler yatırım danışmanlığı kapsamında değildir. Raporların tüm hakları yayımlayan kurumlara aittir; bu sayfada yalnızca başlık, tarih, orijinal bağlantı ve raporlardan otomatik çıkarılan sayısal veriler gösterilir. Otomatik çıkarımda hata olabilir; karar vermeden önce orijinal raporu okuyun.</p>
-  <p class="mono kucuk"><a class="ilink" href="rss.xml">RSS akışı</a> · Kaynak akışı: ForInvest (foreks.com) analiz yayını · Güncelleme: iş günleri 08:00–19:30, 30 dk'da bir</p>
+  <p class="mono kucuk"><a class="ilink" href="rss.xml">RSS akışı</a> · <a class="ilink" href="data/ortak.json">Özet veri (JSON)</a> · <a class="ilink" href="data/raporlar.json">Rapor verisi (JSON)</a> · Kaynak akışı: ForInvest (foreks.com) analiz yayını · Güncelleme: iş günleri 08:00–19:30, 30 dk'da bir</p>
 </footer>
 <div id="profil-sec" class="profil-sec" hidden><div class="ps-ic" role="dialog" aria-modal="true" aria-labelledby="ps-b">
-  <span class="logo">R</span><h2 id="ps-b">Her sabah neyi takip ediyorsun?</h2><p>Seçimine göre ekranını sadeleştirelim. İstediğin an üstteki düğmelerden değiştirebilirsin.</p>
+  <span class="logo">R</span><h2 id="ps-b">Her sabah neyi takip ediyorsun?</h2><p>Seçimine göre ekranını sadeleştirelim. İstediğin an Bugün ekranındaki düğmelerden değiştirebilirsin.</p>
   <div class="ps-kartlar">
     <button data-prof="altin"><i>◉</i><b>Altın</b><small>Ons ve gram altın, kurumların ortak görüşü</small></button>
     <button data-prof="borsa"><i>▤</i><b>Borsa</b><small>BIST 100, izleme listen, hedef revizyonları</small></button>
@@ -68,7 +67,7 @@
 <div id="detay" class="detay" hidden><div class="detay-ic" id="detay-ic" role="dialog" aria-modal="true"></div></div>
 <div id="tamekran" class="tamekran" hidden><div class="tamekran-ic" id="tamekran-ic"></div><span class="tamekran-not">Kapatmak için dokun</span></div>
 <script src="abone-ayar.js?v=1"></script>
-<script src="uygulama.js?v=4"></script>
-<script src="bugun.js?v=6"></script>
+<script src="uygulama.js?v=5"></script>
+<script src="bugun.js?v=7"></script>
 </body>
 </html>

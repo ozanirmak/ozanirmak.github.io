@@ -131,12 +131,12 @@ function seviyeGrafik(kurumlar, d, kap) {
   const hepsi = kurumlar.flatMap(([, v]) => [...(v.destek || []), ...(v.direnc || [])]);
   const ort = medyan(hepsi); if (kap != null && ort && Math.abs(kap - ort) <= ort * .2) hepsi.push(kap); else kap = null;
   let lo = Math.min(...hepsi), hi = Math.max(...hepsi); const pad = (hi - lo) * .08 || hi * .01; lo -= pad; hi += pad;
-  const W = 900, L = 170, Rm = 20, sat = 28, H = kurumlar.length * sat + 36, x = v => L + (v - lo) / (hi - lo) * (W - L - Rm);
+  const W = ekranW(), L = W < 600 ? 112 : 170, Rm = 20, sat = 28, H = kurumlar.length * sat + 36, x = v => L + (v - lo) / (hi - lo) * (W - L - Rm);
   let g = "";
-  for (let i = 0; i <= 5; i++) { const v = lo + (hi - lo) * i / 5, xx = x(v); g += `<line x1="${xx}" x2="${xx}" y1="6" y2="${H - 24}" stroke="rgba(255,255,255,.06)"/><text x="${xx}" y="${H - 8}" text-anchor="middle">${fmt(v, d)}</text>`; }
+  const nT = W < 600 ? 3 : 5; for (let i = 0; i <= nT; i++) { const v = lo + (hi - lo) * i / nT, xx = x(v); g += `<line x1="${xx}" x2="${xx}" y1="6" y2="${H - 24}" stroke="rgba(255,255,255,.06)"/><text x="${xx}" y="${H - 8}" text-anchor="middle">${fmt(v, d)}</text>`; }
   kurumlar.forEach(([k, v], i) => {
     const y = 20 + i * sat, ds = v.destek || [], rs = v.direnc || [];
-    g += `<text x="${L - 12}" y="${y + 4}" text-anchor="end" style="fill:#C9CDD8;font-family:Inter">${esc(k.length > 22 ? k.slice(0, 21) + "…" : k)}</text>`;
+    g += `<text x="${L - 12}" y="${y + 4}" text-anchor="end" style="fill:#C9CDD8;font-family:Inter">${esc(k.length > (W < 600 ? 15 : 22) ? k.slice(0, W < 600 ? 14 : 21) + "…" : k)}</text>`;
     if (ds.length && rs.length) g += `<line x1="${x(Math.max(...ds))}" x2="${x(Math.min(...rs))}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.14)" stroke-width="2"/>`;
     ds.forEach(t => g += `<circle cx="${x(t)}" cy="${y}" r="5" fill="#22C38E"><title>${esc(k)} destek ${fmt(t, d)}</title></circle>`);
     rs.forEach(t => g += `<circle cx="${x(t)}" cy="${y}" r="5" fill="#F23645"><title>${esc(k)} direnç ${fmt(t, d)}</title></circle>`);
@@ -201,7 +201,7 @@ function kurumlar() {
 const bos = m => `<div class="bos">${m}</div>`;
 
 function tonGrafik(seri, xu) {
-  const W = 900, H = 260, L = 44, Rm = 60, T = 14, B = 30, n = seri.length;
+  const W = ekranW(), H = W < 600 ? 240 : 260, L = 44, Rm = 60, T = 14, B = 30, n = seri.length;
   const x = i => L + (n < 2 ? (W - L - Rm) / 2 : i * (W - L - Rm) / (n - 1)), y1 = v => T + (1 - (v + 1) / 2) * (H - T - B);
   const kap = new Map((xu || []).map(r => [r[0], r[r.length - 1]]));
   const xs = seri.map(s => kap.get(s[0])).filter(v => v != null);
@@ -209,7 +209,7 @@ function tonGrafik(seri, xu) {
   const y2 = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
   let g = "";
   [-1, -.5, 0, .5, 1].forEach(v => g += `<line x1="${L}" x2="${W - Rm}" y1="${y1(v)}" y2="${y1(v)}" stroke="${v === 0 ? "rgba(255,255,255,.16)" : "rgba(255,255,255,.05)"}"/><text x="${L - 8}" y="${y1(v) + 4}" text-anchor="end">${v > 0 ? "+" : ""}${v}</text>`);
-  const adim = Math.max(1, Math.ceil(n / 6));
+  const adim = Math.max(1, Math.ceil(n / (W < 600 ? 4 : 6)));
   seri.forEach((s, i) => { if (i % adim === 0 || i === n - 1) g += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${s[0].slice(8, 10)}.${s[0].slice(5, 7)}</text>`; });
   if (xs.length >= 2) {
     const p = seri.map((s, i) => kap.has(s[0]) ? [x(i), y2(kap.get(s[0]))] : null).filter(Boolean);
@@ -231,7 +231,7 @@ function sinyaller() {
   const ts = (SN.ton_seri || []).slice(-60);
   html += `<div class="panel"><div class="panel-bas"><h2>Ton endeksi</h2><span class="not"><span class="lej amber"></span>Kurumların ortak tonu (−1…+1) <span class="lej mavi"></span>BIST 100 kapanış</span></div>${ts.length ? `<div class="grafik">${tonGrafik(ts, FY && FY.XU100)}</div>` : bos("Ton serisi birikiyor.")}</div>`;
   const rv = (SN.revizyonlar || []).slice().sort((a, b) => (b.t || "").localeCompare(a.t || ""));
-  html += `<div class="panel"><div class="panel-bas"><h2>Hedef fiyat revizyonları</h2><span class="not">Aynı kurumun aynı hisse için önceki hedefine göre değişim</span></div>${rv.length ? `<div class="tablo-sar"><table class="tablo"><thead><tr><th>Hisse</th><th>Kurum</th><th class="n">Eski</th><th class="n">Yeni</th><th class="n">Değişim</th><th class="n">Tarih</th><th></th></tr></thead><tbody>${rv.slice(0, 80).map(r => `<tr><td class="kod">${hisseLink(r.hisse)}</td><td>${kurumLink(r.kurum)}</td><td class="n">${fmt(r.eski, 2)}</td><td class="n">${fmt(r.yeni, 2)}</td><td class="n ${r.degisim >= 0 ? "d" : "r"}">${r.degisim >= 0 ? "▲ +" : "▼ "}${fmt(r.degisim, 1)}%</td><td class="n">${gunAd(gun(r.t))}</td><td>${r.url ? `<a class="git" href="${esc(r.url)}" target="_blank" rel="noopener">Rapor ↗</a>` : ""}</td></tr>`).join("")}</tbody></table></div>` : bos("Henüz revizyon yok: aynı kurumun aynı hisse için ikinci hedefi geldiğinde burada görünür.")}</div>`;
+  html += `<div class="panel"><div class="panel-bas"><h2>Hedef fiyat revizyonları</h2><span class="not">Aynı kurumun aynı hisse için önceki hedefine göre değişim</span></div>${rv.length ? `<div class="tablo-sar"><table class="tablo"><thead><tr><th>Hisse</th><th>Kurum</th><th class="n">Eski</th><th class="n">Yeni</th><th class="n">Değişim</th><th class="n">Tarih</th><th></th></tr></thead><tbody>${rv.slice(0, 80).map(r => `<tr><td class="kod">${hisseLink(r.hisse)}</td><td>${kurumLink(r.kurum)}</td><td class="n">${fmt(r.eski, 2)}</td><td class="n">${fmt(r.yeni, 2)}</td><td class="n ${r.degisim >= 0 ? "d" : "r"}">${r.degisim >= 0 ? "▲ +" : "▼ "}${fmt(r.degisim, 1)}%</td><td class="n">${gunAd(gun(r.t))}</td><td>${r.url ? `<a class="git" href="${esc(r.url)}" target="_blank" rel="noopener">Rapor ↗</a>` : ""}</td></tr>`).join("")}</tbody></table></div>` : `<p class="kisa-bos">Henüz revizyon yok. Aynı kurum aynı hisse için yeni hedef verdiğinde burada görünür.</p>`}</div>`;
   const ks = (SN.konsensus || []).filter(k => k.potansiyel != null).sort((a, b) => b.potansiyel - a.potansiyel).slice(0, 15);
   if (ks.length) html += `<div class="panel"><div class="panel-bas"><h2>Konsensüs potansiyeli</h2><span class="not">Ortalama hedef / son kapanış</span></div><div class="tablo-sar"><table class="tablo"><thead><tr><th>Hisse</th><th class="n">Kurum</th><th class="n">Ort. hedef</th><th class="n">Son fiyat</th><th class="n">Potansiyel</th></tr></thead><tbody>${ks.map(k => `<tr><td class="kod">${hisseLink(k.hisse)}</td><td class="n">${k.kurum}</td><td class="n">${fmt(k.ort, 2)}</td><td class="n">${fmt(k.son_fiyat, 2)}</td><td class="n ${k.potansiyel >= 0 ? "d" : "r"}">${k.potansiyel >= 0 ? "+" : ""}${fmt(k.potansiyel, 1)}%</td></tr>`).join("")}</tbody></table></div></div>`;
   el.innerHTML = html;
@@ -245,26 +245,47 @@ function karne() {
   const oran = (o, n) => o == null ? "—" : `<span class="${n < 5 ? "soluk-y" : ""}">%${fmt(o * 100, 0)}</span> <span class="not">${n ?? 0}</span>`;
   const skorRenk = s => s == null ? "" : s >= 65 ? "d" : s < 40 ? "r" : "";
   el.innerHTML = `<div class="panel"><div class="panel-bas"><h2>Kurum karnesi</h2><span class="not">${KR.guncelleme ? "Güncelleme " + esc(KR.guncelleme.slice(0, 16).replace("T", " ")) : ""}</span></div>
-    ${KR.yontem ? `<p class="yontem">${esc(KR.yontem)}</p>` : ""}
+    ${KR.yontem ? `<details class="yontem"><summary>Skor nasıl hesaplanıyor?</summary><p>${esc(KR.yontem)}</p></details>` : ""}
     <div class="tablo-sar"><table class="tablo"><thead><tr><th>#</th><th>Kurum</th><th class="n">Skor</th><th class="n">Seviye isabeti</th><th class="n">Hedef yön doğruluğu</th><th class="n">Ort. alfa</th><th class="n">Rapor</th></tr></thead><tbody>
     ${l.map(([k, o], i) => { const sn = (o.seviye && o.seviye.test) || 0, hn = (o.hedef && o.hedef.n) || 0, kucuk = sn + hn < 10;
       return `<tr><td class="n soluk-y">${i + 1}</td><td>${kurumLink(k)}${kucuk ? ` <span class="rozet">örneklem küçük</span>` : ""}</td><td class="n"><span class="skor ${skorRenk(o.skor)}">${o.skor == null ? "—" : fmt(o.skor, 0)}</span></td><td class="n">${oran(o.seviye && o.seviye.oran, sn)}</td><td class="n">${oran(o.hedef && o.hedef.oran, hn)}</td><td class="n ${o.hedef && o.hedef.ort_alfa != null ? (o.hedef.ort_alfa >= 0 ? "d" : "r") : ""}">${o.hedef && o.hedef.ort_alfa != null ? (o.hedef.ort_alfa >= 0 ? "+" : "") + fmt(o.hedef.ort_alfa, 1) + " puan" : "—"}</td><td class="n">${o.rapor ?? "—"}</td></tr>`; }).join("")}
     </tbody></table></div></div>`;
 }
 
+const ALT = {piyasa: [["seviye", "Seviyeler"], ["hedef", "Hedef fiyatlar"], ["sinyal", "Sinyaller"]], kurumlar: [["karne", "Karne"], ["kurum", "Tüm kurumlar"]]};
+const GRUP = {seviye: "piyasa", hedef: "piyasa", sinyal: "piyasa", karne: "kurumlar", kurum: "kurumlar"};
+const sonAlt = {};
 function git(g) {
-  document.querySelectorAll(".sek").forEach(b => b.classList.toggle("aktif", b.dataset.g === g));
+  if (ALT[g]) g = sonAlt[g] || ALT[g][0][0];
+  if (!document.getElementById("g-" + g)) g = "bugun";
+  const grp = GRUP[g] || g;
+  if (ALT[grp]) sonAlt[grp] = g;
+  document.querySelectorAll(".sek").forEach(b => { b.classList.toggle("aktif", b.dataset.g === grp); b.setAttribute("aria-selected", b.dataset.g === grp); });
   document.querySelectorAll(".gorunum").forEach(s => s.classList.toggle("aktif", s.id === "g-" + g));
-  document.body.dataset.g = g;
+  const a = $("#alt-sek"); a.hidden = !ALT[grp];
+  if (ALT[grp]) a.innerHTML = ALT[grp].map(([k, ad]) => `<button class="${k === g ? "on" : ""}" data-g="${k}">${ad}</button>`).join("");
+  document.body.dataset.g = g; document.body.dataset.grp = grp;
   history.replaceState(null, "", "#" + g); scrollTo({top: 0, behavior: "smooth"});
 }
 document.querySelector(".sekmeler").onclick = e => { const b = e.target.closest(".sek"); if (b) git(b.dataset.g); };
+$("#alt-sek").onclick = e => { const b = e.target.closest("button"); if (b) git(b.dataset.g); };
+const csv = (ad, bas, satirlar) => {
+  const h = v => { v = v == null ? "" : String(v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const b = new Blob(["\uFEFF" + [bas, ...satirlar].map(r => r.map(h).join(";")).join("\n")], {type: "text/csv;charset=utf-8"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = ad; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+const tr2 = v => v == null ? "" : String(v).replace(".", ",");
+$("#csv-rapor").onclick = () => csv(`rasat-raporlar-${sonGun()}.csv`, ["Tarih", "Kurum", "Başlık", "Tür", "Odak varlık", "Beklenen %", "Ton", "Hedefler", "Bağlantı"],
+  suz().map(r => [(r.t || "").replace("T", " "), r.kurum, r.baslik, r.tur, r.odak && r.odak.varlik, tr2(r.odak && r.odak.beklenen), tr2(r.ton), (r.hedefler || []).map(h => `${h.hisse} ${h.hedef}${h.tavsiye ? " " + h.tavsiye : ""}`).join(" | "), r.dosya || r.url]));
+$("#csv-hedef").onclick = () => { const rows = []; document.querySelectorAll("#hedef-tablo tbody tr[data-kod]").forEach(tr => rows.push([...tr.cells].slice(0, 8).map(c => c.textContent.trim()))); csv(`rasat-hedef-fiyatlar-${sonGun()}.csv`, ["Hisse", "Kurum", "Ort. hedef", "En düşük", "En yüksek", "Son fiyat", "Potansiyel", "Al-Tut-Sat"], rows); };
+const ekranW = () => Math.max(320, Math.min(900, (document.querySelector("main") || document.body).clientWidth - 34));
+let yenidenCiz; addEventListener("resize", () => { clearTimeout(yenidenCiz); yenidenCiz = setTimeout(() => { seviyeler(); sinyaller(); }, 300); });
 $("#filtre-ac").onclick = () => $(".filtre").classList.toggle("acik");
 $("#f-kurum").onchange = e => { F.kurum = e.target.value; sayfa = 60; akis(); };
 let zam; $("#ara").oninput = e => { clearTimeout(zam); zam = setTimeout(() => { F.ara = e.target.value.trim(); sayfa = 60; akis(); }, 150); };
 const saat = () => $("#saat").textContent = new Date().toLocaleTimeString("tr-TR", {timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit", second: "2-digit"}) + " TSİ";
 saat(); setInterval(saat, 1000);
-git(location.hash.slice(1) && document.getElementById("g-" + location.hash.slice(1)) ? location.hash.slice(1) : "bugun");
+git(location.hash.slice(1) || "bugun");
 yukle(); setInterval(yukle, 10 * 60 * 1000);
 
 
@@ -348,3 +369,4 @@ document.addEventListener("keydown", e => {
   if (e.key === "Enter" && e.target.matches && e.target.matches("article.rapor.tikla")) detay(e.target.dataset.id);
 });
 window.addEventListener("popstate", () => { if (!location.hash.startsWith("#rapor-") && !$("#detay").hidden) { $("#detay").hidden = true; document.body.classList.remove("kilit"); } });
+addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h && !h.startsWith("rapor-") && h !== document.body.dataset.g) git(h); });
