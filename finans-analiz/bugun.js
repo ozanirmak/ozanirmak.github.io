@@ -171,14 +171,19 @@ function ikiCizgi(a, b, adA, adB, h = 150) {
   const ay = x => String(x).slice(0, 7), mb = new Map(b.map(x => [ay(x[0]), x[1]]));
   const l = a.filter(x => mb.has(ay(x[0]))).map(x => [ay(x[0]), x[1], mb.get(ay(x[0]))]);
   if (l.length < 3) return "";
-  const v = l.flatMap(x => [x[1], x[2]]), lo = Math.min(0, ...v), hi = Math.max(...v) * 1.08, W = 600, L = 34, B = 20;
+  const v = l.flatMap(x => [x[1], x[2]]), lo = Math.min(0, ...v), hi = Math.max(...v) * 1.08, W = Math.max(320, Math.min(1100, ($("#bugun-ic") || document.body).clientWidth - 48)), L = 38, B = 20;
   const X = i => L + i / (l.length - 1) * (W - L - 8), Y = d => 6 + (hi - d) / (hi - lo) * (h - B - 6);
   let g = [0, .5, 1].map(f => { const d = lo + (hi - lo) * f; return `<line x1="${L}" x2="${W - 8}" y1="${Y(d)}" y2="${Y(d)}" stroke="rgba(255,255,255,.06)"/><text x="${L - 6}" y="${Y(d) + 4}" text-anchor="end">%${fmt(d, 0)}</text>`; }).join("");
-  const adim = Math.max(1, Math.ceil(l.length / 5));
-  l.forEach((x, i) => { if (i % adim === 0 || i === l.length - 1) g += `<text x="${X(i)}" y="${h - 4}" text-anchor="middle">${x[0].slice(5, 7)}.${x[0].slice(2, 4)}</text>`; });
+  const adim = Math.max(1, Math.ceil(l.length / (W < 500 ? 3 : 5)));
+  l.forEach((x, i) => { if (i % adim === 0 || i === l.length - 1) g += `<text x="${X(i)}" y="${h - 4}" text-anchor="${i === l.length - 1 ? "end" : i === 0 ? "start" : "middle"}">${x[0].slice(5, 7)}.${x[0].slice(2, 4)}</text>`; });
   const cz = (k, r) => `<polyline fill="none" stroke="${r}" stroke-width="2.2" points="${l.map((x, i) => `${X(i).toFixed(1)},${Y(x[k]).toFixed(1)}`).join(" ")}"/><circle cx="${X(l.length - 1)}" cy="${Y(l[l.length - 1][k])}" r="3.5" fill="${r}"/>`;
   g += `<polygon fill="rgba(255,160,40,.07)" points="${l.map((x, i) => `${X(i).toFixed(1)},${Y(x[1]).toFixed(1)}`).join(" ")} ${l.slice().reverse().map((x, j) => `${X(l.length - 1 - j).toFixed(1)},${Y(x[2]).toFixed(1)}`).join(" ")}"/>` + cz(1, "#FFA028") + cz(2, "#5B8CFF");
   return `<div class="b-lej"><span><i style="background:#FFA028"></i>${adA} %${fmt(l[l.length - 1][1], 2)}</span><span><i style="background:#5B8CFF"></i>${adB} %${fmt(l[l.length - 1][2], 2)}</span><span class="not">aradaki alan = faiz farkı</span></div><div class="grafik"><svg class="zoom" viewBox="0 0 ${W} ${h}" role="img" aria-label="${adA} ve ${adB} geçmişi">${g}</svg></div>`;
+}
+function puanDeg(o) {
+  const s = o.seri || [], son = s[s.length - 1], geri = n => s[Math.max(0, s.length - 1 - n)], yb = s.find(x => x[0] >= son[0].slice(0, 4) + "-01-01");
+  const p = (a, ad) => a ? `<span>${ad} <b class="${renkS(son[1] - a[1])}">${dgs(son[1] - a[1], "puan")}</b></span>` : "";
+  return `<span class="b-don">${p(geri(21), "1A")}${p(geri(250), "1Y")}${p(yb, "YB")}</span>`;
 }
 function abdFaiz(M) {
   const U = (BG && BG.faiz && BG.faiz.abd) || {};
@@ -187,12 +192,12 @@ function abdFaiz(M) {
   const fark = (M.politika_faizi || []).map(x => { const f = (U.politika_faizi || []).find(y => y[0] === x[0]); return f ? [x[0], x[1] - f[1]] : null; }).filter(Boolean);
   const t10 = U.tahvil10, t2 = U.tahvil2, r10 = U.reel10;
   return `<h3 class="b-bolum">Türkiye ve ABD faizi <span>${esc(U.kaynak || "")}</span></h3>
-    <section class="b-kart b-genis"><h4>Politika faizi, son 5 yıl <span class="not">aylık · TCMB ve Fed</span></h4>${ikiCizgi(M.politika_faizi || [], U.politika_faizi || [], "TCMB", "Fed")}
+    <section class="b-kart b-genis"><h4>Politika faizi, son 5 yıl <span class="not">aylık · TCMB ve Fed</span></h4>${ikiCizgi(M.politika_faizi || [], U.politika_faizi || [], "TCMB", "Fed", innerWidth < 700 ? 190 : 230)}
       <p class="b-not">TL ile dolar arasındaki faiz farkı ${tr ? `şu an ${fmt(tr[1] - fed[1], 2)} puan` : ""}. Fark açıldıkça TL tutmanın getirisi (carry) artar; daralırsa kur üzerinde baskı artabilir.</p></section>
     <div class="b-dort">
       ${metrik("Fed politika faizi", "%" + fmt(fed[1], 2), `${esc(fed[0])}${ue ? ` · ABD yıllık TÜFE %${fmt(ue[1], 1)} → reel ${dgs(fed[1] - ue[1], "puan")}` : ""}`, miniCizgi((U.politika_faizi || []).map(x => [x[0] + "-01", x[1]]), 70, "#5B8CFF"), "Fed'in faiz indirimi doları zayıflatıp altını ve gelişen piyasaları genelde destekler.")}
-      ${t10 ? metrik("ABD 10 yıllık tahvil faizi", "%" + fmt(t10.deger, 2), donemler(t10), miniCizgi(t10.seri, 70, "#5B8CFF"), `${t2 ? `2 yıllık %${fmt(t2.deger, 2)}; ${t10.deger - t2.deger >= 0 ? "eğri pozitif" : "eğri ters (resesyon sinyali sayılır)"}. ` : ""}Küresel fonlamanın temel fiyatı.`) : ""}
-      ${r10 ? metrik("ABD 10 yıllık reel faiz", "%" + fmt(r10.deger, 2), donemler(r10), miniCizgi(r10.seri, 70, "#FFA028"), "Enflasyona endeksli tahvil getirisi; düştükçe getirisi olmayan altın genelde güçlenir.") : ""}
+      ${t10 ? metrik("ABD 10 yıllık tahvil faizi", "%" + fmt(t10.deger, 2), puanDeg(t10), miniCizgi(t10.seri, 70, "#5B8CFF"), `${t2 ? `2 yıllık %${fmt(t2.deger, 2)}; ${t10.deger - t2.deger >= 0 ? "eğri pozitif" : "eğri ters (resesyon sinyali sayılır)"}. ` : ""}Küresel fonlamanın temel fiyatı.`) : ""}
+      ${r10 ? metrik("ABD 10 yıllık reel faiz", "%" + fmt(r10.deger, 2), puanDeg(r10), miniCizgi(r10.seri, 70, "#FFA028"), "Enflasyona endeksli tahvil getirisi; düştükçe getirisi olmayan altın genelde güçlenir.") : ""}
       ${fark.length > 2 ? metrik("TR − ABD faiz farkı", fmt(fark[fark.length - 1][1], 2) + " puan", "Politika faizleri arasındaki fark", miniCizgi(fark.map(x => [x[0] + "-01", x[1]]), 70, "#22C38E"), "") : ""}
     </div>`;
 }
