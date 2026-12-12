@@ -237,18 +237,26 @@ function sinyaller() {
   el.innerHTML = html;
 }
 
+const KANIT = {guclu: ["Güçlü kanıt", "kn-g"], zayif: ["Zayıf işaret", "kn-z"], belirsiz: ["Şanstan farksız", "kn-b"], yetersiz: ["Veri yetersiz", "kn-y"]};
 function karne() {
   const el = $("#karne-icerik");
   const l = KR && KR.kurumlar ? Object.entries(KR.kurumlar) : [];
-  if (!l.length) { el.innerHTML = bos("Kurum karnesi için en az birkaç iş günlük tahmin ve gerçekleşen fiyat gerekiyor. Veri birikiyor."); return; }
-  l.sort((a, b) => (b[1].skor ?? -1) - (a[1].skor ?? -1));
-  const oran = (o, n) => o == null ? "—" : `<span class="${n < 5 ? "soluk-y" : ""}">%${fmt(o * 100, 0)}</span> <span class="not">${n ?? 0}</span>`;
-  const skorRenk = s => s == null ? "" : s >= 65 ? "d" : s < 40 ? "r" : "";
+  if (!l.length) { el.innerHTML = bos("Kurum karnesi için tahmin ve gerçekleşen fiyat birikiyor."); return; }
+  const n = o => (o.toplam || {}).n || 0;
+  l.sort((a, b) => (n(b[1]) >= 20) - (n(a[1]) >= 20) || (b[1].skor ?? -1) - (a[1].skor ?? -1) || n(b[1]) - n(a[1]));
+  const top = l.reduce((t, [, o]) => t + n(o), 0), guclu = l.filter(([, o]) => o.kanit === "guclu").length;
+  const hucre = o => !o || !o.n ? `<span class="soluk-y">—</span>` : `<b class="${o.fark > 0 ? "d" : o.fark < 0 ? "r" : ""}">%${fmt(o.oran * 100, 0)}</b> <span class="not">şans %${fmt(o.sans * 100, 0)} · ${o.n}</span>`;
+  const aralik = t => { if (!t) return ""; const x = v => Math.max(0, Math.min(100, 50 + v * 100)); return `<span class="ci" title="%95 güven aralığı: ${fmt(t.fark_alt * 100, 0)} ile ${fmt(t.fark_ust * 100, 0)} puan"><i style="left:${x(t.fark_alt)}%;width:${x(t.fark_ust) - x(t.fark_alt)}%"></i><b style="left:${x(t.fark)}%"></b></span>`; };
   el.innerHTML = `<div class="panel"><div class="panel-bas"><h2>Kurum karnesi</h2><span class="not">${KR.guncelleme ? "Güncelleme " + esc(KR.guncelleme.slice(0, 16).replace("T", " ")) : ""}</span></div>
-    ${KR.yontem ? `<details class="yontem"><summary>Skor nasıl hesaplanıyor?</summary><p>${esc(KR.yontem)}</p></details>` : ""}
-    <div class="tablo-sar"><table class="tablo"><thead><tr><th>#</th><th>Kurum</th><th class="n">Skor</th><th class="n">Seviye isabeti</th><th class="n">Hedef yön doğruluğu</th><th class="n">Ort. alfa</th><th class="n">Rapor</th></tr></thead><tbody>
-    ${l.map(([k, o], i) => { const sn = (o.seviye && o.seviye.test) || 0, hn = (o.hedef && o.hedef.n) || 0, kucuk = sn + hn < 10;
-      return `<tr><td class="n soluk-y">${i + 1}</td><td>${kurumLink(k)}${kucuk ? ` <span class="rozet">örneklem küçük</span>` : ""}</td><td class="n"><span class="skor ${skorRenk(o.skor)}">${o.skor == null ? "—" : fmt(o.skor, 0)}</span></td><td class="n">${oran(o.seviye && o.seviye.oran, sn)}</td><td class="n">${oran(o.hedef && o.hedef.oran, hn)}</td><td class="n ${o.hedef && o.hedef.ort_alfa != null ? (o.hedef.ort_alfa >= 0 ? "d" : "r") : ""}">${o.hedef && o.hedef.ort_alfa != null ? (o.hedef.ort_alfa >= 0 ? "+" : "") + fmt(o.hedef.ort_alfa, 1) + " puan" : "—"}</td><td class="n">${o.rapor ?? "—"}</td></tr>`; }).join("")}
+    <p class="karne-ozet">${top} tahmin gerçekleşen fiyatla ölçüldü. Skor 50 şanstan farksız demek; ${guclu ? `<b>${guclu} kurumda</b> fark istatistiksel olarak güçlü.` : "henüz hiçbir kurumun farkı istatistiksel olarak kanıtlanmadı; gözlem biriktikçe kesinleşecek."}</p>
+    ${KR.yontem ? `<details class="yontem"><summary>Skor nasıl hesaplanıyor ve nasıl test edildi?</summary><p>${esc(KR.yontem)}</p></details>` : ""}
+    <div class="tablo-sar"><table class="tablo karne"><thead><tr><th>#</th><th>Kurum</th><th class="n">Skor</th><th>Şansa göre (%95 aralık)</th><th class="n">Seviye isabeti</th><th class="n">Ertesi gün yön</th><th class="n">Hedef alfa (20 gün)</th><th class="n">Gözlem</th></tr></thead><tbody>
+    ${l.map(([k, o], i) => { const t = o.toplam, h = o.hedef, [ka, kc] = KANIT[o.kanit] || KANIT.yetersiz;
+      return `<tr><td class="n soluk-y">${i + 1}</td><td>${kurumLink(k)} <span class="kn ${kc}">${ka}${o.kanit === "guclu" && t && t.fark < 0 ? " (şanstan kötü)" : ""}</span>${o.tutarli === false ? ` <span class="kn kn-y" title="Gözlemlerin ilk ve ikinci yarısında sonuç ters">tutarsız</span>` : ""}</td>
+        <td class="n"><span class="skor ${o.skor == null ? "" : o.skor >= 60 ? "d" : o.skor <= 40 ? "r" : ""}">${o.skor == null ? "—" : o.skor}</span></td><td>${aralik(t)}</td>
+        <td class="n">${hucre(o.seviye)}</td><td class="n">${hucre(o.yon)}</td>
+        <td class="n">${h && h.n ? `<b class="${h.ort_alfa >= 0 ? "d" : "r"}">${h.ort_alfa >= 0 ? "+" : ""}${fmt(h.ort_alfa, 1)} puan</b> <span class="not">${h.n}${h.t != null ? " · t " + fmt(h.t, 1) : ""}</span>` : `<span class="soluk-y">—</span>`}</td>
+        <td class="n">${n(o)}<span class="not"> / ${o.rapor ?? "—"} rapor</span></td></tr>`; }).join("")}
     </tbody></table></div></div>`;
 }
 

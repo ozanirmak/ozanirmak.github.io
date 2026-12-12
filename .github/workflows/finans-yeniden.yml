@@ -1,0 +1,32 @@
+name: finans-yeniden
+on: workflow_dispatch
+permissions:
+  contents: write
+concurrency:
+  group: finans-analiz
+  cancel-in-progress: false
+jobs:
+  yeniden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q httpx pymupdf
+      - name: 1/5 Karne testleri
+        run: python3 finans-analiz-kaynak/test_karne.py
+      - name: 2/5 Arsivi guncel kurallarla yeniden oku
+        run: python3 finans-analiz-kaynak/yeniden.py
+      - name: 3/5 Fiyatlar (yeni hisseler dahil)
+        run: python3 finans-analiz-kaynak/fiyat.py
+      - name: 4/5 Karne, sinyaller, sayfalar
+        run: |
+          python3 finans-analiz-kaynak/analiz.py
+          python3 finans-analiz-kaynak/ortak.py || true
+          python3 finans-analiz-kaynak/sayfa_uret.py
+      - name: 5/5 Yayinla
+        run: |
+          git config user.name "rasat-bot"; git config user.email "rasat-bot@users.noreply.github.com"
+          git add finans-analiz; git commit -qm "Arsiv yeniden okundu, karne guncellendi" || exit 0
+          git pull -q --rebase && git push -q

@@ -376,3 +376,15 @@ details.yontem p{margin-top:8px;line-height:1.6}
 .kisa-bos{padding:10px 18px 16px}
 @media (max-width:980px){.sev-izgara{grid-template-columns:repeat(3,1fr)}.sev-izgara .buyuk{font-size:20px}.sev-izgara h6{font-size:10px}}
 @media (max-width:980px){.ps-kartlar button:last-child{grid-column:1/-1}}
+
+/* karne v2 */
+.karne-ozet{color:var(--soluk);margin:0 0 10px;font-size:13.5px}.karne-ozet b{color:var(--yazi)}
+.kn{display:inline-block;font-size:10.5px;padding:1px 7px;border-radius:99px;margin-left:4px;border:1px solid var(--cizgi);white-space:nowrap;vertical-align:1px}
+.kn-g{color:var(--yukari);background:var(--yukari-d);border-color:transparent}.kn-z{color:#FFC680;background:var(--amber-d);border-color:transparent}
+.kn-b{color:var(--soluk)}.kn-y{color:var(--silik)}
+.ci{position:relative;display:inline-block;width:120px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--asagi-d),var(--yuk2) 50%,var(--yukari-d));vertical-align:middle}
+.ci::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--cizgi2)}
+.ci i{position:absolute;top:3px;height:4px;border-radius:2px;background:rgba(255,255,255,.35)}
+.ci b{position:absolute;top:1px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--amber)}
+table.karne td{vertical-align:middle}
+.karne-ozet{padding:12px 18px 0}#karne-icerik details.yontem{padding:0 18px}

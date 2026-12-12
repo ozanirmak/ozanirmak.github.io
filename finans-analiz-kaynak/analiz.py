@@ -200,71 +200,17 @@ def ana():
         arsiv_yaz(R)
     print(f"[analiz] odak: {sum(1 for r in R if r.get('odak'))} rapor, beklenen yüzde: {sum(1 for r in R if (r.get('odak') or {}).get('beklenen') is not None)}", flush=True)
 
-    K = {}
-    def kk(k):
-        return K.setdefault(k, {"seviye": {"test": 0, "tuttu": 0}, "hedef": {"n": 0, "yon_dogru": 0, "alfa": []}, "rapor": 0})
-
-    gorulen_hedef = {}
+    from karne import gozlemler, karne_hesapla, YONTEM
+    rapor_say = {}
     for r in R:
-        o = kk(r["kurum"])
-        o["rapor"] += 1
-        t = r["t"] or ""
-        # endeks / altin / kur seviyeleri
-        for v, d in (r.get("seviyeler") or {}).items():
-            if v in ana_seri:
-                gunler = ana_seri[v].sonraki(t, SEVIYE_GUN)
-                if len(gunler) >= 3:
-                    for tuttu in seviye_test(gunler, *en_yakin(d)):
-                        o["seviye"]["test"] += 1; o["seviye"]["tuttu"] += tuttu
-        # hisse seviyeleri (kapanis bazli)
-        for kod, d in (r.get("hisse_seviye") or {}).items():
-            if kod in hisse:
-                gunler = hisse[kod].sonraki(t, SEVIYE_GUN)
-                if len(gunler) >= 3:
-                    for tuttu in seviye_test(gunler, *en_yakin(d)):
-                        o["seviye"]["test"] += 1; o["seviye"]["tuttu"] += tuttu
-        # hedef fiyat yonu
-        for h in r.get("hedefler") or []:
-            kod = h["hisse"]
-            if kod not in hisse or not xu:
-                continue
-            anahtar = (r["kurum"], kod)
-            if anahtar in gorulen_hedef and t[:10] <= gorulen_hedef[anahtar]:
-                continue
-            p0, b0 = hisse[kod].kapanis(t), xu.kapanis(t)
-            if not p0 or not b0:
-                continue
-            yon = {"AL": 1, "SAT": -1}.get(h.get("tavsiye") or "")
-            if yon is None and not h.get("tavsiye"):
-                pot = h["hedef"] / p0 - 1
-                yon = 1 if pot > 0.10 else -1 if pot < -0.05 else None
-            if yon is None:
-                continue
-            gunler, bg = hisse[kod].sonraki(t, HEDEF_GUN), xu.sonraki(t, HEDEF_GUN)
-            n = min(len(gunler), len(bg))
-            if n < 5:
-                continue
-            alfa = ((gunler[n - 1][3] / p0 - 1) - (bg[n - 1][3] / b0 - 1)) * 100 * yon
-            o["hedef"]["n"] += 1; o["hedef"]["yon_dogru"] += alfa > 0; o["hedef"]["alfa"].append(alfa)
-            gorulen_hedef[anahtar] = (dt.date.fromisoformat(t[:10]) + dt.timedelta(days=30)).isoformat()
-
-    karne = {}
-    for k, o in K.items():
-        s, h = o["seviye"], o["hedef"]
-        parca = []
-        if s["test"]:
-            parca.append((s["tuttu"] + 5) / (s["test"] + 10))
-        if h["n"]:
-            parca.append((h["yon_dogru"] + 5) / (h["n"] + 10))
-        karne[k] = {"seviye": {"test": s["test"], "tuttu": s["tuttu"], "oran": round(s["tuttu"] / s["test"], 3) if s["test"] else None},
-                    "hedef": {"n": h["n"], "yon_dogru": h["yon_dogru"], "oran": round(h["yon_dogru"] / h["n"], 3) if h["n"] else None,
-                              "ort_alfa": round(st.mean(h["alfa"]), 2) if h["alfa"] else None},
-                    "rapor": o["rapor"], "skor": round(100 * st.mean(parca)) if parca else None}
-    yontem = (f"Seviye isabeti: raporda verilen en yakın destek ve direnç, sonraki {SEVIYE_GUN} işlem gününde fiyatın o seviyeye "
-              "gelip gelmediğine bakılarak ölçülür. Seviyeye gelindiyse ve kapanış destekte %1'den fazla altına (dirençte üstüne) "
-              f"geçmediyse 'tuttu' sayılır. Hedef yönü: AL/SAT tavsiyesi (tavsiye yoksa hedefin fiyata uzaklığı) {HEDEF_GUN} işlem günü "
-              "sonra BIST 100'e göre göreli getiriyle karşılaştırılır; alfa yüzde puandır. Skor, iki oranın küçük örneklemde 0,5'e "
-              "çekilmiş (10 gözlemlik önsel) ortalamasının 100 üzerinden değeridir. Az gözlemli kurumların skoru güvenilir değildir.")
+        rapor_say[r["kurum"]] = rapor_say.get(r["kurum"], 0) + 1
+    G = gozlemler(R, ana_seri, hisse, xu)
+    karne = karne_hesapla(G)
+    for k, n in rapor_say.items():
+        karne.setdefault(k, {"skor": None, "kanit": "yetersiz", "toplam": None})["rapor"] = n
+    yontem = YONTEM
+    print(f"[analiz] karne: {len(G)} gözlem ({', '.join(f'{t} {sum(1 for g in G if g['tur'] == t)}' for t in ('seviye', 'yon', 'hedef'))}), "
+          f"{sum(1 for o in karne.values() if o.get('kanit') == 'guclu')} kurumda güçlü kanıt", flush=True)
     json.dump({"guncelleme": simdi, "kurumlar": karne, "yontem": yontem}, open(os.path.join(KOK, "karne.json"), "w", encoding="utf-8"),
               ensure_ascii=False, separators=(",", ":"))
 
@@ -328,7 +274,7 @@ def ana():
                "konsensus": konsensus, "seviye_konsensus": seviye_kons},
               open(os.path.join(KOK, "sinyaller.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     gunluk_yaz(R, F, ana_seri, hisse, rev, konsensus, ayrisma)
-    olcum = sum(v["seviye"]["test"] + v["hedef"]["n"] for v in karne.values())
+    olcum = sum((v.get("toplam") or {}).get("n", 0) for v in karne.values())
     print(f"[analiz] BİTTİ: {len(karne)} kurum, {olcum} ölçülen tahmin, {len(rev)} revizyon, {len(konsensus)} hisse konsensüsü, "
           f"{len(seviye_kons)} hisse seviye konsensüsü, {len(ayrisma)} ayrışma uyarısı", flush=True)
 

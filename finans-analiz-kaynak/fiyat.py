@@ -1,5 +1,5 @@
 """Gun sonu fiyatlari: BIST 100, ons altin, USD/TRY (OHLC) ve raporlarda gecen hisseler (kapanis)."""
-import json, os, time, datetime as dt
+import json, re, os, time, datetime as dt
 import httpx
 
 KOK = os.path.join(os.path.dirname(__file__), "..", "finans-analiz", "data")
@@ -40,7 +40,9 @@ def ana():
             print(f"[fiyat] {k} alınamadı: {e}", flush=True)
     raporlar = json.load(open(os.path.join(KOK, "raporlar.json"), encoding="utf-8"))
     kodlar = sorted({h["hisse"] for r in raporlar for h in r.get("hedefler") or []} |
-                    {k for r in raporlar for k in (r.get("hisse_seviye") or {})})
+                    {k for r in raporlar for k in (r.get("hisse_seviye") or {})} |
+                    {(r.get("odak") or {}).get("varlik") for r in raporlar
+                     if re.fullmatch(r"[A-Z]{4,6}", (r.get("odak") or {}).get("varlik") or "") and (r.get("odak") or {}).get("varlik") not in ANA})
     hata = 0
     for n, k in enumerate(kodlar[:400], 1):
         try:
