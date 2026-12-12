@@ -189,7 +189,11 @@ def karne_hesapla(G):
         a, b = ozet(gl[:yarim]), ozet(gl[yarim:])
         tutarli = None if len(gl) < 20 else (a["fark"] > 0) == (b["fark"] > 0)
         skor = round(100 * (0.5 + (top["isabet"] - top["beklenen"]) / (top["n"] + ONSEL)))
-        out[k] = {**ka, "toplam": top, "skor": max(0, min(100, skor)), "tutarli": tutarli,
+        yillar = {}
+        for g in gl:
+            yillar.setdefault(g["t"][:4], []).append(g)
+        donem = {y: {x: v for x, v in ozet(l).items() if x in ("n", "oran", "sans", "fark", "p")} for y, l in sorted(yillar.items())}
+        out[k] = {**ka, "toplam": top, "yillar": donem, "skor": max(0, min(100, skor)), "tutarli": tutarli,
                   "ilk": gl[0]["t"][:10], "son": gl[-1]["t"][:10]}
     isim = list(out)
     for k, q in zip(isim, bh([out[k]["toplam"]["p"] for k in isim])):

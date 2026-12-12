@@ -1,0 +1,33 @@
+name: finans-gecmis
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 1 * * *"   # her gece 04:17 TR: arşivin kalanını ve yeni günleri tamamlar
+permissions:
+  contents: write
+concurrency:
+  group: finans-analiz
+  cancel-in-progress: false
+jobs:
+  gecmis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q httpx pymupdf
+      - name: 1/4 Karne testleri
+        run: python3 finans-analiz-kaynak/test_karne.py
+      - name: 2/4 Kurum sitelerinden gecmis raporlar (robots.txt'e uyarak, kaldigi yerden)
+        run: python3 finans-analiz-kaynak/gecmis.py --sure 2300
+      - name: 3/4 Uzun fiyat gecmisi ve karne
+        run: |
+          python3 finans-analiz-kaynak/fiyat.py --gecmis
+          python3 finans-analiz-kaynak/analiz.py
+          python3 finans-analiz-kaynak/sayfa_uret.py
+      - name: 4/4 Yayinla
+        run: |
+          git config user.name "rasat-bot"; git config user.email "rasat-bot@users.noreply.github.com"
+          git add finans-analiz; git commit -qm "Gecmis arsiv ve karne guncellendi" || exit 0
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done

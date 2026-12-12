@@ -201,10 +201,33 @@ def ana():
     print(f"[analiz] odak: {sum(1 for r in R if r.get('odak'))} rapor, beklenen yüzde: {sum(1 for r in R if (r.get('odak') or {}).get('beklenen') is not None)}", flush=True)
 
     from karne import gozlemler, karne_hesapla, YONTEM
+    # geçmiş arşiv (kurum sitelerinden): yalnızca karne için, uzun fiyat geçmişiyle ve aynı temizlikten geçerek
+    GK = os.path.join(KOK, "gecmis")
+    RG = []
+    if os.path.isdir(GK):
+        for f in sorted(os.listdir(GK)):
+            if re.fullmatch(r"\d{4}-\d{2}\.json", f):
+                RG += json.load(open(os.path.join(GK, f), encoding="utf-8"))
+        idler = {r["id"] for r in R}
+        RG = [r for r in RG if r["id"] not in idler]
+    if RG and os.path.exists(os.path.join(GK, "fiyat.json")):
+        FG = json.load(open(os.path.join(GK, "fiyat.json"), encoding="utf-8"))
+        uzun = {k: Seri(sorted({x[0]: x for x in FG.get(k, []) + F.get(k, [])}.values())) for k in ("XU100", "XAUUSD", "USDTRY") if FG.get(k) or F.get(k)}
+        uh = dict(hisse)
+        for k, v in (FG.get("hisse") or {}).items():
+            if v:
+                uh[k] = Seri(sorted({x[0]: x for x in v + ((F.get("hisse") or {}).get(k) or [])}.values()))
+        temizle(RG, uzun, uh)
+        for r in RG:
+            r["odak"] = odak_hesapla(r, uzun, uh)
+        RG.sort(key=lambda r: r["t"] or "")
+        print(f"[analiz] geçmiş arşiv: {len(RG)} rapor ({RG[0]['t'][:10]} – {RG[-1]['t'][:10]})", flush=True)
+    else:
+        uzun, uh = ana_seri, hisse
     rapor_say = {}
-    for r in R:
+    for r in R + RG:
         rapor_say[r["kurum"]] = rapor_say.get(r["kurum"], 0) + 1
-    G = gozlemler(R, ana_seri, hisse, xu)
+    G = gozlemler(sorted(RG + R, key=lambda r: r["t"] or ""), uzun, uh, uzun.get("XU100") or xu)
     karne = karne_hesapla(G)
     for k, n in rapor_say.items():
         karne.setdefault(k, {"skor": None, "kanit": "yetersiz", "toplam": None})["rapor"] = n

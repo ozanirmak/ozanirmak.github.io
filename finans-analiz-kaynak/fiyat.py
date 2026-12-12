@@ -59,5 +59,38 @@ def ana():
     print(f"[fiyat] BİTTİ: {len(kodlar)} hisse ({hata} bulunamadı), {round(time.time() - bas)} sn", flush=True)
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and "--gecmis" not in os.sys.argv:
     ana()
+
+
+def gecmis_fiyat():
+    """Karne için uzun geçmiş: 3 ana varlık 5 yıl OHLC, geçmiş raporlarda geçen hisseler 5 yıl kapanış -> data/gecmis/fiyat.json"""
+    G = os.path.join(KOK, "gecmis")
+    if not os.path.isdir(G):
+        return
+    yol = os.path.join(G, "fiyat.json")
+    v = json.load(open(yol, encoding="utf-8")) if os.path.exists(yol) else {"hisse": {}}
+    for k in ("XU100", "XAUUSD", "USDTRY"):
+        try:
+            v[k] = cek(ANA[k], "5y" if len(v.get(k, [])) < 900 else "3mo") if len(v.get(k, [])) < 900 else \
+                [r for r in {x[0]: x for x in v[k] + cek(ANA[k], "3mo")}.values()]
+            v[k].sort()
+        except Exception as e:
+            print(f"[fiyat-geçmiş] {k}: {e}", flush=True)
+    kodlar = set()
+    for f in os.listdir(G):
+        if re.fullmatch(r"\d{4}-\d\d\.json", f):
+            for r in json.load(open(os.path.join(G, f), encoding="utf-8")):
+                kodlar |= set(r.get("hisse_seviye") or {}) | {h["hisse"] for h in r.get("hedefler") or []}
+    for n, k in enumerate(sorted(kodlar - set(v["hisse"])), 1):
+        try:
+            v["hisse"][k] = [[g, cl] for g, o, h, l, cl in cek(k + ".IS", "5y")]
+        except Exception:
+            v["hisse"][k] = []
+        time.sleep(0.15)
+    json.dump(v, open(yol, "w", encoding="utf-8"), separators=(",", ":"))
+    print(f"[fiyat-geçmiş] {len(v['hisse'])} hisse, XU100 {len(v.get('XU100', []))} gün", flush=True)
+
+
+if __name__ == "__main__" and "--gecmis" in os.sys.argv:
+    gecmis_fiyat()
