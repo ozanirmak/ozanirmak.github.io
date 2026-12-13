@@ -37,7 +37,12 @@ def al(url):
     if bekle > 0:
         time.sleep(bekle)
     _son[0] = time.time()
-    return c.get(url)
+    for deneme in range(3):
+        try:
+            return c.get(url)
+        except (httpx.ConnectTimeout, httpx.ReadTimeout):
+            if deneme == 2: raise
+        time.sleep(5 * (deneme + 1))
 
 
 # ---------- Kaynaklar ----------
