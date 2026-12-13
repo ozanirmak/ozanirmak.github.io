@@ -1,0 +1,32 @@
+name: ons-makas fiyatlar
+on:
+  schedule: [{cron: "*/10 * * * *"}]
+  workflow_dispatch:
+  push:
+    paths: [ons-makas/scrape.py, .github/workflows/ons-makas.yml]
+concurrency: {group: ons-makas, cancel-in-progress: false}
+permissions: {contents: write}
+jobs:
+  fiyat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install playwright && playwright install --with-deps chromium
+      - name: Fiyatları 2 dakikada bir oku, ons-data dalına yaz
+        run: |
+          git config user.name ons-makas-bot
+          git config user.email actions@users.noreply.github.com
+          mkdir /tmp/out && cd /tmp/out
+          git init -q -b ons-data
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+          if git fetch -q --depth 1 origin ons-data; then git show FETCH_HEAD:prices.json > prices.json; fi
+          for i in 1 2 3 4; do
+            python "$GITHUB_WORKSPACE/ons-makas/scrape.py" prices.json prices.json
+            git add prices.json
+            git commit -q $(git rev-parse -q --verify HEAD >/dev/null && echo --amend) -m fiyatlar --allow-empty
+            git push -qf origin ons-data
+            sleep 100
+          done
