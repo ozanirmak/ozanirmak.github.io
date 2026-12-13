@@ -71,7 +71,8 @@ def isyatirim(tur, kurum="İş Yatırım"):
     return liste, oku
 
 
-AYLAR = {"ocak": 1, "şubat": 2, "subat": 2, "mart": 3, "nisan": 4, "mayıs": 5, "mayis": 5, "haziran": 6, "temmuz": 7,
+AYLAR = {"january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6, "july": 7, "august": 8, "september": 9,
+         "october": 10, "november": 11, "december": 12, "ocak": 1, "şubat": 2, "subat": 2, "mart": 3, "nisan": 4, "mayıs": 5, "mayis": 5, "haziran": 6, "temmuz": 7,
          "ağustos": 8, "agustos": 8, "eylül": 9, "eylul": 9, "ekim": 10, "kasım": 11, "kasim": 11, "aralık": 12, "aralik": 12}
 
 
@@ -87,6 +88,9 @@ def tarih_bul(m):
     x = re.search(r"(\d{1,2})[\s-]+(" + "|".join(AYLAR) + r")[\s-]+(20\d\d)", m.lower())
     if x:
         return f"{x.group(3)}-{AYLAR[x.group(2)]:02d}-{int(x.group(1)):02d}"
+    x = re.search(r"(" + "|".join(AYLAR) + r")\s+(\d{1,2}),?\s+(20\d\d)", m.lower())
+    if x:
+        return f"{x.group(3)}-{AYLAR[x.group(1)]:02d}-{int(x.group(2)):02d}"
     return None
 
 
@@ -120,8 +124,11 @@ def site(kok, desen, kurum, haric=r"$^"):
         h = r.text
         govde = re.search(r"<(article|main)[^>]*>(.*?)</\1>", h, re.S)
         govde = govde.group(2) if govde else h
-        pdfler = [x for x in re.findall(r'href="([^"]+\.pdf[^"]*)"', govde, re.I)
-                  if not re.search(r"faaliyet|politika|sozlesme|sözleşme|form|kvkk|aydinlatma|bilgilendirme|ucret|tarife", x, re.I)]
+        yasak = r"faaliyet|politika|sozlesme|sözleşme|form|kvkk|aydinlatma|bilgilendirme|ucret|tarife|bagimsiz|denetim|esas-sozlesme"
+        pdfler = [x for x in re.findall(r'href="([^"]+\.pdf[^"]*)"', govde, re.I) if not re.search(yasak, x, re.I)]
+        if not pdfler:  # sayfa gövdesi dışında, adı tarih ya da bülten içeren PDF
+            pdfler = [x for x in re.findall(r'href="([^"]+\.pdf[^"]*)"', h, re.I)
+                      if not re.search(yasak, x, re.I) and (tarih_bul(x) or re.search(r"bulten|bülten|analiz|rapor", x, re.I))]
         metin = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style|nav|header|footer)[^>]*>.*?</\1>", " ", govde, flags=re.S))).strip()
         baslik = re.search(r"<h1[^>]*>(.*?)</h1>", h, re.S) or re.search(r"<title>(.*?)</title>", h, re.S)
         baslik = re.sub(r"<[^>]+>|\s+", " ", baslik.group(1)).strip() if baslik else url.rsplit("/", 2)[-2]
@@ -186,7 +193,9 @@ def ana():
         alt = "" if ad in ESKI else ad
         dyol = DURUM if ad in ESKI else os.path.join(KOK, ad, "durum.json")
         os.makedirs(os.path.join(KOK, alt), exist_ok=True)
-        durum = json.load(open(dyol, encoding="utf-8")) if os.path.exists(dyol) else {"bitti": {}, "surum": 2}
+        durum = json.load(open(dyol, encoding="utf-8")) if os.path.exists(dyol) else {"bitti": {}, "surum": 3}
+        if durum.get("surum", 2) < 3:  # tarih ve PDF bulma genişledi: bulunamayanları bir kez daha dene
+            durum["bitti"] = {u: v for u, v in durum["bitti"].items() if v not in ("tarih-yok", "pdf-yok")}; durum["surum"] = 3
         print(f"[geçmiş] {ad}: liste alınıyor…", flush=True)
         try:
             if durum.get("liste") and time.time() - durum.get("liste_t", 0) < 7 * 86400:
@@ -211,7 +220,7 @@ def ana():
                     metin, tablolar = r["_metin"], []
                 else:
                     metin, tablolar = pdf_oku(r["dosya"], r.get("_pdf"))
-                gun = r["t"][:10] if r.get("t") else (tarih_bul(u) or tarih_bul(r.get("baslik") or "") or tarih_bul((metin or "")[:1500])
+                gun = r["t"][:10] if r.get("t") else (tarih_bul(u) or tarih_bul(r.get("baslik") or "") or tarih_bul((metin or "")[:5000])
                                                       or tarih_bul(r.get("_ipucu") or "") or _lastmod.get(u) or None)
                 if not gun or gun < a.baslangic or gun > time.strftime("%Y-%m-%d"):
                     durum["bitti"][u] = "tarih-yok" if not gun else "kapsam-disi"; continue
