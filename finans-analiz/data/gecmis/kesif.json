@@ -1,0 +1,1254 @@
+[
+ {
+  "kurum": "Garanti BBVA Yatırım",
+  "alan": "garantibbvayatirim.com.tr",
+  "kok": "https://www.garantibbvayatirim.com.tr",
+  "robots_izin": true,
+  "ai_yasak": false,
+  "sitemap_url": 11244,
+  "rapor_url": 8187,
+  "pdf": 0,
+  "ilk": "2020-01-05",
+  "son": "2026-12-09",
+  "kalip": [
+   [
+    "medium/ResearchReports-constant-#.vsf",
+    7388
+   ],
+   [
+    "duyurular/olaganustu-piyasa-kosullari-#-#",
+    383
+   ],
+   [
+    "duyurular/olaganustu-piyasa-kosullari-#",
+    142
+   ],
+   [
+    "duyurular/olaganustu-piyasa-kosullari-hakkinda-#-#",
+    40
+   ],
+   [
+    "duyurular/olaganustu-piyasa-kosullari#",
+    35
+   ],
+   [
+    "duyurular/olagan-ustu-piyasa-kosullari-#",
+    34
+   ]
+  ],
+  "ornek": [
+   "https://www.garantibbvayatirim.com.tr/hizmetlerimiz/aracilik-hizmetleri/pay-hisse-piyasasi",
+   "https://www.garantibbvayatirim.com.tr/hizmetlerimiz/aracilik-hizmetleri/pay-hisse-piyasasi/pentest",
+   "https://www.garantibbvayatirim.com.tr/hizmetlerimiz/aracilik-hizmetleri/vadeli-islem-ve-opsiyon-piyasasi"
+  ],
+  "ornek_sayfa": [
+   {
+    "url": "https://www.garantibbvayatirim.com.tr/hizmetlerimiz/aracilik-hizmetleri/pay-hisse-piyasasi",
+    "pdf_link": 0,
+    "giris": true
+   },
+   {
+    "url": "https://www.garantibbvayatirim.com.tr/hizmetlerimiz/aracilik-hizmetleri/pay-hisse-piyasasi/pentest",
+    "pdf_link": 0,
+    "giris": true
+   }
+  ],
+  "durum": "ok"
+ },
+ {
+  "kurum": "Yapı Kredi Yatırım",
+  "alan": "ykyatirim.com.tr",
+  "kok": "https://www.ykyatirim.com.tr",
+  "robots_izin": true,
+  "ai_yasak": false,
+  "sitemap_url": 68,
+  "rapor_url": 5,
+  "pdf": 0,
+  "ilk": null,
+  "son": null,
+  "kalip": [
+   [
+    "hizmetler/arastirma",
+    1
+   ],
+   [
+    "hizmetler/arastirma/model-portfoy-hisse-senedi-onerileri",
+    1
+   ],
+   [
+    "urunler/piyasa-duyurulari/piyasa-duyuru-detay",
+    1
+   ],
+   [
+    "urunler/piyasa-duyurulari",
+    1
+   ],
+   [
+    "urunler/yurt-disi-hisse-senedi/yurt-disi-piyasalarda-uzatilm",
+    1
+   ]
+  ],
+  "ornek": [
+   "https://www.ykyatirim.com.tr/hizmetler/arastirma",
+   "https://www.ykyatirim.com.tr/hizmetler/arastirma/model-portfoy-hisse-senedi-onerileri",
+   "https://www.ykyatirim.com.tr/urunler/piyasa-duyurulari/piyasa-duyuru-detay"
+  ],
+  "ornek_sayfa": [
+   {
+    "url": "https://www.ykyatirim.com.tr/hizmetler/arastirma",
+    "pdf_link": 4,
+    "giris": false
+   },
+   {
+    "url": "https://www.ykyatirim.com.tr/hizmetler/arastirma/model-portfoy-hisse-senedi-onerileri",
+    "pdf_link": 4,
+    "giris": false
+   }
+  ],
+  "durum": "ok"
+ },
+ {
+  "kurum": "Gedik Yatırım",
+  "alan": "gedik.com",
+  "kok": "https://gedik.com",
+  "robots_izin": true,
+  "ai_yasak": false,
+  "sitemap_url": 15094,
+  "rapor_url": 14274,
+  "pdf": 0,
+  "ilk": "2020-20-03",
+  "son": "2027-10-06",
+  "kalip": [
+   [
+    "yurt-ici-piyasa-bultenleri/gunluk-oneri-bulteni/gunluk-oneri",
+    1052
+   ],
+   [
+    "yurt-ici-piyasa-bultenleri/gunluk-bulten/gunluk-bulten-#",
+    1046
+   ],
+   [
+    "yurt-ici-piyasa-bultenleri/viop-gunluk-bulten/viop-gunluk-bu",
+    1045
+   ],
+   [
+    "yurt-disi-piyasa-bultenleri/gunluk-bulten/uluslararasi-piyas",
+    919
+   ],
+   [
+    "yurt-disi-piyasa-bultenleri/forex-gunluk-bulten/forex-gunluk",
+    902
+   ],
+   [
+    "hazine-bultenleri/hazine-forward-fiyatlari/forward-fiyatlar-",
+    835
+   ]
+  ],
+  "ornek": [
+   "https://gedik.com/bizi-taniyin/yatirimci-iliskileri/finansal-raporlar",
+   "https://gedik.com/urunler/uluslararasi-piyasalar",
+   "https://gedik.com/urunler/uluslararasi-piyasalar/yurt-disi-borsalar"
+  ],
+  "ornek_sayfa": [
+   {
+    "url": "https://gedik.com/bizi-taniyin/yatirimci-iliskileri/finansal-raporlar",
+    "pdf_link": 42,
+    "giris": true
+   },
+   {
+    "url": "https://gedik.com/urunler/uluslararasi-piyasalar",
+    "pdf_link": 0,
+    "giris": true
+   }
+  ],
+  "durum": "ok"
+ },
+ {
+  "kurum": "Ziraat Yatırım",
+  "alan": "ziraatyatirim.com.tr",
+  "kok": "https://www.ziraatyatirim.com.tr",
+  "robots_izin": true,
+  "ai_yasak": false,
+  "sitemap_url": 68,
+  "rapor_url": 12,
+  "pdf": 0,
+  "ilk": null,
+  "son": null,
+  "kalip": [
+   [
+    "surdurulebilirlik-politikasi-ve-raporu",
+    1
+   ],
+   [
+    "faaliyet-raporlari",
+    1
+   ],
+   [
+    "finansal-raporlar",
+    1
+   ],
+   [
+    "arastirma",
+    1
+   ],
+   [
+    "arastirma#",
+    1
+   ],
+   [
+    "sabah-stratejisi",
+    1
+   ]
+  ],
+  "ornek": [
+   "https://www.ziraatyatirim.com.tr/surdurulebilirlik-politikasi-ve-raporu",
+   "https://www.ziraatyatirim.com.tr/faaliyet-raporlari",
+   "https://www.ziraatyatirim.com.tr/finansal-raporlar"
+  ],
+  "ornek_sayfa": [
+   {
+    "url": "https://www.ziraatyatirim.com.tr/surdurulebilirlik-politikasi-ve-raporu",
+    "pdf_link": 3,
+    "giris": true
+   },
+   {
+    "url": "https://www.ziraatyatirim.com.tr/faaliyet-raporlari",
+    "pdf_link": 0,
+    "giris": true
+   }
+  ],
+  "durum": "ok"
+ },
+ {
+  "kurum": "Halk Yatırım",
+  "alan": "halkyatirim.com.tr",
+  "kok": "https://www.halkyatirim.com.tr",
+  "robots_izin": true,
+  "ai_yasak": false,
+  "sitemap_url": 481,
+  "rapor_url": 20,
+  "pdf": 1,
+  "ilk": null,
+  "son": null,
+  "kalip": [
+   [
+    "content/tr/pay-piyasasi",
+    1
+   ],
+   [
+    "content/tr/yurt-disi-piyasalar",
+    1
+   ],
+   [
+    "content/tr/arastirma",
+    1
+   ],
+   [
+    "content/tr/finansal-raporlar",
+    1
+   ],
+   [
+    "content/tr/faaliyet-raporlari",
+    1
+   ],
+   [
+    "content/tr/basin-bultenleri",
+    1
+   ]
+  ],
+  "ornek": [
+   "https://www.halkyatirim.com.tr/content/tr/pay-piyasasi",
+   "https://www.halkyatirim.com.tr/content/tr/yurt-disi-piyasalar",
+   "https://www.halkyatirim.com.tr/content/tr/arastirma"
+  ],
+  "ornek_sayfa": [
+   {
+    "url": "https://www.halkyatirim.com.tr/content/tr/pay-piyasasi",
+    "pdf_link": 5,
+    "giris": true
+   },
+   {
+    "url": "https://www.halkyatirim.com.tr/content/tr/yurt-disi-piyasalar",
+    "pdf_link": 18,
+    "giris": true
+   }
+  ],
+  "durum": "ok"
+ },
+ {
+  "kurum": "QNB Yatırım",
+  "alan": "qnbyatirim.com",
+  "kok": "https://www.qnbinvest.com.tr",
+  "robots_izin": true,
+  "ai_yasak": false,
+  "sitemap_url": 10794,
+  "rapor_url": 3056,
+  "pdf": 0,
+  "ilk": "2016-06-02",
+  "son": "2020-20-02",
+  "kalip": [
+   [
+    "blog/#-aralik-#-dunya-borsalari-bulteni#",
+    51
+   ],
+   [
+    "blog/#-ekim-#-dunya-borsalari-bulteni#",
+    50
+   ],
+   [
+    "blog/#-ocak-#-dunya-borsalari-bulteni#",
+    49
+   ],
+   [
+    "blog/#-kasim-#-dunya-borsalari-bulteni#",
+    48
+   ],
+   [
+    "blog/#-subat-#-dunya-borsalari-bulteni#",
+    41
+   ],
+   [
+    "blog/#-mart-#-dunya-borsalari-bulteni#",
+    36
+   ]
+  ],
+  "ornek": [
+   "https://www.qnbinvest.com.tr/forex/forex-bulten-aboneligi",
+   "https://www.qnbinvest.com.tr/forex/teknik-bultenler",
+   "https://www.qnbinvest.com.tr/forex/teknik-analiz"
+  ],
+  "ornek_sayfa": [
+   {
+    "url": "https://www.qnbinvest.com.tr/forex/forex-bulten-aboneligi",
+    "pdf_link": 2,
+    "giris": true
+   },
+   {
+    "url": "https://www.qnbinvest.com.tr/forex/teknik-bultenler",
+    "pdf_link": 2,
+    "giris": true
+   }
+  ],
+  "durum": "ok"
+ },
+ {
+  "kurum": "Deniz Yatırım",
+  "alan": "denizyatirim.com",
+  "kok": "https://www.denizyatirim.com",
+  "robots_izin": true,
+  "ai_yasak": false,
+  "sitemap_url": 81,
+  "rapor_url": 12,
+  "pdf": 0,
+  "ilk": null,
+  "son": null,
+  "kalip": [
+   [
+    "Piyasalar",
+    1
+   ],
+   [
+    "ArastirmaRaporlari",
+    1
+   ],
+   [
+    "ResearchNotes",
+    1
+   ],
+   [
+    "GunlukBulten",
+    1
+   ],
+   [
+    "DailyNewsletter",
+    1
+   ],
+   [
+    "StratejiNotlari",
+    1
+   ]
+  ],
+  "ornek": [
+   "https://www.denizyatirim.com/Piyasalar",
+   "https://www.denizyatirim.com/ArastirmaRaporlari",
+   "https://www.denizyatirim.com/ResearchNotes"
+  ],
+  "ornek_sayfa": [
+   {
+    "url": "https://www.denizyatirim.com/Piyasalar",
+    "pdf_link": 8,
+    "giris": true
+   },
+   {
+    "url": "https://www.denizyatirim.com/ArastirmaRaporlari",
+    "pdf_link": 8,
+    "giris": true
+   }
+  ],
+  "durum": "ok"
+ },
+ {
+  "kurum": "Tera Yatırım",
+  "alan": "teramenkul.com",
+  "durum": "erisilemedi"
+ },
+ {
+  "kurum": "Ak Yatırım",
+  "alan": "akyatirim.com.tr",
+  "durum": "erisilemedi"
+ },
+ {
+  "kurum": "Vakıf Yatırım",
+  "alan": "vakifyatirim.com.tr",
+  "kok": "https://www.vakifyatirim.com.tr",
+  "robots_izin": true,
+  "ai_yasak": false,
+  "sitemap_url": 0,
+  "rapor_url": 0,
+  "pdf": 0,
+  "ilk": null,
+  "son": null,
+  "kalip": [],
+  "ornek": [],
+  "durum": "ok"
+ },
+ {
+  "kurum": "İntegral Yatırım",
+  "alan": "integralyatirim.com.tr",
+  "kok": "https://integralyatirim.com.tr",
+  "robots_izin": true,
+  "ai_yasak": false,
+  "sitemap_url": 0,
+  "rapor_url": 0,
+  "pdf": 0,
+  "ilk": null,
+  "son": null,
+  "kalip": [],
+  "ornek": [],
+  "durum": "ok"
+ },
+ {
+  "kurum": "İnfo Yatırım",
+  "alan": "infoyatirim.com",
+  "kok": "https://infoyatirim.com",
+  "robots_izin": true,
+  "ai_yasak": false,
+  "sitemap_url": 0,
+  "rapor_url": 0,
+  "pdf": 0,
+  "ilk": null,
+  "son": null,
+  "kalip": [],
+  "ornek": [],
+  "durum": "ok"
+ },
+ {
+  "kurum": "Burgan Yatırım",
+  "alan": "burganyatirim.com.tr",
+  "kok": "https://www.burganyatirim.com.tr",
+  "robots_izin": true,
+  "ai_yasak": false,
+  "sitemap_url": 0,
+  "rapor_url": 0,
+  "pdf": 0,
+  "ilk": null,
+  "son": null,
+  "kalip": [],
+  "ornek": [],
+  "durum": "ok"
+ },
+ {
+  "kurum": "Ata Yatırım",
+  "alan": "atayatirim.com.tr",
+  "kok": "https://atayatirim.com.tr",
+  "robots_izin": true,
+  "ai_yasak": false,
+  "sitemap_url": 1583,
+  "rapor_url": 616,
+  "pdf": 580,
+  "ilk": null,
+  "son": null,
+  "kalip": [
+   [
+    "yatirimci-okulu/teknik-analiz-nasil-yapilir-#",
+    2
+   ],
+   [
+    "yatirimci-okulu/temel-analiz-nasil-yapilir",
+    1
+   ],
+   [
+    "basinda-biz/algoritmanin-demokratiklesmesi-sermaye-piyasalar",
+    1
+   ],
+   [
+    "basinda-biz/sermaye-piyasalarina-yon-veren-mesajlar",
+    1
+   ],
+   [
+    "basinda-biz/yapay-zeka-analizi-bultenleri-hamit-can",
+    1
+   ],
+   [
+    "basinda-biz/degisen-dunyada-strateji-senaryolar-neden-surekl",
+    1
+   ]
+  ],
+  "ornek": [
+   "https://atayatirim.com.tr/yatirimci-okulu/temel-analiz-nasil-yapilir",
+   "https://atayatirim.com.tr/yatirimci-okulu/teknik-analiz-nasil-yapilir-2",
+   "https://atayatirim.com.tr/yatirimci-okulu/teknik-analiz-nasil-yapilir-1"
+  ],
+  "ornek_sayfa": [
+   {
+    "url": "https://atayatirim.com.tr/yatirimci-okulu/temel-analiz-nasil-yapilir",
+    "pdf_link": 6,
+    "giris": true
+   },
+   {
+    "url": "https://atayatirim.com.tr/yatirimci-okulu/teknik-analiz-nasil-yapilir-2",
+    "pdf_link": 6,
+    "giris": true
+   }
+  ],
+  "durum": "ok"
+ },
+ {
+  "kurum": "PhillipCapital",
+  "alan": "phillipcapital.com.tr",
+  "kok": "https://www.phillipcapital.com.tr",
+  "robots_izin": true,
+  "ai_yasak": false,
+  "sitemap_url": 97,
+  "rapor_url": 15,
+  "pdf": 0,
+  "ilk": null,
+  "son": null,
+  "kalip": [
+   [
+    "faaliyet-raporu-mali-tablolar",
+    1
+   ],
+   [
+    "hizmetler/pay-piyasasi",
+    1
+   ],
+   [
+    "arastirma-urunleri",
+    1
+   ],
+   [
+    "phillipmind-hisse-analiz",
+    1
+   ],
+   [
+    "blog/sermaye-piyasalarinda-yapay-zeka",
+    1
+   ],
+   [
+    "blog/ortalama-maliyet-dusurme-dca-stratejisi-gercekten-ise-y",
+    1
+   ]
+  ],
+  "ornek": [
+   "https://www.phillipcapital.com.tr/faaliyet-raporu-mali-tablolar",
+   "https://www.phillipcapital.com.tr/hizmetler/pay-piyasasi",
+   "https://www.phillipcapital.com.tr/arastirma-urunleri"
+  ],
+  "ornek_sayfa": [
+   {
+    "url": "https://www.phillipcapital.com.tr/faaliyet-raporu-mali-tablolar",
+    "pdf_link": 43,
+    "giris": true
+   },
+   {
+    "url": "https://www.phillipcapital.com.tr/hizmetler/pay-piyasasi",
+    "pdf_link": 0,
+    "giris": true
+   }
+  ],
+  "durum": "ok"
+ },
+ {
+  "kurum": "Osmanlı Yatırım",
+  "alan": "osmanliyatirim.com.tr",
+  "kok": "https://www.osmanliyatirim.com.tr",
+  "robots_izin": true,
+  "ai_yasak": false,
+  "sitemap_url": 397,
+  "rapor_url": 0,
+  "pdf": 0,
+  "ilk": null,
+  "son": null,
+  "kalip": [],
+  "ornek": [],
+  "durum": "ok"
+ },
+ {
+  "kurum": "Ahlatcı Yatırım",
+  "alan": "ahlatciyatirim.com.tr",
+  "kok": "https://www.ahlatciyatirim.com.tr",
+  "robots_izin": true,
+  "ai_yasak": false,
+  "sitemap_url": 569,
+  "rapor_url": 220,
+  "pdf": 0,
+  "ilk": null,
+  "son": null,
+  "kalip": [
+   [
+    "arastirma/destek-direnc-tablolari/#/destek-direnc-tablosu-#-",
+    19
+   ],
+   [
+    "arastirma/gun-ici-endeks-degerlendirme-raporlari/#/gun-ici-e",
+    14
+   ],
+   [
+    "arastirma/aciga-satis-raporlari/#/aciga-satis-raporu-#-kasim",
+    11
+   ],
+   [
+    "arastirma/gunluk-bultenler/#/piyasalarda-bugun-#-kasim-#",
+    11
+   ],
+   [
+    "arastirma/gunluk-bultenler/#/forex-bulteni-#-kasim-#",
+    11
+   ],
+   [
+    "arastirma/aciga-satis-raporlari/#/aciga-satis-raporu-#-arali",
+    9
+   ]
+  ],
+  "ornek": [
+   "https://www.ahlatciyatirim.com.tr/hizmetlerimiz/kurumsal-finansman/fiyat-tespit-raporuna-iliskin-analist-raporlari",
+   "https://www.ahlatciyatirim.com.tr/hakkimizda/finansal-raporlar",
+   "https://www.ahlatciyatirim.com.tr/hakkimizda/faaliyet-raporlari"
+  ],
+  "ornek_sayfa": [
+   {
+    "url": "https://www.ahlatciyatirim.com.tr/hizmetlerimiz/kurumsal-finansman/fiyat-tespit-raporuna-iliskin-analist-raporlari",
+    "pdf_link": 0,
+    "giris": true
+   },
+   {
+    "url": "https://www.ahlatciyatirim.com.tr/hakkimizda/finansal-raporlar",
+    "pdf_link": 9,
+    "giris": true
+   }
+  ],
+  "durum": "ok"
+ },
+ {
+  "kurum": "Destek Yatırım",
+  "alan": "destekyatirim.com.tr",
+  "durum": "erisilemedi"
+ },
+ {
+  "kurum": "Şeker Yatırım",
+  "alan": "sekeryatirim.com.tr",
+  "kok": "https://www.sekeryatirim.com.tr",
+  "robots_izin": true,
+  "ai_yasak": false,
+  "sitemap_url": 0,
+  "rapor_url": 0,
+  "pdf": 0,
+  "ilk": null,
+  "son": null,
+  "kalip": [],
+  "ornek": [],
+  "durum": "ok"
+ },
+ {
+  "kurum": "Alnus Yatırım",
+  "alan": "alnusyatirim.com",
+  "kok": "https://www.alnusyatirim.com",
+  "robots_izin": true,
+  "ai_yasak": false,
+  "sitemap_url": 224,
+  "rapor_url": 24,
+  "pdf": 0,
+  "ilk": null,
+  "son": null,
+  "kalip": [
+   [
+    "arastirma/model-portfoy",
+    1
+   ],
+   [
+    "vadeli-islem-ve-opsiyon-piyasasi-viop",
+    1
+   ],
+   [
+    "yurt-disi-piyasa-islemleri",
+    1
+   ],
+   [
+    "takasbank-para-piyasasi-islemleri",
+    1
+   ],
+   [
+    "arastirma/beklenti-raporu",
+    1
+   ],
+   [
+    "arastirma/haftalik-teknik-bulten",
+    1
+   ]
+  ],
+  "ornek": [
+   "https://www.alnusyatirim.com/arastirma/model-portfoy",
+   "https://www.alnusyatirim.com/vadeli-islem-ve-opsiyon-piyasasi-viop",
+   "https://www.alnusyatirim.com/yurt-disi-piyasa-islemleri"
+  ],
+  "ornek_sayfa": [
+   {
+    "url": "https://www.alnusyatirim.com/arastirma/model-portfoy",
+    "pdf_link": 0,
+    "giris": true
+   },
+   {
+    "url": "https://www.alnusyatirim.com/vadeli-islem-ve-opsiyon-piyasasi-viop",
+    "pdf_link": 0,
+    "giris": true
+   }
+  ],
+  "durum": "ok"
+ },
+ {
+  "kurum": "Marbaş Menkul",
+  "alan": "marbas.com.tr",
+  "kok": "https://marbas.com.tr",
+  "robots_izin": true,
+  "ai_yasak": false,
+  "sitemap_url": 3993,
+  "rapor_url": 3326,
+  "pdf": 0,
+  "ilk": "2024-01-31",
+  "son": "2024-11-25",
+  "kalip": [
+   [
+    "gunluk-bultenler/#-nisan-#-gunluk-bulten/",
+    56
+   ],
+   [
+    "gunluk-bultenler/#-mayis-#-gunluk-bulten/",
+    52
+   ],
+   [
+    "gunluk-bultenler/#-haziran-#-gunluk-bulten/",
+    50
+   ],
+   [
+    "gunluk-bultenler/#-ekim-#-gunluk-ve-viop-bultenler/",
+    44
+   ],
+   [
+    "gunluk-bultenler/#-temmuz-#-gunluk-bulten/",
+    44
+   ],
+   [
+    "gunluk-bultenler/#-eylul-#-gunluk-bulten/",
+    44
+   ]
+  ],
+  "ornek": [
+   "https://marbas.com.tr/gunluk-bultenler/10-ekim-2022/",
+   "https://marbas.com.tr/hisse-analizleri/bim-2/",
+   "https://marbas.com.tr/gunluk-bultenler/21-kasim-2022/"
+  ],
+  "ornek_sayfa": [
+   {
+    "url": "https://marbas.com.tr/gunluk-bultenler/10-ekim-2022/",
+    "pdf_link": 5,
+    "giris": true
+   },
+   {
+    "url": "https://marbas.com.tr/hisse-analizleri/bim-2/",
+    "pdf_link": 5,
+    "giris": true
+   }
+  ],
+  "durum": "ok"
+ },
+ {
+  "kurum": "Global Menkul",
+  "alan": "globalmenkul.com.tr",
+  "durum": "erisilemedi"
+ },
+ {
+  "kurum": "A1 Capital",
+  "alan": "a1capital.com.tr",
+  "kok": "https://a1capital.com.tr",
+  "robots_izin": true,
+  "ai_yasak": false,
+  "sitemap_url": 12839,
+  "rapor_url": 7889,
+  "pdf": 0,
+  "ilk": "2018-02-13",
+  "son": "2026-12-02",
+  "kalip": [
+   [
+    "thyao-teknik-degerleme-#/",
+    74
+   ],
+   [
+    "tuprs-teknik-degerleme-#/",
+    64
+   ],
+   [
+    "eregl-teknik-degerleme-#/",
+    61
+   ],
+   [
+    "#-#-#-fiyat-tespit-raporuna-iliskin-hazirlanan-analist-rapor",
+    58
+   ],
+   [
+    "doas-teknik-degerleme-#/",
+    49
+   ],
+   [
+    "gunluk-bulten-#-temmuz-#/",
+    44
+   ]
+  ],
+  "ornek": [
+   "https://a1capital.com.tr/13-02-2018-yayla-ruchan-haklarinin-kullanilmasinin-ardindan-kalan-paylarin-birincil-piyasada-satisinin-tamamlanmasi/",
+   "https://a1capital.com.tr/16-02-2018-yayla-enerji-halka-arz-islemlerinde-sermaye-piyasasi-aracinin-5inden-fazlasini-satin-alanlar/",
+   "https://a1capital.com.tr/26-10-2018-selgd-ruchan-haklarinin-kullanilmasinin-ardindan-kalan-paylarin-birincil-piyasada-satisinin-tamamlanmasi/"
+  ],
+  "ornek_sayfa": [
+   {
+    "url": "https://a1capital.com.tr/13-02-2018-yayla-ruchan-haklarinin-kullanilmasinin-ardindan-kalan-paylarin-birincil-piyasada-satisinin-tamamlanmasi/",
+    "pdf_link": 0,
+    "giris": true
+   },
+   {
+    "url": "https://a1capital.com.tr/16-02-2018-yayla-enerji-halka-arz-islemlerinde-sermaye-piyasasi-aracinin-5inden-fazlasini-satin-alanlar/",
+    "pdf_link": 0,
+    "giris": true
+   }
+  ],
+  "durum": "ok"
+ },
+ {
+  "kurum": "Piramit Menkul",
+  "alan": "piramitmenkul.com.tr",
+  "kok": "https://www.piramitmenkul.com.tr",
+  "robots_izin": true,
+  "ai_yasak": false,
+  "sitemap_url": 0,
+  "rapor_url": 0,
+  "pdf": 0,
+  "ilk": null,
+  "son": null,
+  "kalip": [],
+  "ornek": [],
+  "durum": "ok"
+ },
+ {
+  "kurum": "Tacirler Yatırım",
+  "alan": "tacirler.com.tr",
+  "kok": "https://tacirler.com.tr",
+  "robots_izin": true,
+  "ai_yasak": false,
+  "sitemap_url": 4947,
+  "rapor_url": 2478,
+  "pdf": 0,
+  "ilk": null,
+  "son": null,
+  "kalip": [
+   [
+    "gunluk-bulten--#",
+    799
+   ],
+   [
+    "global-piyasalar-bulteni--#",
+    766
+   ],
+   [
+    "en/daily-bulletin--#",
+    446
+   ],
+   [
+    "teknik-analiz-bulteni--#",
+    74
+   ],
+   [
+    "viop-#-teknik-bulten--#",
+    51
+   ],
+   [
+    "haftalik-teknik-analiz--#",
+    25
+   ]
+  ],
+  "ornek": [
+   "https://tacirler.com.tr/arastirma-proseduru",
+   "https://tacirler.com.tr/pay-piyasasi-temel-bilgiler",
+   "https://tacirler.com.tr/account/piyasalar-ozet"
+  ],
+  "durum": "ok"
+ },
+ {
+  "kurum": "Bulls Yatırım",
+  "alan": "bullsyatirim.com.tr",
+  "durum": "erisilemedi"
+ },
+ {
+  "kurum": "Oyak Yatırım",
+  "alan": "oyakyatirim.com.tr",
+  "kok": "https://www.oyakyatirim.com.tr",
+  "robots_izin": true,
+  "ai_yasak": false,
+  "sitemap_url": 500,
+  "rapor_url": 94,
+  "pdf": 12,
+  "ilk": "2025-13-15",
+  "son": "2025-13-15",
+  "kalip": [
+   [
+    "arastirma-raporlari?page=#",
+    10
+   ],
+   [
+    "piyasa-verileri/XU#",
+    3
+   ],
+   [
+    "haberler/#/tcmb-repo-piyasasinda-piyasa-yapici-bankalara-#-m",
+    2
+   ],
+   [
+    "piyasa-verileri/X#S",
+    2
+   ],
+   [
+    "piyasa-verileri",
+    1
+   ],
+   [
+    "diger-piyasalar",
+    1
+   ]
+  ],
+  "ornek": [
+   "http://www.oyakyatirim.com.tr/piyasa-verileri",
+   "http://www.oyakyatirim.com.tr/diger-piyasalar",
+   "http://www.oyakyatirim.com.tr/arastirma-raporlari"
+  ],
+  "ornek_sayfa": [
+   {
+    "url": "http://www.oyakyatirim.com.tr/piyasa-verileri",
+    "pdf_link": 57,
+    "giris": true
+   },
+   {
+    "url": "http://www.oyakyatirim.com.tr/diger-piyasalar",
+    "pdf_link": 57,
+    "giris": true
+   }
+  ],
+  "durum": "ok"
+ },
+ {
+  "kurum": "Hedef Yatırım",
+  "alan": "hedefyatirim.com.tr",
+  "kok": "https://www.hedefyatirim.com.tr/",
+  "robots_izin": true,
+  "ai_yasak": false,
+  "sitemap_url": 153,
+  "rapor_url": 8,
+  "pdf": 0,
+  "ilk": null,
+  "son": null,
+  "kalip": [
+   [
+    "gunluk-kiralik",
+    1
+   ],
+   [
+    "gunluk-kiralik/konut",
+    1
+   ],
+   [
+    "gunluk-kiralik/bina",
+    1
+   ],
+   [
+    "gunluk-kiralik/daire",
+    1
+   ],
+   [
+    "gunluk-kiralik/is-yeri",
+    1
+   ],
+   [
+    "gunluk-kiralik/arsa",
+    1
+   ]
+  ],
+  "ornek": [
+   "https://www.hedefyatirim.com.tr/gunluk-kiralik",
+   "https://www.hedefyatirim.com.tr/gunluk-kiralik/konut",
+   "https://www.hedefyatirim.com.tr/gunluk-kiralik/bina"
+  ],
+  "ornek_sayfa": [
+   {
+    "url": "https://www.hedefyatirim.com.tr/gunluk-kiralik",
+    "pdf_link": 0,
+    "giris": true
+   },
+   {
+    "url": "https://www.hedefyatirim.com.tr/gunluk-kiralik/konut",
+    "pdf_link": 0,
+    "giris": true
+   }
+  ],
+  "durum": "ok"
+ },
+ {
+  "kurum": "Pusula Yatırım",
+  "alan": "pusulayatirim.com.tr",
+  "kok": "https://pusulayatirim.com.tr",
+  "robots_izin": true,
+  "ai_yasak": true,
+  "sitemap_url": 500,
+  "rapor_url": 32,
+  "pdf": 0,
+  "ilk": null,
+  "son": null,
+  "kalip": [
+   [
+    "analiz/raporlar",
+    1
+   ],
+   [
+    "analiz/bultenler",
+    1
+   ],
+   [
+    "analiz/sektor-analizleri",
+    1
+   ],
+   [
+    "analiz/sirket-raporlari",
+    1
+   ],
+   [
+    "analiz/yurt-ici-bilanco-analizleri",
+    1
+   ],
+   [
+    "analiz/yurt-disi-bilanco-analizleri",
+    1
+   ]
+  ],
+  "ornek": [
+   "https://pusulayatirim.com.tr/analiz/raporlar",
+   "https://pusulayatirim.com.tr/analiz/bultenler",
+   "https://pusulayatirim.com.tr/analiz/sektor-analizleri"
+  ],
+  "ornek_sayfa": [
+   {
+    "url": "https://pusulayatirim.com.tr/analiz/raporlar",
+    "pdf_link": 1,
+    "giris": true
+   },
+   {
+    "url": "https://pusulayatirim.com.tr/analiz/bultenler",
+    "pdf_link": 1,
+    "giris": true
+   }
+  ],
+  "durum": "ok"
+ },
+ {
+  "kurum": "Meksa Yatırım",
+  "alan": "meksa.com.tr",
+  "kok": "https://www.meksa.com.tr",
+  "robots_izin": true,
+  "ai_yasak": false,
+  "sitemap_url": 4,
+  "rapor_url": 1,
+  "pdf": 0,
+  "ilk": null,
+  "son": null,
+  "kalip": [
+   [
+    "sitemaps/meksanaliz/sitemap.xml",
+    1
+   ]
+  ],
+  "ornek": [
+   "https://www.meksa.com.tr/sitemaps/meksanaliz/sitemap.xml"
+  ],
+  "ornek_sayfa": [
+   {
+    "url": "https://www.meksa.com.tr/sitemaps/meksanaliz/sitemap.xml",
+    "pdf_link": 0,
+    "giris": false
+   }
+  ],
+  "durum": "ok"
+ },
+ {
+  "kurum": "ICBC Turkey Yatırım",
+  "alan": "icbcyatirim.com.tr",
+  "kok": "https://www.icbcyatirim.com.tr",
+  "robots_izin": true,
+  "ai_yasak": false,
+  "sitemap_url": 0,
+  "rapor_url": 0,
+  "pdf": 0,
+  "ilk": null,
+  "son": null,
+  "kalip": [],
+  "ornek": [],
+  "durum": "ok"
+ },
+ {
+  "kurum": "Trive Yatırım",
+  "alan": "trive.com.tr",
+  "kok": "https://trive.com.tr",
+  "robots_izin": true,
+  "ai_yasak": false,
+  "sitemap_url": 211,
+  "rapor_url": 136,
+  "pdf": 0,
+  "ilk": "2025-01-13",
+  "son": "2026-01-14",
+  "kalip": [
+   [
+    "bi%CC%#st-viop-gunluk-analiz/gunluk-bulten-#-#-#",
+    109
+   ],
+   [
+    "bi%CC%#st-viop-gunluk-analiz/g%C#%BCnl%C#%BCk-b%C#%BClten-#-",
+    7
+   ],
+   [
+    "odunc-pay-piyasa",
+    1
+   ],
+   [
+    "forex/bist-viop-analizleri",
+    1
+   ],
+   [
+    "blog/resesyonda-yat%C#%B#r%C#%B#m-ve-yat%C#%B#r%C#%B#m-korum",
+    1
+   ],
+   [
+    "blog/piyasa-degeri-market-cap-nedir",
+    1
+   ]
+  ],
+  "ornek": [
+   "https://trive.com.tr/odunc-pay-piyasa",
+   "https://trive.com.tr/forex/bist-viop-analizleri",
+   "https://trive.com.tr/blog/resesyonda-yat%C4%B1r%C4%B1m-ve-yat%C4%B1r%C4%B1m-koruma-stratejileri"
+  ],
+  "ornek_sayfa": [
+   {
+    "url": "https://trive.com.tr/odunc-pay-piyasa",
+    "pdf_link": 1,
+    "giris": true
+   },
+   {
+    "url": "https://trive.com.tr/forex/bist-viop-analizleri",
+    "pdf_link": 1,
+    "giris": false
+   }
+  ],
+  "durum": "ok"
+ },
+ {
+  "kurum": "Gcm Yatırım",
+  "alan": "gcmyatirim.com.tr",
+  "kok": "https://www.gcmyatirim.com.tr",
+  "robots_izin": true,
+  "ai_yasak": false,
+  "sitemap_url": 4036,
+  "rapor_url": 2170,
+  "pdf": 0,
+  "ilk": "2023-01-02",
+  "son": "2026-12-11",
+  "kalip": [
+   [
+    "arastirma-analiz/ozel-raporlar/#-#-#-haftalik-menkul-kiymet-",
+    98
+   ],
+   [
+    "arastirma-analiz/ozel-raporlar/#-#-#-turk-hava-yollari-thyao",
+    48
+   ],
+   [
+    "arastirma-analiz/ozel-raporlar/#-#-#-cot-haftalik-pozisyonla",
+    40
+   ],
+   [
+    "arastirma-analiz/ozel-raporlar/#-#-#-borsa-istanbul-pay-piya",
+    36
+   ],
+   [
+    "arastirma-analiz/ozel-raporlar/#-#-#-dis-ticaret-istatistikl",
+    31
+   ],
+   [
+    "arastirma-analiz/uzman-gorusleri/#-#-#-haftanin-gundemi-abd-",
+    20
+   ]
+  ],
+  "ornek": [
+   "https://www.gcmyatirim.com.tr/egitim/egitim-videolari/yeni-gcm-trader-1025/ders-4-piyasa-izleme",
+   "https://www.gcmyatirim.com.tr/egitim/egitim-videolari/gcm-opsiyon-metatrader-5/2-ders-piyasa-emri-ve-tek-tikla-islem-ozelligi",
+   "https://www.gcmyatirim.com.tr/sirket-profili/yasal-bildirimler/faaliyet-raporlari"
+  ],
+  "ornek_sayfa": [
+   {
+    "url": "https://www.gcmyatirim.com.tr/egitim/egitim-videolari/yeni-gcm-trader-1025/ders-4-piyasa-izleme",
+    "pdf_link": 0,
+    "giris": true
+   },
+   {
+    "url": "https://www.gcmyatirim.com.tr/egitim/egitim-videolari/gcm-opsiyon-metatrader-5/2-ders-piyasa-emri-ve-tek-tikla-islem-ozelligi",
+    "pdf_link": 0,
+    "giris": true
+   }
+  ],
+  "durum": "ok"
+ },
+ {
+  "kurum": "Info Yatırım (eski)",
+  "alan": "infoyatirim.com.tr",
+  "kok": "https://infoyatirim.com",
+  "robots_izin": true,
+  "ai_yasak": false,
+  "sitemap_url": 0,
+  "rapor_url": 0,
+  "pdf": 0,
+  "ilk": null,
+  "son": null,
+  "kalip": [],
+  "ornek": [],
+  "durum": "ok"
+ },
+ {
+  "kurum": "Matriks",
+  "alan": "matriksdata.com",
+  "kok": "https://www.matriksdata.com",
+  "robots_izin": true,
+  "ai_yasak": false,
+  "sitemap_url": 0,
+  "rapor_url": 0,
+  "pdf": 0,
+  "ilk": null,
+  "son": null,
+  "kalip": [],
+  "ornek": [],
+  "durum": "ok"
+ }
+]
