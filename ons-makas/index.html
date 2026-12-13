@@ -50,8 +50,9 @@ function liste(){
     return `<tr class="${old?'eski':''}"><td><a href="${s.url}" target="_blank" rel="noopener">${n}</a><small>${old?'eski · ':''}${z}</small></td><td>${f(s.price)}</td><td>${sign(m)}</td><td>${sign(m/piyasa*100)}</td></tr>`}).join('');
 }
 async function magaza(){
-  try{shops=await get('https://raw.githubusercontent.com/ozanirmak/ozanirmak.github.io/ons-data/prices.json?t='+Date.now());liste()}catch(e){}
-  setTimeout(magaza,60000);
+  const veri=await Promise.all(['ons-data','ons-data-pc'].map(b=>get(`https://raw.githubusercontent.com/ozanirmak/ozanirmak.github.io/${b}/prices.json?t=${Date.now()}`).catch(()=>({}))));
+  for(const j of veri)for(const [n,v] of Object.entries(j))if(v.price&&(!shops[n]||new Date(v.time)>new Date(shops[n].time)))shops[n]=v;
+  liste(); setTimeout(magaza,60000);
 }
 async function tick(){
   try{
