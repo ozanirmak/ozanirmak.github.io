@@ -199,6 +199,9 @@ def karne_hesapla(G):
     for k, q in zip(isim, bh([out[k]["toplam"]["p"] for k in isim])):
         o, n = out[k], out[k]["toplam"]["n"]
         o["toplam"]["q"] = q
+        # Güvenilirlik: kıyası aşma yönündeki kanıtın gücü (çoklu karşılaştırma ve örneklem büyüklüğüyle düzeltilmiş), %50 = belirsiz
+        yon = 1 if o["toplam"]["fark"] > 0 else -1 if o["toplam"]["fark"] < 0 else 0
+        o["guven"] = round(50 + yon * 50 * (1 - q) * n / (n + ONSEL))
         o["kanit"] = ("yetersiz" if n < 20 else "guclu" if q < 0.05 else "zayif" if o["toplam"]["p"] < 0.10 else "belirsiz")
     return out
 
@@ -212,4 +215,7 @@ YONTEM = ("Her tahmin, gerçekleşen fiyatla ve aynı koşuldaki kıyas oranıyl
           "Aynı kurumun aynı gün aynı varlık için tekrarları tek sayılır. Skor 50 kıyas düzeyidir; az gözlemde 50'ye çekilir. "
           "Anlamlılık: 20'den az gözlem 'örneklem yetersiz'. Çok sayıda kurum birlikte test edildiği için Benjamini-Hochberg düzeltmesi "
           "uygulanır: q<0,05 'anlamlı üstünlük' ya da 'anlamlı zayıflık', p<0,10 'zayıf sinyal', diğerleri 'kıyastan ayrışmıyor'. "
-          "Tutarlılık: gözlemlerin ilk ve ikinci yarısında farkın yönü aynı mı.")
+          "Tutarlılık: gözlemlerin ilk ve ikinci yarısında farkın yönü aynı mı. "
+          "Güvenilirlik (%): kurumun kıyas oranını aştığına dair kanıtın gücü; çoklu karşılaştırma düzeltmesi (q) ve gözlem sayısıyla "
+          "ağırlıklandırılır: 50 + 50 × (1 − q) × n/(n+20), kıyasın altındaysa 50'nin altına iner. %50 = belirsiz; %80 ve üstü kıyası "
+          "tutarlı biçimde aşıyor; %20 ve altı kıyasın tutarlı biçimde altında. Az gözlemde %50'ye yakın kalır.")

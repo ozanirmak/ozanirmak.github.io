@@ -231,7 +231,7 @@ def ana():
     G = gozlemler(sorted(RG + R, key=lambda r: r["t"] or ""), uzun, uh, uzun.get("XU100") or xu)
     karne = karne_hesapla(G)
     for k, n in rapor_say.items():
-        karne.setdefault(k, {"skor": None, "kanit": "yetersiz", "toplam": None})["rapor"] = n
+        karne.setdefault(k, {"skor": None, "guven": None, "kanit": "yetersiz", "toplam": None})["rapor"] = n
     yontem = YONTEM
     print(f"[analiz] karne: {len(G)} gözlem ({', '.join(f'{t} {sum(1 for g in G if g['tur'] == t)}' for t in ('seviye', 'yon', 'hedef'))}), "
           f"{sum(1 for o in karne.values() if o.get('kanit') == 'guclu')} kurumda güçlü kanıt", flush=True)

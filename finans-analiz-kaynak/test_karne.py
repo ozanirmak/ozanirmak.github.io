@@ -46,6 +46,7 @@ dogrula("rastgele yön veren kurum şanstan ayırt edilemez", 40 <= K["Yazitura"
 dogrula("hep yanlış bilen kurum düşük skor", K["Ters"]["skor"] <= 20)
 dogrula("gelecekteki dibi bilen seviye kurumu şansın üstünde", K["Seviyeci"]["toplam"]["fark"] > 0.05 and K["Seviyeci"]["kanit"] == "guclu")
 dogrula("rastgele seviye veren kurum şansa yakın", abs(K["Rastsev"]["toplam"]["fark"]) < 0.10)
+dogrula("güvenilirlik: bilen %95+, yazı-tura %20–80, ters %5-", K["Kahin"]["guven"] >= 95 and 20 <= K["Yazitura"]["guven"] <= 80 and K["Ters"]["guven"] <= 5)
 dogrula("seviye testi: değmeyen seviye test sayılmaz", seviye_tut([[1, 1.1, 1.0, 1.05]], 0.9, "destek") == (False, False))
 print("\n".join(sonuc)); print(f"TEST: karne yöntemi {gecti}/{len([s for s in sonuc if not s.startswith('  ')])} geçti")
 sys.exit(0 if gecti == len([s for s in sonuc if not s.startswith("  ")]) else 1)

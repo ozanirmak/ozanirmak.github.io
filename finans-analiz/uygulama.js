@@ -237,23 +237,29 @@ function sinyaller() {
   el.innerHTML = html;
 }
 
+const GUVEN = v => v == null ? ["—", "g0"] : v >= 80 ? ["g5", "Güvenilir"] : v >= 60 ? ["g4", "Olumlu"] : v > 40 ? ["g3", "Belirsiz"] : v > 20 ? ["g2", "Zayıf"] : ["g1", "Güvenilmez"];
+function guvenRozet(v) {
+  if (v == null) return `<span class="soluk-y">—</span>`;
+  const [c, ad] = GUVEN(v);
+  return `<span class="guven ${c}" title="${ad}"><i style="width:${v}%"></i><b>%${v}</b></span>`;
+}
 const KANIT = {guclu: ["Anlamlı üstünlük", "kn-g"], zayif: ["Zayıf sinyal", "kn-z"], belirsiz: ["Kıyastan ayrışmıyor", "kn-b"], yetersiz: ["Örneklem yetersiz", "kn-y"]};
 function karne() {
   const el = $("#karne-icerik");
   const l = KR && KR.kurumlar ? Object.entries(KR.kurumlar) : [];
   if (!l.length) { el.innerHTML = bos("Kurum karnesi için tahmin ve gerçekleşen fiyat birikiyor."); return; }
   const n = o => (o.toplam || {}).n || 0;
-  l.sort((a, b) => (n(b[1]) >= 20) - (n(a[1]) >= 20) || (b[1].skor ?? -1) - (a[1].skor ?? -1) || n(b[1]) - n(a[1]));
+  l.sort((a, b) => (n(b[1]) >= 20) - (n(a[1]) >= 20) || (b[1].guven ?? -1) - (a[1].guven ?? -1) || n(b[1]) - n(a[1]));
   const top = l.reduce((t, [, o]) => t + n(o), 0), guclu = l.filter(([, o]) => o.kanit === "guclu").length;
   const hucre = o => !o || !o.n ? `<span class="soluk-y">—</span>` : `<b class="${o.fark > 0 ? "d" : o.fark < 0 ? "r" : ""}">%${fmt(o.oran * 100, 0)}</b> <span class="not">kıyas %${fmt(o.sans * 100, 0)} · ${o.n}</span>`;
   const aralik = t => { if (!t) return ""; const x = v => Math.max(0, Math.min(100, 50 + v * 100)); return `<span class="ci" title="Kıyas oranına göre isabet farkı, %95 güven aralığı: ${fmt(t.fark_alt * 100, 0)} ile ${fmt(t.fark_ust * 100, 0)} puan"><i style="left:${x(t.fark_alt)}%;width:${x(t.fark_ust) - x(t.fark_alt)}%"></i><b style="left:${x(t.fark)}%"></b></span>`; };
   el.innerHTML = `<div class="panel"><div class="panel-bas"><h2>Kurum karnesi</h2><span class="not">${KR.guncelleme ? "Güncelleme " + esc(KR.guncelleme.slice(0, 16).replace("T", " ")) : ""}</span></div>
-    <p class="karne-ozet">${top} tahmin gerçekleşen fiyatla ölçüldü. Her tahmin, aynı koşuldaki kıyas oranıyla (bilgisiz bir tahminin beklenen isabeti) karşılaştırılır; skor 50 kıyas düzeyi demek. ${guclu ? `<b>${guclu} kurumda</b> fark istatistiksel olarak güçlü.` : "henüz hiçbir kurumun farkı istatistiksel olarak kanıtlanmadı; gözlem biriktikçe kesinleşecek."}</p>
-    ${KR.yontem ? `<details class="yontem"><summary>Skor nasıl hesaplanıyor ve nasıl test edildi?</summary><p>${esc(KR.yontem)}</p></details>` : ""}
-    <div class="tablo-sar"><table class="tablo karne"><thead><tr><th>#</th><th>Kurum</th><th class="n">Skor</th><th>Kıyasa göre fark (%95 güven)</th><th class="n">Seviye isabeti</th><th class="n">Ertesi gün yön</th><th class="n">Hedef alfa (20 gün)</th><th class="n">Gözlem</th></tr></thead><tbody>
+    <p class="karne-ozet">${top} tahmin gerçekleşen fiyatla ölçüldü. <b>Güvenilirlik</b>, kurumun isabetinin kıyas oranını (bilgisiz bir tahminin beklenen isabeti) tutarlı biçimde aştığına dair kanıtın gücüdür: %50 belirsiz, %80 üstü güvenilir, %20 altı kıyasın altında. Gözlem arttıkça kesinleşir. ${guclu ? `<b>${guclu} kurumda</b> fark istatistiksel olarak güçlü.` : "henüz hiçbir kurumun farkı istatistiksel olarak kanıtlanmadı; gözlem biriktikçe kesinleşecek."}</p>
+    ${KR.yontem ? `<details class="yontem"><summary>Güvenilirlik nasıl hesaplanıyor ve nasıl test edildi?</summary><p>${esc(KR.yontem)}</p></details>` : ""}
+    <div class="tablo-sar"><table class="tablo karne"><thead><tr><th>#</th><th>Kurum</th><th class="n" title="Kıyas oranını aştığına dair kanıtın gücü">Güvenilirlik</th><th>Kıyasa göre fark (%95 güven)</th><th class="n">Seviye isabeti</th><th class="n">Ertesi gün yön</th><th class="n">Hedef alfa (20 gün)</th><th class="n">Gözlem</th></tr></thead><tbody>
     ${l.map(([k, o], i) => { const t = o.toplam, h = o.hedef, [ka, kc] = KANIT[o.kanit] || KANIT.yetersiz;
-      return `<tr data-k="${esc(k)}" class="${o.yillar && Object.keys(o.yillar).length > 1 ? "acilir" : ""}"><td class="n soluk-y">${i + 1}</td><td>${kurumLink(k)} <span class="kn ${o.kanit === "guclu" && t && t.fark < 0 ? "kn-r" : kc}">${o.kanit === "guclu" && t && t.fark < 0 ? "Anlamlı zayıflık" : ka}</span>${o.tutarli === false ? ` <span class="kn kn-y" title="Gözlemlerin ilk ve ikinci yarısında sonuç ters">tutarsız</span>` : ""}</td>
-        <td class="n"><span class="skor ${o.skor == null ? "" : o.skor >= 60 ? "d" : o.skor <= 40 ? "r" : ""}">${o.skor == null ? "—" : o.skor}</span></td><td>${aralik(t)}</td>
+      return `<tr data-k="${esc(k)}" class="${o.yillar && Object.keys(o.yillar).length > 1 ? "acilir" : ""}"><td class="n soluk-y">${i + 1}</td><td>${kurumLink(k)} <span class="kn ${t && t.fark < 0 && (o.kanit === "guclu" || o.kanit === "zayif") ? "kn-r" : kc}">${t && t.fark < 0 && o.kanit === "guclu" ? "Anlamlı zayıflık" : t && t.fark < 0 && o.kanit === "zayif" ? "Zayıf olumsuz sinyal" : ka}</span>${o.tutarli === false ? ` <span class="kn kn-y" title="Gözlemlerin ilk ve ikinci yarısında sonuç ters">tutarsız</span>` : ""}</td>
+        <td class="n">${guvenRozet(o.guven)}</td><td>${aralik(t)}</td>
         <td class="n">${hucre(o.seviye)}</td><td class="n">${hucre(o.yon)}</td>
         <td class="n">${h && h.n ? `<b class="${h.ort_alfa >= 0 ? "d" : "r"}">${h.ort_alfa >= 0 ? "+" : ""}${fmt(h.ort_alfa, 1)} puan</b> <span class="not">${h.n}${h.t != null ? " · t " + fmt(h.t, 1) : ""}</span>` : `<span class="soluk-y">—</span>`}</td>
         <td class="n">${n(o)}<span class="not"> / ${o.rapor ?? "—"} rapor</span></td></tr>`; }).join("")}

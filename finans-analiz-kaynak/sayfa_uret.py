@@ -206,7 +206,7 @@ def main():
         govde = f"""<section class="sayfa-bas"><a class="geri ilink" href="{k}#kurum">← Kurumlar</a>
 <h1>{e(ad)}</h1><p>{e(aciklama)}</p></section>
 <section class="kpi">
-<div class="kart"><h5>Karne skoru</h5><div class="buyuk">{sayi(kr.get('skor'), 0) if kr.get('skor') is not None else '—'}</div><div class="alt-y">50 = kıyas düzeyi · {KANIT.get(kr.get('kanit'), '')}</div></div>
+<div class="kart"><h5>Güvenilirlik</h5><div class="buyuk" style="color:{'#3FE0A6' if (kr.get('guven') or 50) >= 80 else '#9BE6C3' if (kr.get('guven') or 50) >= 60 else '#FF7A85' if (kr.get('guven') or 50) <= 20 else '#FFB37A' if (kr.get('guven') or 50) <= 40 else 'inherit'}">{('%' + str(kr.get('guven'))) if kr.get('guven') is not None else '—'}</div><div class="alt-y">kıyas oranını aştığına dair kanıtın gücü · {KANIT.get(kr.get('kanit'), '')}</div></div>
 <div class="kart"><h5>Seviye isabeti</h5><div class="buyuk">{oran(sv.get('oran'))}</div><div class="alt-y">{sans(sv)}</div></div>
 <div class="kart"><h5>Ertesi gün yön isabeti</h5><div class="buyuk">{oran(yn.get('oran'))}</div><div class="alt-y">{sans(yn)}</div></div>
 <div class="kart"><h5>Toplam rapor</h5><div class="buyuk">{len(l)}</div><div class="alt-y">Son: {gun_ad(l[0].get('t'))}</div></div>
