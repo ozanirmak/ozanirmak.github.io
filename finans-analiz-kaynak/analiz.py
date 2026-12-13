@@ -205,9 +205,10 @@ def ana():
     GK = os.path.join(KOK, "gecmis")
     RG = []
     if os.path.isdir(GK):
-        for f in sorted(os.listdir(GK)):
-            if re.fullmatch(r"\d{4}-\d{2}\.json", f):
-                RG += json.load(open(os.path.join(GK, f), encoding="utf-8"))
+        for kok_, _, dosyalar in os.walk(GK):
+            for f in sorted(dosyalar):
+                if re.fullmatch(r"\d{4}-\d{2}\.json", f):
+                    RG += json.load(open(os.path.join(kok_, f), encoding="utf-8"))
         idler = {r["id"] for r in R}
         RG = [r for r in RG if r["id"] not in idler]
     if RG and os.path.exists(os.path.join(GK, "fiyat.json")):

@@ -78,10 +78,11 @@ def gecmis_fiyat():
         except Exception as e:
             print(f"[fiyat-geçmiş] {k}: {e}", flush=True)
     kodlar = set()
-    for f in os.listdir(G):
-        if re.fullmatch(r"\d{4}-\d\d\.json", f):
-            for r in json.load(open(os.path.join(G, f), encoding="utf-8")):
-                kodlar |= set(r.get("hisse_seviye") or {}) | {h["hisse"] for h in r.get("hedefler") or []}
+    for kok_, _, dosyalar in os.walk(G):
+        for f in dosyalar:
+            if re.fullmatch(r"\d{4}-\d\d\.json", f):
+                for r in json.load(open(os.path.join(kok_, f), encoding="utf-8")):
+                    kodlar |= set(r.get("hisse_seviye") or {}) | {h["hisse"] for h in r.get("hedefler") or []}
     for n, k in enumerate(sorted(kodlar - set(v["hisse"])), 1):
         try:
             v["hisse"][k] = [[g, cl] for g, o, h, l, cl in cek(k + ".IS", "5y")]
