@@ -199,14 +199,14 @@ def main():
         kr = karne.get(ad) or {}
         sv, hd, yn = kr.get("seviye") or {}, kr.get("hedef") or {}, kr.get("yon") or {}
         oran = lambda o: "—" if o is None else f"%{sayi(o * 100, 0)}"
-        sans = lambda o: f"şans payı %{sayi(o['sans'] * 100, 0)} · {o['n']} gözlem" if o.get("n") else "gözlem yok"
-        KANIT = {"guclu": "güçlü kanıt", "zayif": "zayıf işaret", "belirsiz": "şanstan ayırt edilemiyor", "yetersiz": "veri yetersiz"}
+        sans = lambda o: f"kıyas oranı %{sayi(o['sans'] * 100, 0)} · {o['n']} gözlem" if o.get("n") else "gözlem yok"
+        KANIT = {"guclu": "anlamlı fark", "zayif": "zayıf sinyal", "belirsiz": "kıyastan ayrışmıyor", "yetersiz": "örneklem yetersiz"}
         k = "../../"
         aciklama = f"{ad} günlük bülten, teknik analiz ve hedef fiyat raporları: son {min(len(l), 50)} rapor, tahmin isabet karnesi."
         govde = f"""<section class="sayfa-bas"><a class="geri ilink" href="{k}#kurum">← Kurumlar</a>
 <h1>{e(ad)}</h1><p>{e(aciklama)}</p></section>
 <section class="kpi">
-<div class="kart"><h5>Karne skoru</h5><div class="buyuk">{sayi(kr.get('skor'), 0) if kr.get('skor') is not None else '—'}</div><div class="alt-y">50 = şanstan farksız · {KANIT.get(kr.get('kanit'), '')}</div></div>
+<div class="kart"><h5>Karne skoru</h5><div class="buyuk">{sayi(kr.get('skor'), 0) if kr.get('skor') is not None else '—'}</div><div class="alt-y">50 = kıyas düzeyi · {KANIT.get(kr.get('kanit'), '')}</div></div>
 <div class="kart"><h5>Seviye isabeti</h5><div class="buyuk">{oran(sv.get('oran'))}</div><div class="alt-y">{sans(sv)}</div></div>
 <div class="kart"><h5>Ertesi gün yön isabeti</h5><div class="buyuk">{oran(yn.get('oran'))}</div><div class="alt-y">{sans(yn)}</div></div>
 <div class="kart"><h5>Toplam rapor</h5><div class="buyuk">{len(l)}</div><div class="alt-y">Son: {gun_ad(l[0].get('t'))}</div></div>

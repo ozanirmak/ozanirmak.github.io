@@ -1,6 +1,6 @@
-"""Kurum karnesi: her tahmin, gerçekleşen fiyatla ve aynı koşullarda 'şans eseri' beklenen başarıyla karşılaştırılır.
+"""Kurum karnesi: her tahmin, gerçekleşen fiyatla ve aynı koşullarda kıyas oranıyla (bilgisiz tahminin beklenen isabeti) karşılaştırılır.
 
-Üç tür gözlem (hepsi başarı/başarısızlık + o gözlem için şans olasılığı p0):
+Üç tür gözlem (hepsi başarı/başarısızlık + o gözlem için kıyas olasılığı p0):
   seviye : destek/direnç N işlem günü içinde test edildiyse tuttu mu? p0 = aynı uzaklıktaki rastgele (placebo) seviyelerin
            aynı varlığın geçmişindeki tutma oranı.
   yon    : raporun yön görüşü (yukarı/aşağı) ertesi iş günü kapanışında doğru mu? p0 = o varlığın geçmişte o yönde kapanma oranı.
@@ -37,7 +37,7 @@ def ref(s, t):
 
 
 class Taban:
-    """Bir fiyat serisinden şans olasılıklarını hesaplar (önbellekli)."""
+    """Bir fiyat serisinden kıyas oranlarını hesaplar (önbellekli)."""
 
     def __init__(self, seri):
         self.seri = seri
@@ -203,11 +203,13 @@ def karne_hesapla(G):
     return out
 
 
-YONTEM = (f"Her tahmin, gerçekleşen fiyatla ve aynı koşulda şans eseri beklenen başarıyla karşılaştırılır. "
-          f"Seviye: verilen en yakın destek/direnç sonraki {SEVIYE_GUN} işlem gününde test edildiyse ve kapanış %1'den fazla "
-          "delmediyse 'tuttu'. Şans payı, aynı uzaklıktaki rastgele seviyelerin o varlığın geçmişinde ne sıklıkla tuttuğudur. "
-          f"Yön: raporun yukarı/aşağı görüşü ertesi iş günü kapanışıyla karşılaştırılır; şans payı varlığın geçmişte o yönde kapanma oranıdır. "
-          f"Hedef: tavsiye ya da hedef yönü {HEDEF_GUN} iş günü sonra BIST 100'ü yendi mi; şans payı %50. "
-          "Aynı kurumun aynı gün aynı varlık için tekrarları tek sayılır. Skor 50 = şanstan farksız; az gözlemde 50'ye çekilir. "
-          "Kanıt: 20'den az gözlem 'yetersiz'; çok sayıda kurum birlikte test edildiği için Benjamini-Hochberg düzeltmesiyle "
-          "q<0,05 'güçlü', p<0,10 'zayıf', diğerleri 'belirsiz'. Tutarlılık: gözlemlerin ilk ve ikinci yarısında üstünlüğün yönü aynı mı.")
+YONTEM = ("Her tahmin, gerçekleşen fiyatla ve aynı koşuldaki kıyas oranıyla karşılaştırılır. Kıyas oranı, varlık hakkında bilgisi "
+          "olmayan bir tahminin beklenen isabetidir; kurumun katma değeri isabetinin bu oranı ne kadar aştığıdır. "
+          f"Seviye: verilen en yakın destek/direnç sonraki {SEVIYE_GUN} işlem gününde test edildiyse ve kapanış %1'den fazla delmediyse "
+          "'tuttu' sayılır; kıyas oranı, aynı uzaklıktaki rastgele seviyelerin o varlığın geçmişinde tutma sıklığıdır. "
+          "Yön: raporun yukarı/aşağı görüşü ertesi iş günü kapanışıyla karşılaştırılır; kıyas oranı varlığın geçmişte o yönde kapanma oranıdır. "
+          f"Hedef: tavsiye ya da hedef yönü {HEDEF_GUN} iş günü sonra BIST 100'ü geçti mi; kıyas oranı %50. "
+          "Aynı kurumun aynı gün aynı varlık için tekrarları tek sayılır. Skor 50 kıyas düzeyidir; az gözlemde 50'ye çekilir. "
+          "Anlamlılık: 20'den az gözlem 'örneklem yetersiz'. Çok sayıda kurum birlikte test edildiği için Benjamini-Hochberg düzeltmesi "
+          "uygulanır: q<0,05 'anlamlı üstünlük' ya da 'anlamlı zayıflık', p<0,10 'zayıf sinyal', diğerleri 'kıyastan ayrışmıyor'. "
+          "Tutarlılık: gözlemlerin ilk ve ikinci yarısında farkın yönü aynı mı.")
