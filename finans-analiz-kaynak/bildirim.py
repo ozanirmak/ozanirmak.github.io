@@ -21,6 +21,13 @@ def ana():
             gonderilen.add(a)
             ok = "▲" if r["degisim"] > 0 else "▼"
             satir.append(f"{ok} {r['hisse']}: {r['kurum']} hedefi {r['eski']:g} → {r['yeni']:g} TL ({r['degisim']:+.1f}%)")
+    uy = os.path.join(KOK, "uyarilar.json")
+    for x in (json.load(open(uy, encoding="utf-8")).get("uyarilar", []) if os.path.exists(uy) else []):
+        if x.get("tur") == "gorus":  # güvenilir kurumun görüş değişikliği
+            a = f"gor|{x['kurum']}|{x['varlik']}|{x['t']}"
+            if a not in gonderilen:
+                gonderilen.add(a)
+                satir.append(f"↺ {x['metin']} (güvenilirlik %{x.get('guven')})")
     for x in s.get("ayrisma", []):
         a = f"ayr|{x['t']}|{x['mesaj']}"
         if a not in gonderilen:

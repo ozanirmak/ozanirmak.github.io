@@ -245,6 +245,13 @@ function guvenRozet(v) {
   return `<span class="guven ${c}" title="${ad}"><i style="width:${v}%"></i><b>%${v}</b></span>`;
 }
 const KANIT = {guclu: ["Anlamlı üstünlük", "kn-g"], zayif: ["Zayıf sinyal", "kn-z"], belirsiz: ["Kıyastan ayrışmıyor", "kn-b"], yetersiz: ["Örneklem yetersiz", "kn-y"]};
+let karneGrup = "tum";
+const GRUP_AD = {tum: "Tüm piyasalar", altin: "Altın", borsa: "Borsa", doviz: "Döviz"};
+function grupGor(l) {
+  if (karneGrup === "tum") return l;
+  return l.map(([k, o]) => { const g = (o.gruplar || {})[karneGrup]; return g ? [k, {...o, toplam: g, guven: g.guven, kanit: g.kanit}] : null; }).filter(Boolean);
+}
+const takipMetin = t => t && t.n >= 5 ? `Görüşlerine göre işlem yapsaydın <b class="${t.kurum >= 0 ? "d" : "r"}">${t.kurum >= 0 ? "+" : ""}%${fmt(t.kurum, 1)}</b>, sadece tutsaydın <b class="${t.tut >= 0 ? "d" : "r"}">${t.tut >= 0 ? "+" : ""}%${fmt(t.tut, 1)}</b> (${t.n} görüş)` : "";
 let karneGor = (() => { try { return localStorage.getItem("am_karne") || "basit"; } catch (e) { return "basit"; } })();
 function karneBasit(l) {
   const n = o => (o.toplam || {}).n || 0;
@@ -255,7 +262,9 @@ function karneBasit(l) {
     return `<div class="bk ${c}"><span class="bk-sira">${i + 1}</span><div class="bk-ic"><div class="bk-ust">${kurumLink(k)}<span class="bk-hukum">${h}</span></div>
       <div class="bk-yildiz" aria-label="5 üzerinden ${y} yıldız">${"★".repeat(y)}<i>${"★".repeat(5 - y)}</i></div>
       <p>Tahminlerinin <b>10'da ${on}'${["ı","i","si","ü","ü","i","sı","si","i","u","u"][on]}</b> tuttu. Hiçbir bilgisi olmayan biri 10'da ${sn} tuttururdu.</p>
-      <div class="bk-bar"><i style="width:${t.oran * 100}%"></i><b style="left:${t.sans * 100}%" title="Bilgisiz tahmin"></b></div><small>${t.n} tahmin ölçüldü</small></div></div>`; };
+      <div class="bk-bar"><i style="width:${t.oran * 100}%"></i><b style="left:${t.sans * 100}%" title="Bilgisiz tahmin"></b></div><small>${t.n} tahmin ölçüldü</small>
+      ${o.yakinlik ? `<p class="bk-ek">◎ ${karneGrup !== "tum" ? "Tüm piyasalarda, v" : "V"}erdiği seviyeler, fiyatın döndüğü noktaya ortalama <b>%${fmt(o.yakinlik.medyan, 1)}</b> uzaklıkta.</p>` : ""}
+      ${takipMetin(o.takip) ? `<p class="bk-ek">⇄ ${karneGrup !== "tum" ? "Tüm piyasalarda: " : ""}${takipMetin(o.takip)}.</p>` : ""}</div></div>`; };
   return `<div class="panel bk-panel"><div class="panel-bas"><h2>Kimi dinlemeli?</h2><span class="not">Tahminleri en çok tutan kurumlar üstte</span></div>
     <p class="karne-ozet">Her kurumun geçmiş tahminleri sonradan gerçekleşen fiyatla karşılaştırıldı. Çubuk kurumun tutturma oranı, beyaz çizgi hiçbir bilgisi olmayan birinin tutturacağı oran: çubuk çizgiyi ne kadar geçerse kurum o kadar işe yarıyor.</p>
     <div class="bk-liste">${yeter.map(kart).join("") || `<p class="kisa-bos">Henüz yeterli tahmini ölçülen kurum yok.</p>`}</div>
@@ -264,14 +273,16 @@ function karneBasit(l) {
 function karne() {
   const el = $("#karne-icerik");
   const ana = el;
-  const l = KR && KR.kurumlar ? Object.entries(KR.kurumlar) : [];
+  let l = KR && KR.kurumlar ? Object.entries(KR.kurumlar) : [];
   if (!l.length) { el.innerHTML = bos("Kurum karnesi için tahmin ve gerçekleşen fiyat birikiyor."); return; }
   const n = o => (o.toplam || {}).n || 0;
+  l = grupGor(l);
   l.sort((a, b) => (n(b[1]) >= 20) - (n(a[1]) >= 20) || (b[1].guven ?? -1) - (a[1].guven ?? -1) || n(b[1]) - n(a[1]));
-  const sec = `<div class="gor-sec" role="tablist"><button class="${karneGor === "basit" ? "on" : ""}" data-kg="basit">Basit görünüm</button><button class="${karneGor === "detay" ? "on" : ""}" data-kg="detay">Detaylı görünüm</button></div>`;
+  const cip = `<div class="grup-sec">${Object.entries(GRUP_AD).map(([g, a]) => `<button class="${g === karneGrup ? "on" : ""}" data-kgr="${g}">${a}</button>`).join("")}</div>`;
+  const sec = cip + `<div class="gor-sec" role="tablist"><button class="${karneGor === "basit" ? "on" : ""}" data-kg="basit">Basit görünüm</button><button class="${karneGor === "detay" ? "on" : ""}" data-kg="detay">Detaylı görünüm</button></div>`;
   if (karneGor === "basit") {
     el.innerHTML = sec + karneBasit(l);
-    el.querySelector(".gor-sec").onclick = karneGorSec;
+    el.querySelector(".gor-sec").onclick = karneGorSec; el.querySelector(".grup-sec").onclick = karneGrupSec;
     return;
   }
   const top = l.reduce((t, [, o]) => t + n(o), 0), guclu = l.filter(([, o]) => o.kanit === "guclu").length;
@@ -286,31 +297,58 @@ function karne() {
       <th class="n">Seviye isabeti${ip("Raporda verilen en yakın destek ya da direnç, sonraki 5 işlem gününde fiyat oraya geldiğinde tuttu mu (kapanış %1'den fazla delmedi mi). Yanındaki 'kıyas', aynı uzaklıktaki rastgele seviyelerin geçmişte tutma oranı; sonundaki sayı test edilen seviye adedi.")}</th>
       <th class="n">Ertesi gün yön${ip("Raporun yukarı ya da aşağı görüşü, ertesi iş günü kapanışında doğru çıktı mı. 'Kıyas', varlığın geçmişte o yönde kapanma oranı; örneğin altın çoğu gün yükseldiyse 'yukarı' demek tek başına başarı sayılmaz.")}</th>
       <th class="n">Hedef alfa (20 gün)${ip("Hedef fiyat ya da al/sat tavsiyesi verilen hisse, 20 iş gününde BIST 100'den ne kadar iyi (+) ya da kötü (−) gitti; tavsiye yönüne göre puan. Yanında hedef sayısı ve t değeri: t 2'nin üstündeyse fark tesadüf olmaktan uzak.")}</th>
+      <th class="n">Yakınlık${ip("Destek ya da direnç test edildiğinde, fiyatın döndüğü en uç noktanın verilen seviyeye medyan uzaklığı. Küçük olan daha isabetli: %0,5, seviyenin neredeyse tam dönüş noktasına konduğunu gösterir.")}</th>
+      <th class="n">Takip etseydin${ip("Kurumun ertesi gün yön görüşlerine göre alıp satsaydın toplam getirin, karşısında aynı günlerde varlığı sadece elinde tutsaydın getirin. İşlem maliyeti hariç, günlük getirilerin basit toplamı.")}</th>
       <th class="n">Gözlem${ip("Ölçülebilen tahmin sayısı / kurumun toplam rapor sayısı. Her rapor ölçülemez: fiyat henüz oluşmadıysa ya da raporda sayısal tahmin yoksa sayılmaz. 20 gözlemin altı 'örneklem yetersiz'.")}</th></tr></thead><tbody>
     ${l.map(([k, o], i) => { const t = o.toplam, h = o.hedef, [ka, kc] = KANIT[o.kanit] || KANIT.yetersiz;
       return `<tr data-k="${esc(k)}" class="${o.yillar && Object.keys(o.yillar).length > 1 ? "acilir" : ""}"><td class="n soluk-y">${i + 1}</td><td>${kurumLink(k)} <span class="kn ${t && t.fark < 0 && (o.kanit === "guclu" || o.kanit === "zayif") ? "kn-r" : kc}">${t && t.fark < 0 && o.kanit === "guclu" ? "Anlamlı zayıflık" : t && t.fark < 0 && o.kanit === "zayif" ? "Zayıf olumsuz sinyal" : ka}</span>${o.tutarli === false ? ` <span class="kn kn-y" title="Gözlemlerin ilk ve ikinci yarısında sonuç ters">tutarsız</span>` : ""}</td>
         <td class="n">${guvenRozet(o.guven)}</td><td>${aralik(t)}</td>
         <td class="n">${hucre(o.seviye)}</td><td class="n">${hucre(o.yon)}</td>
         <td class="n">${h && h.n ? `<b class="${h.ort_alfa >= 0 ? "d" : "r"}">${h.ort_alfa >= 0 ? "+" : ""}${fmt(h.ort_alfa, 1)} puan</b> <span class="not">${h.n}${h.t != null ? " · t " + fmt(h.t, 1) : ""}</span>` : `<span class="soluk-y">—</span>`}</td>
+        <td class="n">${o.yakinlik ? `%${fmt(o.yakinlik.medyan, 2)} <span class="not">${o.yakinlik.n}</span>` : `<span class="soluk-y">—</span>`}</td>
+        <td class="n">${o.takip && o.takip.n >= 5 ? `<b class="${o.takip.kurum >= 0 ? "d" : "r"}">${o.takip.kurum >= 0 ? "+" : ""}%${fmt(o.takip.kurum, 1)}</b> <span class="not">tut ${o.takip.tut >= 0 ? "+" : ""}%${fmt(o.takip.tut, 1)}</span>` : `<span class="soluk-y">—</span>`}</td>
         <td class="n">${n(o)}<span class="not"> / ${o.rapor ?? "—"} rapor</span></td></tr>`; }).join("")}
     </tbody></table></div></div>`;
-  el.querySelector(".gor-sec").onclick = karneGorSec;
+  el.querySelector(".gor-sec").onclick = karneGorSec; el.querySelector(".grup-sec").onclick = karneGrupSec;
   el.querySelector("table.karne").onclick = e => {
     if (e.target.closest("a")) return;
     const tr = e.target.closest("tr.acilir"); if (!tr) return;
     if (tr.nextElementSibling && tr.nextElementSibling.classList.contains("alt-satir")) { tr.nextElementSibling.remove(); return; }
     const y = KR.kurumlar[tr.dataset.k].yillar, mx = Math.max(...Object.values(y).map(v => v.n));
-    tr.insertAdjacentHTML("afterend", `<tr class="alt-satir"><td></td><td colspan="7"><div class="yillar"><b>Yıllara göre</b>${Object.entries(y).map(([yil, v]) => `<div class="yil"><span>${yil}</span><span class="yil-bar"><i style="width:${v.n / mx * 100}%"></i></span><b class="${v.fark > 0 ? "d" : v.fark < 0 ? "r" : ""}">%${fmt(v.oran * 100, 0)}</b><span class="not">kıyas %${fmt(v.sans * 100, 0)} · ${v.n} gözlem${v.p < 0.05 ? " · anlamlı" : ""}</span></div>`).join("")}</div></td></tr>`);
+    tr.insertAdjacentHTML("afterend", `<tr class="alt-satir"><td></td><td colspan="9"><div class="yillar"><b>Yıllara göre</b>${Object.entries(y).map(([yil, v]) => `<div class="yil"><span>${yil}</span><span class="yil-bar"><i style="width:${v.n / mx * 100}%"></i></span><b class="${v.fark > 0 ? "d" : v.fark < 0 ? "r" : ""}">%${fmt(v.oran * 100, 0)}</b><span class="not">kıyas %${fmt(v.sans * 100, 0)} · ${v.n} gözlem${v.p < 0.05 ? " · anlamlı" : ""}</span></div>`).join("")}</div></td></tr>`);
   };
 }
 
+const KAYNAK_AD = {isyatirim: "İş Yatırım (araştırma sitesi)", garanti: "Garanti BBVA Yatırım", a1capital: "A1 Capital", gcm: "GCM Yatırım",
+  marbas: "Marbaş Menkul", ahlatci: "Ahlatcı Yatırım", trive: "Trive Yatırım", gedik_bulten: "Gedik — günlük bülten", gedik_oneri: "Gedik — öneri bülteni", gedik_viop: "Gedik — VİOP"};
+const DURUM_AD = {ok: ["Okundu", "d"], "musteri-ozel": ["Müşterilere özel", ""], "pdf-yok": ["İçerik bulunamadı", "r"], "tarih-yok": ["Tarihi okunamadı", "r"],
+  "kapsam-disi": ["2022 öncesi", ""], robots: ["Site izin vermiyor", ""]};
+async function kaliteGoster() {
+  const el = $("#kalite-icerik"); let K;
+  try { K = await fetch("data/kalite.json?" + Date.now()).then(r => r.json()); } catch (e) { el.innerHTML = bos("Veri kalitesi raporu henüz yok."); return; }
+  const ar = Object.entries(K.arsiv || {}).sort((a, b) => b[1].toplam - a[1].toplam);
+  const ak = Object.entries(K.akis || {}).sort((a, b) => b[1].rapor - a[1].rapor);
+  el.innerHTML = `<div class="panel"><div class="panel-bas"><h2>Geçmiş arşiv taraması</h2><span class="not">kurum sitelerinden, robots.txt kurallarına uyarak</span></div>
+    <div class="tablo-sar"><table class="tablo"><thead><tr><th>Kaynak</th><th class="n">Sayfa</th><th class="n">İşlenen</th>${Object.values(DURUM_AD).map(([a]) => `<th class="n">${a}</th>`).join("")}</tr></thead><tbody>
+    ${ar.map(([k, d]) => { const isl = Object.keys(DURUM_AD).reduce((t, x) => t + (d[x] || 0), 0);
+      return `<tr><td>${esc(KAYNAK_AD[k] || k)}</td><td class="n">${d.toplam}</td><td class="n"><span class="ilerleme"><i style="width:${d.toplam ? isl / d.toplam * 100 : 0}%"></i></span> %${d.toplam ? fmt(isl / d.toplam * 100, 0) : 0}</td>
+        ${Object.entries(DURUM_AD).map(([x, [, c]]) => `<td class="n ${d[x] ? c : "soluk-y"}">${d[x] || "—"}</td>`).join("")}</tr>`; }).join("")}</tbody></table></div></div>
+    <div class="panel"><div class="panel-bas"><h2>Günlük akış</h2><span class="not">son 120 gün · ForInvest</span></div>
+    <div class="tablo-sar"><table class="tablo"><thead><tr><th>Kurum</th><th class="n">Rapor</th><th class="n">Metni okundu</th><th class="n">Sayısal tahmin çıktı</th></tr></thead><tbody>
+    ${ak.map(([k, d]) => `<tr><td>${kurumLink(k)}</td><td class="n">${d.rapor}</td><td class="n ${d.okundu < d.rapor ? "r" : ""}">%${fmt(d.okundu / d.rapor * 100, 0)}</td><td class="n">%${fmt(d.sayisal / d.rapor * 100, 0)}</td></tr>`).join("")}</tbody></table></div>
+    <p class="karne-ozet">Sayısal tahmin çıkmayan raporlar (genel yorum, şirket haberi) karneye girmez. Okunamayan sayfalar bir sonraki taramada yeniden denenir.</p></div>`;
+}
+function karneGrupSec(e) {
+  const b = e.target.closest("[data-kgr]"); if (!b) return;
+  karneGrup = b.dataset.kgr; karne();
+}
 function karneGorSec(e) {
   const b = e.target.closest("[data-kg]"); if (!b) return;
   karneGor = b.dataset.kg; try { localStorage.setItem("am_karne", karneGor); } catch (x) {}
   karne();
 }
-const ALT = {piyasa: [["seviye", "Seviyeler"], ["hedef", "Hedef fiyatlar"], ["sinyal", "Sinyaller"]], kurumlar: [["karne", "Karne"], ["kurum", "Tüm kurumlar"]]};
-const GRUP = {seviye: "piyasa", hedef: "piyasa", sinyal: "piyasa", karne: "kurumlar", kurum: "kurumlar"};
+const ALT = {piyasa: [["seviye", "Seviyeler"], ["hedef", "Hedef fiyatlar"], ["sinyal", "Sinyaller"]], kurumlar: [["karne", "Karne"], ["kurum", "Tüm kurumlar"], ["kalite", "Veri kalitesi"]]};
+const GRUP = {seviye: "piyasa", hedef: "piyasa", sinyal: "piyasa", karne: "kurumlar", kurum: "kurumlar", kalite: "kurumlar"};
 const sonAlt = {};
 function git(g) {
   if (ALT[g]) g = sonAlt[g] || ALT[g][0][0];
@@ -322,6 +360,7 @@ function git(g) {
   const a = $("#alt-sek"); a.hidden = !ALT[grp];
   if (ALT[grp]) a.innerHTML = ALT[grp].map(([k, ad]) => `<button class="${k === g ? "on" : ""}" data-g="${k}">${ad}</button>`).join("");
   document.body.dataset.g = g; document.body.dataset.grp = grp;
+  if (g === "kalite") kaliteGoster();
   history.replaceState(null, "", "#" + g); scrollTo({top: 0, behavior: "smooth"});
 }
 document.querySelector(".sekmeler").onclick = e => { const b = e.target.closest(".sek"); if (b) git(b.dataset.g); };

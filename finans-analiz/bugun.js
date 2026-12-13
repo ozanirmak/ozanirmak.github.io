@@ -9,7 +9,7 @@ const PROFIL = {
 };
 const sakla = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const oku = (k, d) => { try { const x = localStorage.getItem(k); return x ? JSON.parse(x) : d; } catch { return d; } };
-let GN = null, BG = null, sekDonem = oku("am_sek", "a1"), profil = oku("am_profil", null), gramGoster = oku("am_gram", true);
+let GN = null, BG = null, UY = null, sekDonem = oku("am_sek", "a1"), profil = oku("am_profil", null), gramGoster = oku("am_gram", true);
 const sonZiyaret = oku("am_son", null);
 sakla("am_son", new Date().toISOString());
 
@@ -57,15 +57,31 @@ function oylama(d) {
   const w = k => (o[k] || 0) / n * 100;
   return `<section class="b-kart"><h4>Kurum oylaması <span class="not">${n} kurum yön bildirdi</span></h4>
     <div class="b-oy"><i class="d" style="width:${w("yukari")}%"></i><i class="y" style="width:${w("yatay")}%"></i><i class="r" style="width:${w("asagi")}%"></i></div>
-    <div class="b-oy-etk"><span class="d">▲ Yukarı <b>${o.yukari || 0}</b></span><span>◆ Yatay <b>${o.yatay || 0}</b></span><span class="r">▼ Aşağı <b>${o.asagi || 0}</b></span></div></section>`;
+    <div class="b-oy-etk"><span class="d">▲ Yukarı <b>${o.yukari || 0}</b></span><span>◆ Yatay <b>${o.yatay || 0}</b></span><span class="r">▼ Aşağı <b>${o.asagi || 0}</b></span></div>${guvenilirOy(d)}</section>`;
+}
+function guvenilirOy(d) {
+  const g = d.guvenilir_oylama;
+  if (!g || !(g.kurumlar || []).length) return `<p class="b-gv-yok">Karnesi güvenilir (%60+) kurumlardan son 14 günde bu piyasa için yön görüşü yok.</p>`;
+  const net = g.yukari - g.asagi, yon = net > 0.05 ? ["yukari", "Yukarı"] : net < -0.05 ? ["asagi", "Aşağı"] : ["yatay", "Kararsız"];
+  return `<div class="b-gv"><h5>Güvenilir kurumlara göre <b class="${yon[0] === "yukari" ? "d" : yon[0] === "asagi" ? "r" : ""}">${yon[1]}</b></h5>
+    ${g.kurumlar.map(k => `<button class="b-gv-k" data-rid="${esc(k.id)}" data-url="${esc(k.url || "")}"><span class="b-yon ${k.yon}">${ok(k.yon)}</span>${esc(k.kurum)}${typeof guvenRozet === "function" ? guvenRozet(k.guven) : ""}<small>${esc(k.t)}</small></button>`).join("")}
+    <small class="not">Karnesi en az %60 olan kurumların son görüşü; güvenilirliği yüksek olanın sözü daha çok sayılır.</small></div>`;
+}
+function uyarilar(p) {
+  const l = ((UY && UY.uyarilar) || []).filter(x => p === "hepsi" || (p === "altin" && x.varlik === "XAUUSD") || (p === "doviz" && x.varlik === "USDTRY") ||
+    (p === "borsa" && x.varlik !== "XAUUSD" && x.varlik !== "USDTRY")).slice(0, 6);
+  if (!l.length || p === "faiz") return "";
+  const ik = {gorus: "↺", revizyon: "◎", seviye: "≡"};
+  return `<section class="b-kart b-genis b-uyari"><h4>Önemli değişiklikler <span class="not">son 30 gün</span></h4>
+    ${l.map(x => `<${x.id ? `button data-rid="${esc(x.id)}" data-url="${esc(x.url || "")}"` : "div"} class="b-uy"><span class="b-uy-ik">${ik[x.tur] || "•"}</span><span>${esc(x.metin)}${x.guven != null ? ` <span class="not">· güvenilirlik %${x.guven}</span>` : ""}</span><small>${esc((x.t || "").slice(0, 10))}</small></${x.id ? "button" : "div"}>`).join("")}</section>`;
 }
 
 function gorusler(d, baslik = "Kurumlar ne diyor") {
   const l = (d.gorusler || []).slice(0, 6);
   if (!l.length) return "";
   return `<section class="b-kart b-genis" id="b-gorus"><h4>${baslik} <span class="not">dokun, ayrıntılı yorumu aç</span></h4>
-    ${l.map(g => `<button class="b-gorus" data-rid="${esc(g.id)}"><span class="b-yon ${g.yon || "yatay"}">${g.yon ? ok(g.yon) : "•"}</span>
-      <span class="b-g-ic"><b>${esc(g.kurum)}</b><small>${esc(g.baslik)} · ${(g.t || "").slice(11, 16)}</small><span>${esc(g.ozet || kisa(g.aciklama || "") || "")}</span></span>
+    ${l.map(g => `<button class="b-gorus" data-rid="${esc(g.id)}" data-url="${esc(g.url || "")}"><span class="b-yon ${g.yon || "yatay"}">${g.yon ? ok(g.yon) : "•"}</span>
+      <span class="b-g-ic"><b>${esc(g.kurum)}${g.guven != null && typeof guvenRozet === "function" ? " " + guvenRozet(g.guven) : ""}</b><small>${esc(g.baslik)} · ${(g.t || "").slice(11, 16)}</small><span>${esc(g.ozet || kisa(g.aciklama || "") || "")}</span></span>
       <span class="b-g-y mono ${g.yon === "yukari" ? "d" : g.yon === "asagi" ? "r" : ""}">${g.beklenen != null ? yzd2(g.beklenen) : ""}</span></button>`).join("")}</section>`;
 }
 
@@ -263,7 +279,7 @@ function bugun() {
       ${p === "borsa" ? `<div class="b-izgara2">${izleme()}${hareketler()}</div>` : ""}${gorusler(d)}${derinlik(p)}`;
   }
   kok.innerHTML = `<div class="b-profil" role="tablist">${Object.entries(PROFIL).map(([k, o]) => `<button class="${k === p ? "on" : ""}" data-prof="${k}">${o.ad}</button>`).join("")}</div>
-    ${yeniRapor()}${govde}${eposta()}`;
+    ${yeniRapor()}${govde}${uyarilar(p)}${eposta()}`;
   const hed = [["Özet", ".b-izgara,.b-uclu,.b-hero"], ["Kurumlar ne diyor", "#b-gorus"], ["Derinlik", "#b-derin"]].filter(([, q]) => kok.querySelector(q));
   if (hed.length > 2) kok.querySelector(".b-profil").insertAdjacentHTML("afterend", `<nav class="b-atla" aria-label="Sayfa içi">${hed.map(([a, q]) => `<button data-atla="${q}">${a}</button>`).join("")}</nav>`);
 }
@@ -281,8 +297,11 @@ document.addEventListener("click", e => {
   if (sk) { sekDonem = sk.dataset.sek; sakla("am_sek", sekDonem); bugun(); return; }
   const gr = e.target.closest("[data-gram]");
   if (gr) { gramGoster = gr.dataset.gram === "1"; sakla("am_gram", gramGoster); bugun(); return; }
-  const g = e.target.closest(".b-gorus");
-  if (g) { detay(g.dataset.rid); return; }
+  const g = e.target.closest(".b-gorus,.b-gv-k,button.b-uy");
+  if (g) {
+    if (typeof R !== "undefined" && !R.find(x => String(x.id) === g.dataset.rid)) { if (g.dataset.url) open(g.dataset.url, "_blank", "noopener"); return; }
+    detay(g.dataset.rid); return;
+  }
   const s = e.target.closest("[data-sil]");
   if (s) { sakla("am_izle", oku("am_izle", []).filter(x => x !== s.dataset.sil)); bugun(); return; }
   const gt = e.target.closest("[data-git]");
@@ -308,7 +327,7 @@ document.addEventListener("submit", async e => {
 });
 
 async function bugunYukle() {
-  [GN, BG] = await Promise.all([al("data/gunluk.json"), al("data/baglam.json")]);
+  [GN, BG, UY] = await Promise.all([al("data/gunluk.json"), al("data/baglam.json"), al("data/uyarilar.json").catch(() => null)]);
   bugun();
   if (!profil) profilSec(true);
 }

@@ -297,7 +297,11 @@ def ana():
     json.dump({"guncelleme": simdi, "revizyonlar": rev, "ton_seri": ton_seri, "ayrisma": ayrisma,
                "konsensus": konsensus, "seviye_konsensus": seviye_kons},
               open(os.path.join(KOK, "sinyaller.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    gunluk_yaz(R, F, ana_seri, hisse, rev, konsensus, ayrisma)
+    yakin = (dt.date.today() - dt.timedelta(days=30)).isoformat()
+    RB = sorted(R + [r for r in RG if (r["t"] or "") >= yakin], key=lambda r: r["t"] or "")  # kurum sitelerinden gelen yeni raporlar da
+    gunluk_yaz(RB, F, ana_seri, hisse, rev, konsensus, ayrisma, karne)
+    uyari_yaz(RB, karne, rev, seviye_kons)
+    kalite_yaz(R, karne)
     olcum = sum((v.get("toplam") or {}).get("n", 0) for v in karne.values())
     print(f"[analiz] BİTTİ: {len(karne)} kurum, {olcum} ölçülen tahmin, {len(rev)} revizyon, {len(konsensus)} hisse konsensüsü, "
           f"{len(seviye_kons)} hisse seviye konsensüsü, {len(ayrisma)} ayrışma uyarısı", flush=True)
@@ -379,7 +383,77 @@ def llm_cumle(v, d):
         return None
 
 
-def gunluk_yaz(R, F, ana_seri, hisse, rev, konsensus, ayrisma):
+GRUP_V = {"XAUUSD": "altin", "USDTRY": "doviz", "XU100": "borsa"}
+
+
+def kurum_guven(karne, k, v):
+    """Kurumun o varlık grubundaki güvenilirliği (yeterli gözlem yoksa genel güvenilirlik), gözlem sayısıyla."""
+    o = karne.get(k) or {}
+    g = (o.get("gruplar") or {}).get(GRUP_V.get(v, "borsa")) or {}
+    if (g.get("n") or 0) >= 20:
+        return g.get("guven"), g["n"]
+    t = o.get("toplam") or {}
+    return (o.get("guven"), t.get("n") or 0) if (t.get("n") or 0) >= 20 else (None, t.get("n") or 0)
+
+
+def uyari_yaz(R, karne, rev, seviye_kons):
+    """Önemli değişiklikler: güvenilir kurumun görüş değişikliği, hedef revizyonu, çok kurumun aynı seviyede buluşması."""
+    sinir = (dt.date.today() - dt.timedelta(days=30)).isoformat()
+    son = {}
+    out = []
+    for r in sorted([r for r in R if (r["t"] or "") >= sinir], key=lambda r: r["t"] or ""):
+        o = r.get("odak") or {}
+        v, yon = o.get("varlik"), o.get("yon")
+        if not v or yon not in ("yukari", "asagi"):
+            continue
+        onceki = son.get((r["kurum"], v))
+        gv, n = kurum_guven(karne, r["kurum"], v)
+        if onceki and onceki[0] != yon and gv is not None and gv >= 60:
+            out.append({"t": r["t"], "tur": "gorus", "kurum": r["kurum"], "varlik": v, "onceki": onceki[0], "yeni": yon, "guven": gv, "id": r["id"], "url": r.get("dosya") or r.get("url"),
+                        "metin": f"{r['kurum']} ({v}) görüşünü {'yukarıdan aşağıya' if yon == 'asagi' else 'aşağıdan yukarıya'} çevirdi"})
+        son[(r["kurum"], v)] = (yon, r["t"])
+    for x in (rev or [])[:10]:
+        gv, _ = kurum_guven(karne, x.get("kurum", ""), x.get("hisse", ""))
+        out.append({"t": x.get("t") or x.get("tarih") or "", "tur": "revizyon", "kurum": x.get("kurum"), "varlik": x.get("hisse"), "guven": gv,
+                    "metin": f"{x.get('kurum')} {x.get('hisse')} hedefini {x.get('eski')} → {x.get('yeni')} olarak revize etti"})
+    for x in (seviye_kons or [])[:5]:
+        if x["kurum"] >= 3:
+            out.append({"t": simdi, "tur": "seviye", "varlik": x["hisse"], "metin": f"{x['kurum']} kurum {x['hisse']} için benzer seviye veriyor: "
+                        f"destek {x['destek']}, direnç {x['direnc']}"})
+    out.sort(key=lambda x: x["t"] or "", reverse=True)
+    json.dump({"guncelleme": simdi, "uyarilar": out[:20]}, open(os.path.join(KOK, "uyarilar.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, separators=(",", ":"))
+
+
+def kalite_yaz(R, karne):
+    """Veri kalitesi: güncel akışta kurum başına okunan/sayısal veri çıkan rapor oranı; geçmiş arşivde kaynak başına durum."""
+    kur = {}
+    for r in R:
+        k = kur.setdefault(r["kurum"], {"rapor": 0, "okundu": 0, "sayisal": 0})
+        k["rapor"] += 1; k["okundu"] += bool(r.get("okundu"))
+        k["sayisal"] += bool(r.get("seviyeler") or r.get("hedefler") or r.get("hisse_seviye") or (r.get("odak") or {}).get("yon") in ("yukari", "asagi"))
+    arsiv = {}
+    G = os.path.join(KOK, "gecmis")
+    if os.path.isdir(G):
+        for ad in sorted(os.listdir(G)):
+            y = os.path.join(G, ad, "durum.json")
+            if os.path.exists(y):
+                d = json.load(open(y, encoding="utf-8"))
+                say = {}
+                for v in d.get("bitti", {}).values():
+                    say[v] = say.get(v, 0) + 1
+                arsiv[ad] = {"toplam": len(d.get("liste") or []), **say}
+        if os.path.exists(os.path.join(G, "durum.json")):
+            say = {}
+            for v in json.load(open(os.path.join(G, "durum.json"), encoding="utf-8")).get("bitti", {}).values():
+                say[v] = say.get(v, 0) + 1
+            arsiv["isyatirim"] = {"toplam": sum(say.values()), **say}
+    json.dump({"guncelleme": simdi, "akis": kur, "arsiv": arsiv}, open(os.path.join(KOK, "kalite.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, separators=(",", ":"))
+
+
+def gunluk_yaz(R, F, ana_seri, hisse, rev, konsensus, ayrisma, karne=None):
+    karne = karne or {}
     yol = os.path.join(KOK, "gunluk.json")
     eski = json.load(open(yol, encoding="utf-8")) if os.path.exists(yol) else {}
     out = {"guncelleme": simdi, "varliklar": {}}
@@ -411,9 +485,22 @@ def gunluk_yaz(R, F, ana_seri, hisse, rev, konsensus, ayrisma):
             if b: rs.append(b)
             for e in r.get("etiketler") or []:
                 konu[e] = konu.get(e, 0) + 1
-            gor.append({"id": r["id"], "kurum": k, "t": r["t"], "baslik": r["baslik"], "yon": o.get("yon") if o.get("varlik") == v else None,
+            gv, _n = kurum_guven(karne, k, v)
+            gor.append({"id": r["id"], "url": r.get("dosya") or r.get("url"), "kurum": k, "t": r["t"], "baslik": r["baslik"], "guven": gv, "yon": o.get("yon") if o.get("varlik") == v else None,
                         "beklenen": o.get("beklenen") if o.get("varlik") == v else None, "aciklama": o.get("aciklama"), "ozet": r.get("ozet")})
-        d.update({"oylama": oy, "kurum": len(son), "medyan_destek": round(st.median(ds), 2) if ds else None,
+        sinir14 = (dt.date.today() - dt.timedelta(days=14)).isoformat()
+        gson = {}
+        for r in R:  # güvenilir kurumların son 14 gündeki en güncel görüşü
+            o = r.get("odak") or {}
+            if (r["t"] or "") >= sinir14 and o.get("varlik") == v and o.get("yon") in ("yukari", "asagi"):
+                gv_, _ = kurum_guven(karne, r["kurum"], v)
+                if gv_ is not None and gv_ >= 60:
+                    gson[r["kurum"]] = (r["kurum"], o["yon"], gv_, r["t"][:10], r["id"], r.get("dosya") or r.get("url"))
+        gvn = list(gson.values())
+        agir = {"yukari": round(sum((x[2] - 50) / 50 for x in gvn if x[1] == "yukari"), 2),
+                "asagi": round(sum((x[2] - 50) / 50 for x in gvn if x[1] == "asagi"), 2),
+                "kurumlar": [{"kurum": a, "yon": b, "guven": c, "t": t_, "id": i_, "url": u_} for a, b, c, t_, i_, u_ in sorted(gvn, key=lambda x: -x[2])]}
+        d.update({"oylama": oy, "guvenilir_oylama": agir, "kurum": len(son), "medyan_destek": round(st.median(ds), 2) if ds else None,
                   "medyan_direnc": round(st.median(rs), 2) if rs else None,
                   "konular": sorted(konu.items(), key=lambda x: -x[1])[:6],
                   "gorusler": sorted(gor, key=lambda g: (g["beklenen"] is not None, bool(g.get("ozet")), g["t"] or ""), reverse=True)[:8],

@@ -94,6 +94,7 @@ def gozlemler(R, ana_seri, hisse, xu):
             if not p_ref or len(gunler) < SEVIYE_GUN:
                 continue
             ds, rs = d.get("destek") or [], d.get("direnc") or []
+            ds, rs = [x for x in ds if x < p_ref], [x for x in rs if x > p_ref]  # yalnızca fiyatın doğru tarafındaki seviyeler
             for tip, L in (("destek", max(ds) if ds else None), ("direnc", min(rs) if rs else None)):
                 if not L:
                     continue
@@ -102,7 +103,8 @@ def gozlemler(R, ana_seri, hisse, xu):
                     continue
                 p0 = taban(v, s).seviye_p0(L / p_ref - 1, tip, gun)
                 if p0 is not None:
-                    G.append({"kurum": kurum, "tur": "seviye", "t": t, "ok": ok, "p0": p0, "v": v})
+                    uc = min(x[2] for x in gunler) if tip == "destek" else max(x[1] for x in gunler)
+                    G.append({"kurum": kurum, "tur": "seviye", "t": t, "ok": ok, "p0": p0, "v": v, "sapma": abs(uc / L - 1) * 100})
         # 2) yön görüşü
         o = r.get("odak") or {}
         yon = {"yukari": 1, "asagi": -1}.get(o.get("yon"))
@@ -114,7 +116,7 @@ def gozlemler(R, ana_seri, hisse, xu):
                 ret = gunler[-1][3] / p_ref - 1
                 p0 = taban(v, s).yon_p0(yon)
                 if p0 is not None and ret != 0:
-                    G.append({"kurum": kurum, "tur": "yon", "t": t, "ok": ret * yon > 0, "p0": p0, "v": v, "getiri": ret * yon * 100})
+                    G.append({"kurum": kurum, "tur": "yon", "t": t, "ok": ret * yon > 0, "p0": p0, "v": v, "getiri": ret * yon * 100, "ham": ret * 100})
         # 3) hedef fiyat yönü (BIST 100'e göre)
         for h in r.get("hedefler") or []:
             kod = h["hisse"]
@@ -166,6 +168,25 @@ def bh(pler):
     return q
 
 
+GRUP = {"XAUUSD": "altin", "USDTRY": "doviz"}
+
+
+def grup(v):
+    return GRUP.get(v, "borsa")
+
+
+def guven_hesapla(ozetler):
+    """{ad: ozet} -> {ad: (guven, kanit, q)}; BH düzeltmesi aynı kümedeki kurumlar arasında."""
+    isim = [k for k in ozetler if ozetler[k]]
+    out = {}
+    for k, q in zip(isim, bh([ozetler[k]["p"] for k in isim])):
+        o, n = ozetler[k], ozetler[k]["n"]
+        yon = 1 if o["fark"] > 0 else -1 if o["fark"] < 0 else 0
+        out[k] = (round(50 + yon * 50 * (1 - q) * n / (n + ONSEL)),
+                  "yetersiz" if n < 20 else "guclu" if q < 0.05 else "zayif" if o["p"] < 0.10 else "belirsiz", q)
+    return out
+
+
 def karne_hesapla(G):
     kurumlar = {}
     for g in G:
@@ -193,16 +214,23 @@ def karne_hesapla(G):
         for g in gl:
             yillar.setdefault(g["t"][:4], []).append(g)
         donem = {y: {x: v for x, v in ozet(l).items() if x in ("n", "oran", "sans", "fark", "p")} for y, l in sorted(yillar.items())}
-        out[k] = {**ka, "toplam": top, "yillar": donem, "skor": max(0, min(100, skor)), "tutarli": tutarli,
+        sap = sorted(g["sapma"] for g in gl if g.get("sapma") is not None)
+        yakin = {"n": len(sap), "medyan": round(sap[len(sap) // 2], 2)} if len(sap) >= 5 else None
+        yg_ = [g for g in gl if g["tur"] == "yon"]
+        takip = {"n": len(yg_), "kurum": round(sum(g["getiri"] for g in yg_), 2), "tut": round(sum(g["ham"] for g in yg_), 2),
+                 "isabetli_gun": sum(1 for g in yg_ if g["ok"])} if len(yg_) >= 5 else None
+        gruplar = {}
+        for g in gl:
+            gruplar.setdefault(grup(g["v"]), []).append(g)
+        out[k] = {**ka, "toplam": top, "yillar": donem, "yakinlik": yakin, "takip": takip,
+                  "gruplar": {x: ozet(l) for x, l in gruplar.items()}, "skor": max(0, min(100, skor)), "tutarli": tutarli,
                   "ilk": gl[0]["t"][:10], "son": gl[-1]["t"][:10]}
-    isim = list(out)
-    for k, q in zip(isim, bh([out[k]["toplam"]["p"] for k in isim])):
-        o, n = out[k], out[k]["toplam"]["n"]
-        o["toplam"]["q"] = q
-        # Güvenilirlik: kıyası aşma yönündeki kanıtın gücü (çoklu karşılaştırma ve örneklem büyüklüğüyle düzeltilmiş), %50 = belirsiz
-        yon = 1 if o["toplam"]["fark"] > 0 else -1 if o["toplam"]["fark"] < 0 else 0
-        o["guven"] = round(50 + yon * 50 * (1 - q) * n / (n + ONSEL))
-        o["kanit"] = ("yetersiz" if n < 20 else "guclu" if q < 0.05 else "zayif" if o["toplam"]["p"] < 0.10 else "belirsiz")
+    # Güvenilirlik: kıyası aşma yönündeki kanıtın gücü (çoklu karşılaştırma ve örneklem büyüklüğüyle düzeltilmiş), %50 = belirsiz
+    for k, (gv, kn, q) in guven_hesapla({k: o["toplam"] for k, o in out.items()}).items():
+        out[k].update(guven=gv, kanit=kn); out[k]["toplam"]["q"] = q
+    for gr in ("altin", "borsa", "doviz"):
+        for k, (gv, kn, q) in guven_hesapla({k: o["gruplar"].get(gr) for k, o in out.items()}).items():
+            out[k]["gruplar"][gr].update(guven=gv, kanit=kn, q=q)
     return out
 
 
@@ -216,6 +244,10 @@ YONTEM = ("Her tahmin, gerçekleşen fiyatla ve aynı koşuldaki kıyas oranıyl
           "Anlamlılık: 20'den az gözlem 'örneklem yetersiz'. Çok sayıda kurum birlikte test edildiği için Benjamini-Hochberg düzeltmesi "
           "uygulanır: q<0,05 'anlamlı üstünlük' ya da 'anlamlı zayıflık', p<0,10 'zayıf sinyal', diğerleri 'kıyastan ayrışmıyor'. "
           "Tutarlılık: gözlemlerin ilk ve ikinci yarısında farkın yönü aynı mı. "
+          "Seviyeler fiyatın doğru tarafında olmalı (destek altında, direnç üstünde); karşı taraftaki seviyeler ölçülmez. "
+          "Yakınlık: test edilen seviyelerde, fiyatın döndüğü en uç noktanın seviyeye medyan uzaklığı (%); küçük olan daha isabetli. "
+          "Takip simülasyonu: kurumun ertesi gün yön görüşlerine göre işlem yapan birinin toplam getirisi ile aynı günlerde varlığı "
+          "yalnızca elinde tutan birinin getirisi (işlem maliyeti hariç, basit toplam). "
           "Güvenilirlik (%): kurumun kıyas oranını aştığına dair kanıtın gücü; çoklu karşılaştırma düzeltmesi (q) ve gözlem sayısıyla "
           "ağırlıklandırılır: 50 + 50 × (1 − q) × n/(n+20), kıyasın altındaysa 50'nin altına iner. %50 = belirsiz; %80 ve üstü kıyası "
           "tutarlı biçimde aşıyor; %20 ve altı kıyasın tutarlı biçimde altında. Az gözlemde %50'ye yakın kalır.")

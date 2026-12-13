@@ -3,13 +3,42 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "17 */3 * * *"   # arşiv bitene kadar 3 saatte bir; her kaynak kaldığı yerden devam eder
+  workflow_run:               # zamanlayıcı tetiklenmezse yedek: ana güncelleme her bittiğinde kontrol et
+    workflows: ["Finans analiz toplayici"]
+    types: [completed]
 permissions:
   contents: write
 concurrency:
   group: finans-gecmis
   cancel-in-progress: false
 jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    outputs:
+      calis: ${{ steps.k.outputs.calis }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 30 }
+      - id: k
+        name: Arsivde is kaldi mi, son tarama 3 saatten eski mi
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, os, glob, subprocess, time
+          kalan = 0
+          for y in glob.glob("finans-analiz/data/gecmis/*/durum.json"):
+              d = json.load(open(y, encoding="utf-8"))
+              if not y.split("/")[-2].startswith("gedik"):
+                  kalan += len(set(d.get("liste") or []) - set(d.get("bitti") or {}))
+          son = subprocess.run(["git", "log", "-1", "--format=%ct", "--", "finans-analiz/data/gecmis"], capture_output=True, text=True).stdout.strip()
+          eski = time.time() - int(son or 0) > 170 * 60
+          gunluk = time.time() - int(son or 0) > 23 * 3600   # arşiv bitse de günde bir yeni raporlar için
+          print(f"calis={'true' if (kalan and eski) or gunluk or os.environ.get('OLAY') != 'workflow_run' else 'false'}")
+          EOF
+        env:
+          OLAY: ${{ github.event_name }}
   cek:
+    needs: kontrol
+    if: needs.kontrol.outputs.calis == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 55
     strategy:
@@ -30,8 +59,8 @@ jobs:
           git add finans-analiz/data/gecmis/${{ matrix.kaynak }}; git commit -qm "Gecmis arsiv: ${{ matrix.kaynak }}" || exit 0
           for i in 1 2 3 4 5 6; do git pull -q --rebase && git push -q && break; sleep $((RANDOM % 20 + 5)); done
   karne:
-    needs: cek
-    if: always()
+    needs: [kontrol, cek]
+    if: always() && needs.kontrol.outputs.calis == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
