@@ -1,4 +1,4 @@
-"""Dört mağazanın ürün sayfasındaki güncel fiyatı (schema.org Offer) okur, prices.json yazar."""
+"""Mağaza ürün sayfasındaki güncel fiyatı (schema.org Offer) okur, prices.json yazar."""
 import json, re, sys, datetime as dt
 from playwright.sync_api import sync_playwright
 
@@ -8,6 +8,9 @@ URLS = {
     "n11": "https://www.n11.com/urun/ahlatci-10-gr-22-ayar-3-mm-kibrit-copu-bilezik-19291978?magaza=ahlatcikuyumculuk",
     "idefix": "https://www.idefix.com/10-gr-22-ayar-ajda-bilezik-milenyum-mucevher-p-5684269?vendorId=5397",
 }
+
+# Diğer üç mağaza bulut sunucularını 403 ile engelliyor; buradan istek atılmaz.
+CLOUD = ["idefix"]
 
 def offer_price(blocks):
     for text in blocks:
@@ -31,7 +34,8 @@ def main(out, previous):
         data = {}
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        for name, url in URLS.items():
+        for name in CLOUD:
+            url = URLS[name]
             page = browser.new_page(locale="tr-TR")
             item = data.get(name, {})
             item["url"] = url

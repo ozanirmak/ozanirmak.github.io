@@ -17,12 +17,12 @@ jobs:
       - run: pip install playwright && playwright install --with-deps chromium
       - name: Fiyatları 2 dakikada bir oku, ons-data dalına yaz
         run: |
-          git config user.name ons-makas-bot
-          git config user.email actions@users.noreply.github.com
           mkdir /tmp/out && cd /tmp/out
           git init -q -b ons-data
+          git config user.name ons-makas-bot
+          git config user.email actions@users.noreply.github.com
           git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
-          if git fetch -q --depth 1 origin ons-data; then git show FETCH_HEAD:prices.json > prices.json; fi
+          if git fetch -q --depth 1 origin ons-data; then git show FETCH_HEAD:prices.json > prices.json; else cp "$GITHUB_WORKSPACE/ons-makas/seed.json" prices.json; fi
           for i in 1 2 3 4; do
             python "$GITHUB_WORKSPACE/ons-makas/scrape.py" prices.json prices.json
             git add prices.json

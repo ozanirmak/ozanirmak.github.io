@@ -19,11 +19,13 @@ b{font:700 32px 'JetBrains Mono',monospace;display:block}
 .tr b{color:var(--or)}.dn b{color:var(--cy)}
 svg{width:100%;height:90px;display:block}
 #durum{color:var(--mu);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 4px;text-align:right;border-bottom:1px solid #2a356e}th:first-child,td:first-child{text-align:left}td{font-family:'JetBrains Mono',monospace}a{color:var(--cy)}.eski{color:var(--mu)}
 </style>
 </head>
 <body>
 <main>
-<h1>Ons makası: Türkiye – Dünya</h1>
+<h1>Altın makası</h1>
+<section class="card"><small>10 gr 22 ayar bilezik: mağaza − piyasa</small><table><thead><tr><th>Mağaza</th><th>Fiyat ₺</th><th>Makas ₺</th><th>%</th></tr></thead><tbody id="liste"></tbody></table><small id="ref">–</small></section>
 <section class="card"><small>Fark (Türkiye − Dünya)</small><b id="fark">–</b><span id="yuzde">–</span></section>
 <div class="row">
 <section class="card tr"><small>Türkiye ons ($)</small><b id="tr">–</b><small id="trd">–</small></section>
@@ -39,12 +41,25 @@ const $=id=>document.getElementById(id), OZ=31.1034768, hist=[];
 const f=(n,d=2)=>n.toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const sign=n=>(n>0?'+':'')+f(n);
 const get=async u=>{const r=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout(4500)});if(!r.ok)throw Error(r.status);return r.json()};
+let shops={}, piyasa=0;
+function liste(){
+  if(!piyasa)return;
+  $('liste').innerHTML=Object.entries(shops).sort((a,b)=>b[1].price-a[1].price).map(([n,s])=>{
+    const m=s.price-piyasa, old=Date.now()-new Date(s.time)>20*60*1000;
+    const z=new Date(s.time).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    return `<tr class="${old?'eski':''}"><td><a href="${s.url}" target="_blank" rel="noopener">${n}</a><small>${old?'eski · ':''}${z}</small></td><td>${f(s.price)}</td><td>${sign(m)}</td><td>${sign(m/piyasa*100)}</td></tr>`}).join('');
+}
+async function magaza(){
+  try{shops=await get('https://raw.githubusercontent.com/ozanirmak/ozanirmak.github.io/ons-data/prices.json?t='+Date.now());liste()}catch(e){}
+  setTimeout(magaza,60000);
+}
 async function tick(){
   try{
     const [t,w]=await Promise.all([get('https://finans.truncgil.com/v4/today.json'),get('https://api.gold-api.com/price/XAU')]);
     const usd=(t.USD.Buying+t.USD.Selling)/2, g=(t.GRA.Buying+t.GRA.Selling)/2, dn=w.price;
     if(!(usd>0&&g>0&&dn>0))throw Error('boş veri');
     const tr=g*OZ/usd, d=tr-dn;
+    piyasa=t.YIA.Selling*10; $('ref').textContent=`Piyasa (22 ayar bilezik satış, 10 gr): ${f(piyasa)} ₺ · truncgil ${t.Update_Date}`; liste();
     $('tr').textContent=f(tr); $('dn').textContent=f(dn);
     $('fark').textContent=sign(d)+' $'; $('yuzde').textContent='%'+sign(d/dn*100);
     $('gram').textContent=sign(d*usd/OZ)+' ₺';
@@ -58,7 +73,7 @@ async function tick(){
   }catch(e){$('durum').textContent='Veri alınamadı ('+e.message+'), tekrar deneniyor.'}
   setTimeout(tick,5000);
 }
-tick();
+tick(); magaza();
 </script>
 </body>
 </html>
