@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       max-parallel: 10
       matrix:
-        kaynak: [gedik_bulten, gedik_oneri, gedik_viop, garanti, a1capital, marbas, tacirler, gcm, ahlatci, trive]
+        kaynak: [gedik_bulten, gedik_oneri, gedik_viop, garanti, a1capital, marbas, gcm, ahlatci, trive]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
