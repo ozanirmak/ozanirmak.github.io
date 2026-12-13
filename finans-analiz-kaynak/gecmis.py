@@ -126,6 +126,12 @@ def site(kok, desen, kurum, haric=r"$^"):
         govde = govde.group(2) if govde else h
         yasak = r"faaliyet|politika|sozlesme|sözleşme|form|kvkk|aydinlatma|bilgilendirme|ucret|tarife|bagimsiz|denetim|esas-sozlesme"
         pdfler = [x for x in re.findall(r'href="([^"]+\.pdf[^"]*)"', govde, re.I) if not re.search(yasak, x, re.I)]
+        nd = re.search(r'"pdfDataUrl"\s*:\s*"(https?://[^"]+?\.pdf)"', h)  # Next.js sayfa verisi (ör. Gedik)
+        if not pdfler and nd:
+            pdfler = [nd.group(1)]
+            zt = re.search(r'"datetime"\s*:\s*"(20\d\d-\d\d-\d\d)', h)
+            if zt:
+                _lastmod[url] = zt.group(1)
         if not pdfler:  # sayfa gövdesi dışında, adı tarih ya da bülten içeren PDF
             pdfler = [x for x in re.findall(r'href="([^"]+\.pdf[^"]*)"', h, re.I)
                       if not re.search(yasak, x, re.I) and (tarih_bul(x) or re.search(r"bulten|bülten|analiz|rapor", x, re.I))]
