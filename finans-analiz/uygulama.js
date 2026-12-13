@@ -238,6 +238,7 @@ function sinyaller() {
 }
 
 const GUVEN = v => v == null ? ["—", "g0"] : v >= 80 ? ["g5", "Güvenilir"] : v >= 60 ? ["g4", "Olumlu"] : v > 40 ? ["g3", "Belirsiz"] : v > 20 ? ["g2", "Zayıf"] : ["g1", "Güvenilmez"];
+const ip = t => `<span class="ipucu" tabindex="0" role="button" aria-label="Açıklama" data-ip="${esc(t)}">?</span>`;
 function guvenRozet(v) {
   if (v == null) return `<span class="soluk-y">—</span>`;
   const [c, ad] = GUVEN(v);
@@ -256,7 +257,13 @@ function karne() {
   el.innerHTML = `<div class="panel"><div class="panel-bas"><h2>Kurum karnesi</h2><span class="not">${KR.guncelleme ? "Güncelleme " + esc(KR.guncelleme.slice(0, 16).replace("T", " ")) : ""}</span></div>
     <p class="karne-ozet">${top} tahmin gerçekleşen fiyatla ölçüldü. <b>Güvenilirlik</b>, kurumun isabetinin kıyas oranını (bilgisiz bir tahminin beklenen isabeti) tutarlı biçimde aştığına dair kanıtın gücüdür: %50 belirsiz, %80 üstü güvenilir, %20 altı kıyasın altında. Gözlem arttıkça kesinleşir. ${guclu ? `<b>${guclu} kurumda</b> fark istatistiksel olarak güçlü.` : "henüz hiçbir kurumun farkı istatistiksel olarak kanıtlanmadı; gözlem biriktikçe kesinleşecek."}</p>
     ${KR.yontem ? `<details class="yontem"><summary>Güvenilirlik nasıl hesaplanıyor ve nasıl test edildi?</summary><p>${esc(KR.yontem)}</p></details>` : ""}
-    <div class="tablo-sar"><table class="tablo karne"><thead><tr><th>#</th><th>Kurum</th><th class="n" title="Kıyas oranını aştığına dair kanıtın gücü">Güvenilirlik</th><th>Kıyasa göre fark (%95 güven)</th><th class="n">Seviye isabeti</th><th class="n">Ertesi gün yön</th><th class="n">Hedef alfa (20 gün)</th><th class="n">Gözlem</th></tr></thead><tbody>
+    <div class="tablo-sar"><table class="tablo karne"><thead><tr><th>#</th><th>Kurum${ip("Raporu yayımlayan banka ya da aracı kurum. Yanındaki etiket sonucun istatistiksel olarak ne kadar kesin olduğunu söyler; birden fazla yıl varsa satıra dokununca yıllara göre kırılım açılır.")}</th>
+      <th class="n">Güvenilirlik${ip("Kurumun tahminlerinin kıyas oranını tutarlı biçimde aştığına dair kanıtın gücü. %50 belirsiz, %80 ve üstü güvenilir, %20 ve altı kıyasın altında. Gözlem sayısı ve aynı anda çok kurum test edilmesi hesaba katılır; az gözlemde %50'ye yakın kalır.")}</th>
+      <th>Kıyasa göre fark${ip("Kurumun isabeti ile kıyas oranı arasındaki fark. Turuncu nokta ölçülen fark, gri çizgi %95 güven aralığı. Ortadaki çizginin sağı kıyastan iyi, solu kötü. Aralık ortayı kesiyorsa fark henüz kesin değil.")}</th>
+      <th class="n">Seviye isabeti${ip("Raporda verilen en yakın destek ya da direnç, sonraki 5 işlem gününde fiyat oraya geldiğinde tuttu mu (kapanış %1'den fazla delmedi mi). Yanındaki 'kıyas', aynı uzaklıktaki rastgele seviyelerin geçmişte tutma oranı; sonundaki sayı test edilen seviye adedi.")}</th>
+      <th class="n">Ertesi gün yön${ip("Raporun yukarı ya da aşağı görüşü, ertesi iş günü kapanışında doğru çıktı mı. 'Kıyas', varlığın geçmişte o yönde kapanma oranı; örneğin altın çoğu gün yükseldiyse 'yukarı' demek tek başına başarı sayılmaz.")}</th>
+      <th class="n">Hedef alfa (20 gün)${ip("Hedef fiyat ya da al/sat tavsiyesi verilen hisse, 20 iş gününde BIST 100'den ne kadar iyi (+) ya da kötü (−) gitti; tavsiye yönüne göre puan. Yanında hedef sayısı ve t değeri: t 2'nin üstündeyse fark tesadüf olmaktan uzak.")}</th>
+      <th class="n">Gözlem${ip("Ölçülebilen tahmin sayısı / kurumun toplam rapor sayısı. Her rapor ölçülemez: fiyat henüz oluşmadıysa ya da raporda sayısal tahmin yoksa sayılmaz. 20 gözlemin altı 'örneklem yetersiz'.")}</th></tr></thead><tbody>
     ${l.map(([k, o], i) => { const t = o.toplam, h = o.hedef, [ka, kc] = KANIT[o.kanit] || KANIT.yetersiz;
       return `<tr data-k="${esc(k)}" class="${o.yillar && Object.keys(o.yillar).length > 1 ? "acilir" : ""}"><td class="n soluk-y">${i + 1}</td><td>${kurumLink(k)} <span class="kn ${t && t.fark < 0 && (o.kanit === "guclu" || o.kanit === "zayif") ? "kn-r" : kc}">${t && t.fark < 0 && o.kanit === "guclu" ? "Anlamlı zayıflık" : t && t.fark < 0 && o.kanit === "zayif" ? "Zayıf olumsuz sinyal" : ka}</span>${o.tutarli === false ? ` <span class="kn kn-y" title="Gözlemlerin ilk ve ikinci yarısında sonuç ters">tutarsız</span>` : ""}</td>
         <td class="n">${guvenRozet(o.guven)}</td><td>${aralik(t)}</td>
