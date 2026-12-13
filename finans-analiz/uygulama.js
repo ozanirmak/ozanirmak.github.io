@@ -454,7 +454,7 @@ function detay(id) {
 function detayKapat() { if ($("#detay").hidden) return; $("#detay").hidden = true; document.body.classList.remove("kilit"); if (location.hash.startsWith("#rapor-")) history.back(); }
 document.addEventListener("click", e => {
   const z = e.target.closest("svg.zoom, .grafik svg");
-  if (z && !e.target.closest("#tamekran")) { const k = $("#tamekran-ic"); k.innerHTML = ""; const c = z.cloneNode(true); c.removeAttribute("width"); c.removeAttribute("height"); k.appendChild(c); $("#tamekran").hidden = false; document.body.classList.add("kilit"); return; }
+  if (z && !e.target.closest("#tamekran")) { const k = $("#tamekran-ic"); k.innerHTML = ""; const c = z.cloneNode(true); c.removeAttribute("width"); c.removeAttribute("height"); c.removeAttribute("style"); c.setAttribute("preserveAspectRatio", "xMidYMid meet"); k.appendChild(c); $("#tamekran").hidden = false; document.body.classList.add("kilit"); return; }
   if (e.target.closest("#tamekran")) { $("#tamekran").hidden = true; if ($("#detay").hidden) document.body.classList.remove("kilit"); return; }
   if (e.target.closest("[data-kapat]") || e.target.id === "detay") { detayKapat(); return; }
   const k = e.target.closest("article.rapor.tikla");

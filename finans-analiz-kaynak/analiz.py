@@ -345,6 +345,13 @@ def gunun_cumlesi(v, d):
             bas = "yükseliş" if y > a else "düşüş" if a > y else None
             parca.append(f"Yön bildiren {n} kurumun {y}{ek(y)} yukarı, {a}{ek(a)} aşağı bekliyor" +
                          (f"; ağırlık {bas} tarafında." if bas else "; görüşler dengeli."))
+    K = d.get("kurum") or 0
+    if K > n:
+        if parca:
+            parca[0] = re.sub(r"^Yön bildiren \d+ kurumun ", "Bunların ", parca[0]).replace("Yön bildiren tek kurum", "O kurum").replace(
+                f"Yön bildiren {n} kurum yatay", "Hepsi yatay")
+        parca.insert(0, f"{ad} hakkında rapor yazan {K} kurumdan {n}{ek(n)} net bir yön bildirdi." if n else
+                     f"{ad} hakkında rapor yazan {K} kurumdan hiçbiri net bir yön bildirmedi.")
     if d.get("medyan_destek") and d.get("medyan_direnc"):
         parca.append(f"Kurumların ortak aralığı {fmt(d['medyan_destek'])} destek ile {fmt(d['medyan_direnc'])} direnç arası.")
     elif d.get("medyan_destek"):
@@ -507,12 +514,15 @@ def gunluk_yaz(R, F, ana_seri, hisse, rev, konsensus, ayrisma, karne=None):
                   "tarih": (ilgili[0]["t"] or "")[:10] if ilgili else None})
         temel = gunun_cumlesi(v, d)
         onceki = (eski.get("varliklar") or {}).get(v) or {}
-        imza = json.dumps([d["oylama"], d["medyan_destek"], d["medyan_direnc"], d["tarih"]])
+        imza = json.dumps([d["oylama"], d["medyan_destek"], d["medyan_direnc"], d["tarih"], d.get("kurum"), "v3"])
         if onceki.get("imza") == imza and onceki.get("cumle"):
             d["cumle"], d["cumle_kaynak"] = onceki["cumle"], onceki.get("cumle_kaynak", "kural")
         else:
             lc = llm_cumle(v, d)
             d["cumle"], d["cumle_kaynak"] = (lc, "yz") if lc else (temel, "kural")
+            o_ = d["oylama"]; n_ = o_["yukari"] + o_["yatay"] + o_["asagi"]
+            if lc and (d.get("kurum") or 0) > n_:  # yapay zekâ cümlesine de toplam kurum sayısını ekle
+                d["cumle"] = temel.split(". ")[0] + ". " + lc
         d["imza"] = imza
         out["varliklar"][v] = d
     if F.get("XAUUSD") and F.get("USDTRY"):
