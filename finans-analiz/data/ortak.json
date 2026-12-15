@@ -1,53 +1,53 @@
 {
  "surum": 1,
- "guncelleme": "2026-12-12T14:10+03:00",
+ "guncelleme": "2026-12-15T17:29+03:00",
  "kaynak_not": "Rasat derlemesi; yatırım danışmanlığı değildir.",
  "altin": {
-  "fiyat": 3743.7,
-  "gunluk_degisim_yuzde": -0.06,
+  "fiyat": 3700.5,
+  "gunluk_degisim_yuzde": 0.3,
   "kurum_oylama": {
    "yukari": 0,
    "yatay": 0,
-   "asagi": 5
+   "asagi": 1
   },
-  "medyan_destek": 3632.25,
-  "medyan_direnc": 3770,
-  "ozet": "Yön bildiren 5 kurumun tamamı aşağı bekliyor; yukarı diyen yok. Kurumların ortak aralığı 3.632 destek ile 3.770 direnç arası.",
-  "gram_tl": 6160.63,
-  "gram_tl_gunluk_degisim_yuzde": 0.3,
+  "medyan_destek": 3650.88,
+  "medyan_direnc": 3722.0,
+  "ozet": "Ons altın hakkında rapor yazan 4 kurumdan 1'i net bir yön bildirdi. O kurum aşağı bekliyor. Kurumların ortak aralığı 3.651 destek ile 3.722 direnç arası.",
+  "gram_tl": 6097.65,
+  "gram_tl_gunluk_degisim_yuzde": 0.4,
   "merkez_bankasi_12ay_net_ton": 241.5,
-  "altin_gumus_orani": 86.48,
+  "altin_gumus_orani": 86.85,
   "abd_reel_faiz_10y": [
-   "2026-12-10",
-   2.8
+   "2026-12-11",
+   2.79
   ],
-  "dolar_endeksi": 105.51
+  "dolar_endeksi": 106.014
  },
  "borsa": {
-  "fiyat": 10776.0,
-  "gunluk_degisim_yuzde": -0.59,
+  "fiyat": 10902.5801,
+  "gunluk_degisim_yuzde": 0.13,
   "kurum_oylama": {
-   "yukari": 2,
+   "yukari": 0,
    "yatay": 0,
-   "asagi": 2
+   "asagi": 0
   },
-  "medyan_destek": 10723.0,
-  "medyan_direnc": 10904.0,
-  "ozet": "Yön bildiren 4 kurumun 2'si yukarı, 2'si aşağı bekliyor; görüşler dengeli. Kurumların ortak aralığı 10.723 destek ile 10.904 direnç arası."
+  "medyan_destek": 10699.0,
+  "medyan_direnc": 10880.5,
+  "ozet": "BIST 100 hakkında rapor yazan 9 kurumdan hiçbiri net bir yön bildirmedi. Kurumların ortak aralığı 10.699 destek ile 10.880 direnç arası."
  },
  "dolar": {
-  "fiyat": 51.1839,
-  "gunluk_degisim_yuzde": 0.36,
+  "fiyat": 51.2521,
+  "gunluk_degisim_yuzde": 0.1,
   "kurum_oylama": {
    "yukari": 1,
    "yatay": 0,
    "asagi": 0
   },
-  "medyan_destek": 51.15,
+  "medyan_destek": 51.08,
   "medyan_direnc": 51.25,
-  "ozet": "Yön bildiren tek kurum yukarı bekliyor. Kurumların ortak aralığı 51,15 destek ile 51,25 direnç arası.",
-  "kur": 51.1839,
-  "euro": 55.127,
+  "ozet": "Dolar/TL hakkında rapor yazan 8 kurumdan 1'i net bir yön bildirdi. O kurum yukarı bekliyor. Kurumların ortak aralığı 51,08 destek ile 51,25 direnç arası.",
+  "kur": 51.175,
+  "euro": 55.0997,
   "tcmb_anket_tahmin": {
    "yıl sonu": 51.68,
    "12 ay sonra": 61.89
@@ -129,6 +129,41 @@
     "deger": 30.04,
     "t": "2026-12-11T09:06",
     "id": "6b1b92dd5623134edb2da7f0"
+   },
+   {
+    "kurum": "A1 Capital",
+    "ufuk": "yıl sonu",
+    "deger": 103.7,
+    "t": "2026-12-11T07:30",
+    "id": "g-a1capital-com-tr-gunluk-bulten-11-aralik-2026"
+   },
+   {
+    "kurum": "Ahlatcı Yatırım",
+    "ufuk": "yıl sonu",
+    "deger": 31.0,
+    "t": "2026-12-04T07:30",
+    "id": "g-tirma-gunluk-bultenler-36287-piyasalarda-bugun-4-aralik-2026"
+   },
+   {
+    "kurum": "A1 Capital",
+    "ufuk": "2026 sonu",
+    "deger": 30.12,
+    "t": "2026-12-04T07:30",
+    "id": "g-a1capital-com-tr-gunluk-bulten-4-aralik-2026"
+   },
+   {
+    "kurum": "İş Yatırım",
+    "ufuk": "1 ay sonra",
+    "deger": 30.11,
+    "t": "2026-11-30T07:30",
+    "id": "g-rma-isyatirim-com-tr-2026-11-30-piyasalarda-bugun-30-11-2026"
+   },
+   {
+    "kurum": "A1 Capital",
+    "ufuk": "12 ay sonra",
+    "deger": 56.9,
+    "t": "2026-11-24T07:30",
+    "id": "g-a1capital-com-tr-gunluk-bulten-24-kasim-2026"
    }
   ]
  },
@@ -156,16 +191,16 @@
    "2027": 3.8
   },
   "anket_donem": "Aralık 2026",
-  "tl_faiz_yb_getiri_yuzde": 41.56,
+  "tl_faiz_yb_getiri_yuzde": 41.98,
   "para_piyasasi_ilk5": null,
   "para_piyasasi_guncelleme": null
  },
  "yilbasindan_getiri_yuzde": {
-  "Gram altın": 2.77,
-  "Ons altın ($)": -13.76,
-  "Gümüş ($)": -38.27,
-  "Dolar/TL": 19.17,
-  "BIST 100": -4.31,
-  "TL faiz (brüt)": 41.56
+  "Gram altın": 1.77,
+  "Ons altın ($)": -14.72,
+  "Gümüş ($)": -39.22,
+  "Dolar/TL": 19.32,
+  "BIST 100": -3.2,
+  "TL faiz (brüt)": 41.98
  }
 }
