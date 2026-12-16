@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://ozanirmak.github.io/finans-analiz/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://ozanirmak.github.io/finans-analiz/</loc><lastmod>2026-12-16</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/hisse/MGROS/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://ozanirmak.github.io/finans-analiz/hisse/AGHOL/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/hisse/PGSUS/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/hisse/KCHOL/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/hisse/ARCLK/</loc><lastmod>2026-12-15</lastmod></url>
@@ -17,7 +18,6 @@
 <url><loc>https://ozanirmak.github.io/finans-analiz/hisse/SAHOL/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/hisse/KCAER/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/hisse/AEFES/</loc><lastmod>2026-12-15</lastmod></url>
-<url><loc>https://ozanirmak.github.io/finans-analiz/hisse/AGHOL/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/hisse/AHGAZ/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/hisse/ALTNY/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/hisse/ASELS/</loc><lastmod>2026-12-15</lastmod></url>
@@ -102,8 +102,13 @@
 <url><loc>https://ozanirmak.github.io/finans-analiz/hisse/FROTO/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/hisse/GRSEL/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/hisse/NTGAZ/</loc><lastmod>2026-12-15</lastmod></url>
-<url><loc>https://ozanirmak.github.io/finans-analiz/kurum/info-yatirim/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://ozanirmak.github.io/finans-analiz/kurum/ahlatci-yatirim/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://ozanirmak.github.io/finans-analiz/kurum/turib/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://ozanirmak.github.io/finans-analiz/kurum/is-yatirim/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/kurum/ikon-menkul/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://ozanirmak.github.io/finans-analiz/kurum/integral-yatirim/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://ozanirmak.github.io/finans-analiz/kurum/global-menkul/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://ozanirmak.github.io/finans-analiz/kurum/info-yatirim/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/kurum/meksa-yatirim/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/kurum/aktif-yatirim/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/kurum/vakifbank/</loc><lastmod>2026-12-15</lastmod></url>
@@ -111,7 +116,6 @@
 <url><loc>https://ozanirmak.github.io/finans-analiz/kurum/phillipcapital/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/kurum/gedik-yatirim/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/kurum/tskb/</loc><lastmod>2026-12-15</lastmod></url>
-<url><loc>https://ozanirmak.github.io/finans-analiz/kurum/ahlatci-yatirim/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/kurum/is-bankasi/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/kurum/seker-yatirim/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/kurum/albaraka-turk/</loc><lastmod>2026-12-15</lastmod></url>
@@ -120,7 +124,6 @@
 <url><loc>https://ozanirmak.github.io/finans-analiz/kurum/kuveyt-turk/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/kurum/qnb-invest/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/kurum/deniz-yatirim/</loc><lastmod>2026-12-15</lastmod></url>
-<url><loc>https://ozanirmak.github.io/finans-analiz/kurum/is-yatirim/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/kurum/ziraat-yatirim/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/kurum/ata-yatirim/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/kurum/anadolu-yatirim/</loc><lastmod>2026-12-15</lastmod></url>
@@ -128,19 +131,16 @@
 <url><loc>https://ozanirmak.github.io/finans-analiz/kurum/yapi-kredi-yatirim/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/kurum/oyak-yatirim/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/kurum/fiba-yatirim/</loc><lastmod>2026-12-15</lastmod></url>
-<url><loc>https://ozanirmak.github.io/finans-analiz/kurum/integral-yatirim/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/kurum/investaz-yatirim/</loc><lastmod>2026-12-15</lastmod></url>
-<url><loc>https://ozanirmak.github.io/finans-analiz/kurum/bizim-menkul/</loc><lastmod>2026-12-11</lastmod></url>
-<url><loc>https://ozanirmak.github.io/finans-analiz/kurum/turib/</loc><lastmod>2026-12-11</lastmod></url>
+<url><loc>https://ozanirmak.github.io/finans-analiz/kurum/bizim-menkul/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://ozanirmak.github.io/finans-analiz/kurum/kuzey-menkul-degerler/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://ozanirmak.github.io/finans-analiz/kurum/destek-yatirim/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://ozanirmak.github.io/finans-analiz/kurum/baskent-menkul-degerler/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/kurum/akbank/</loc><lastmod>2026-12-11</lastmod></url>
-<url><loc>https://ozanirmak.github.io/finans-analiz/kurum/global-menkul/</loc><lastmod>2026-12-11</lastmod></url>
-<url><loc>https://ozanirmak.github.io/finans-analiz/kurum/kuzey-menkul-degerler/</loc><lastmod>2026-12-11</lastmod></url>
-<url><loc>https://ozanirmak.github.io/finans-analiz/kurum/destek-yatirim/</loc><lastmod>2026-12-11</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/kurum/turkiye-sigorta/</loc><lastmod>2026-12-11</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/kurum/ncm-investment/</loc><lastmod>2026-12-11</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/kurum/piramit-menkul/</loc><lastmod>2026-12-11</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/kurum/vakif-yatirim/</loc><lastmod>2026-12-11</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/kurum/icbc-yatirim/</loc><lastmod>2026-12-11</lastmod></url>
-<url><loc>https://ozanirmak.github.io/finans-analiz/kurum/baskent-menkul-degerler/</loc><lastmod>2026-12-11</lastmod></url>
 <url><loc>https://ozanirmak.github.io/finans-analiz/kurum/iktisatbank/</loc><lastmod>2026-12-11</lastmod></url>
 </urlset>
