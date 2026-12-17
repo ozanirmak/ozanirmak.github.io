@@ -1,10 +1,10 @@
 {
  "surum": 1,
- "guncelleme": "2026-12-17T21:06+03:00",
+ "guncelleme": "2026-12-17T21:36+03:00",
  "kaynak_not": "Rasat derlemesi; yatırım danışmanlığı değildir.",
  "altin": {
-  "fiyat": 3728.8999,
-  "gunluk_degisim_yuzde": 2.48,
+  "fiyat": 3733.2,
+  "gunluk_degisim_yuzde": 2.59,
   "kurum_oylama": {
    "yukari": 0,
    "yatay": 0,
@@ -13,8 +13,8 @@
   "medyan_destek": 3660.0,
   "medyan_direnc": 3700.0,
   "ozet": "Ons altın hakkında rapor yazan 13 kurumdan 1'i net bir yön bildirdi. O kurum aşağı bekliyor. Kurumların ortak aralığı 3.660 destek ile 3.700 direnç arası.",
-  "gram_tl": 6149.94,
-  "gram_tl_gunluk_degisim_yuzde": 2.6,
+  "gram_tl": 6157.07,
+  "gram_tl_gunluk_degisim_yuzde": 2.72,
   "merkez_bankasi_12ay_net_ton": 241.5,
   "altin_gumus_orani": 85.29,
   "abd_reel_faiz_10y": [
@@ -36,7 +36,7 @@
   "ozet": "BIST 100 hakkında rapor yazan 22 kurumdan 5'i net bir yön bildirdi. Bunların tamamı aşağı bekliyor; yukarı diyen yok. Kurumların ortak aralığı 10.661 destek ile 10.866 direnç arası."
  },
  "dolar": {
-  "fiyat": 51.2979,
+  "fiyat": 51.2982,
   "gunluk_degisim_yuzde": 0.12,
   "kurum_oylama": {
    "yukari": 0,
