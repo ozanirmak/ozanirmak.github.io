@@ -1,6 +1,10 @@
 name: finans-gecmis
 on:
   workflow_dispatch:
+    inputs:
+      yedek:
+        description: "1 ise yalnizca tarama eskiyse calisir"
+        default: "0"
   schedule:
     - cron: "17 */3 * * *"   # arşiv bitene kadar 3 saatte bir; her kaynak kaldığı yerden devam eder
   workflow_run:               # zamanlayıcı tetiklenmezse yedek: ana güncelleme her bittiğinde kontrol et
@@ -35,7 +39,7 @@ jobs:
           print(f"calis={'true' if (kalan and eski) or gunluk or os.environ.get('OLAY') != 'workflow_run' else 'false'}")
           EOF
         env:
-          OLAY: ${{ github.event_name }}
+          OLAY: ${{ github.event.inputs.yedek == '1' && 'workflow_run' || github.event_name }}
   cek:
     needs: kontrol
     if: needs.kontrol.outputs.calis == 'true'

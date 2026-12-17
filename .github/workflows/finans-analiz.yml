@@ -5,60 +5,57 @@ on:
       maks:
         description: "Bir calismada islenecek en fazla yeni rapor"
         default: "120"
+      dongu:
+        description: "1 ise gun boyu 30 dakikada bir doner"
+        default: "0"
   schedule:
-    - cron: "*/30 5-16 * * 1-5"
+    - cron: "7 5-15 * * 1-5"   # biri atlanirsa sonraki baslatir; calisan is varken yenisi bekler
     - cron: "15 18 * * 1-5"
 permissions:
   contents: write
   issues: write
+  actions: write
 concurrency:
   group: finans-analiz
   cancel-in-progress: false
 jobs:
   topla:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install -q httpx pymupdf
-      - name: 0/5 Cikarim testleri
-        run: python3 finans-analiz-kaynak/test_cikar.py && python3 finans-analiz-kaynak/test_karne.py
-      - name: 1/5 Raporlari topla ve isle
-        run: python3 finans-analiz-kaynak/toplayici.py
+      - name: Toplama dongusu (30 dakikada bir tur)
         env:
+          DONGU: ${{ (github.event_name == 'schedule' || github.event.inputs.dongu == '1') && '1' || '0' }}
           MAKS_YENI: ${{ github.event.inputs.maks || '60' }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           LLM_GERI: ${{ github.event.inputs.maks && '40' || '15' }}
-      - name: 2/5 Gun sonu fiyatlari
-        run: python3 finans-analiz-kaynak/fiyat.py
-        continue-on-error: true
-      - name: 2b/5 Piyasa baglam verileri
-        run: python3 finans-analiz-kaynak/baglam.py
-        continue-on-error: true
-      - name: 3/5 Kurum karnesi ve sinyaller
-        run: python3 finans-analiz-kaynak/analiz.py
-      - name: 3b/5 Diger projeler icin ortak veri (ortak.json)
-        continue-on-error: true
-        run: python3 finans-analiz-kaynak/ortak.py
-      - name: 4/5 Hisse ve kurum sayfalari, sitemap, RSS
-        run: python3 finans-analiz-kaynak/sayfa_uret.py
-      - name: 5/5 Bildirim
-        run: python3 finans-analiz-kaynak/bildirim.py
-        continue-on-error: true
-        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-      - name: Yayinla
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add finans-analiz
-          git diff --cached --quiet && exit 0
-          git commit -qm "Finans analiz: veri guncellendi"
-          git pull --rebase -q && git push -q
+          bitis=$(date -u -d "18:40" +%s)   # gunun son turu
+          sure=$(( $(date +%s) + 5 * 3600 ))  # is suresi sinirindan once devret
+          hata=0
+          while true; do
+            bas=$(date +%s)
+            git fetch -q origin main && git reset -q --hard origin/main
+            if bash finans-analiz-kaynak/tur.sh; then hata=0; else hata=$((hata + 1)); fi
+            gh workflow run finans-gecmis.yml -f yedek=1 || true
+            [ "$hata" -ge 3 ] && exit 1
+            [ "$DONGU" = 1 ] || break
+            sonraki=$((bas + 1800))
+            if [ "$sonraki" -ge "$sure" ] || [ "$sonraki" -ge "$bitis" ]; then break; fi
+            bekle=$((sonraki - $(date +%s)))
+            [ "$bekle" -gt 0 ] && sleep "$bekle"
+          done
+          [ "$hata" = 0 ]
       - name: Hata olursa bildir
         if: failure()
         env:
