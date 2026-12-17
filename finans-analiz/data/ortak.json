@@ -1,10 +1,10 @@
 {
  "surum": 1,
- "guncelleme": "2026-12-17T18:36+03:00",
+ "guncelleme": "2026-12-17T19:07+03:00",
  "kaynak_not": "Rasat derlemesi; yatırım danışmanlığı değildir.",
  "altin": {
-  "fiyat": 3687.7,
-  "gunluk_degisim_yuzde": 1.34,
+  "fiyat": 3694.3999,
+  "gunluk_degisim_yuzde": 1.53,
   "kurum_oylama": {
    "yukari": 0,
    "yatay": 0,
@@ -13,15 +13,15 @@
   "medyan_destek": 3660.0,
   "medyan_direnc": 3700.0,
   "ozet": "Ons altın hakkında rapor yazan 13 kurumdan 1'i net bir yön bildirdi. O kurum aşağı bekliyor. Kurumların ortak aralığı 3.660 destek ile 3.700 direnç arası.",
-  "gram_tl": 6082.59,
-  "gram_tl_gunluk_degisim_yuzde": 1.48,
+  "gram_tl": 6092.97,
+  "gram_tl_gunluk_degisim_yuzde": 1.65,
   "merkez_bankasi_12ay_net_ton": 241.5,
-  "altin_gumus_orani": 85.17,
+  "altin_gumus_orani": 85.07,
   "abd_reel_faiz_10y": [
    "2026-12-15",
    2.77
   ],
-  "dolar_endeksi": 106.332
+  "dolar_endeksi": 106.28
  },
  "borsa": {
   "fiyat": 10891.46,
@@ -36,8 +36,8 @@
   "ozet": "BIST 100 hakkında rapor yazan 22 kurumdan 5'i net bir yön bildirdi. Bunların tamamı aşağı bekliyor; yukarı diyen yok. Kurumların ortak aralığı 10.661 destek ile 10.866 direnç arası."
  },
  "dolar": {
-  "fiyat": 51.3029,
-  "gunluk_degisim_yuzde": 0.13,
+  "fiyat": 51.2973,
+  "gunluk_degisim_yuzde": 0.12,
   "kurum_oylama": {
    "yukari": 0,
    "yatay": 0,
@@ -46,8 +46,8 @@
   "medyan_destek": 51.23,
   "medyan_direnc": 51.35,
   "ozet": "Dolar/TL hakkında rapor yazan 10 kurumdan hiçbiri net bir yön bildirmedi. Kurumların ortak aralığı 51,23 destek ile 51,35 direnç arası.",
-  "kur": 51.3024,
-  "euro": 55.0359,
+  "kur": 51.2962,
+  "euro": 55.0236,
   "tcmb_anket_tahmin": {
    "yıl sonu": 51.68,
    "12 ay sonra": 61.89
@@ -203,10 +203,10 @@
   "para_piyasasi_guncelleme": null
  },
  "yilbasindan_getiri_yuzde": {
-  "Gram altın": 1.45,
-  "Ons altın ($)": -15.06,
-  "Gümüş ($)": -38.28,
-  "Dolar/TL": 19.44,
+  "Gram altın": 1.65,
+  "Ons altın ($)": -14.89,
+  "Gümüş ($)": -38.08,
+  "Dolar/TL": 19.43,
   "BIST 100": -3.29,
   "TL faiz (brüt)": 42.26
  }
