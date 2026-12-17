@@ -363,6 +363,9 @@ def llm_cikar(metin, anahtar, model=None):
                        timeout=90)
         if r.status_code == 200:
             break
+        if r.status_code == 404:  # listede görünüp kullanıma kapatılmış model
+            _BITEN.add(model)
+            continue
         if r.status_code == 429 and re.search(r"exceeded your current quota|PerDay", r.text):
             _BITEN.add(model)
             print(f"  {model} günlük kotası doldu, sonraki modele geçiliyor", flush=True)
