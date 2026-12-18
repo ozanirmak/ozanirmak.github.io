@@ -1,53 +1,53 @@
 {
  "surum": 1,
- "guncelleme": "2026-12-18T15:03+03:00",
+ "guncelleme": "2026-12-18T15:17+03:00",
  "kaynak_not": "Rasat derlemesi; yatırım danışmanlığı değildir.",
  "altin": {
-  "fiyat": 3665.3,
-  "gunluk_degisim_yuzde": -1.86,
+  "fiyat": 3669.1001,
+  "gunluk_degisim_yuzde": -1.75,
   "kurum_oylama": {
-   "yukari": 1,
+   "yukari": 2,
    "yatay": 0,
    "asagi": 0
   },
-  "medyan_destek": 3651.58,
-  "medyan_direnc": 3699.47,
-  "ozet": "Ons altın hakkında rapor yazan 7 kurumdan 1'i net bir yön bildirdi. O kurum yukarı bekliyor. Kurumların ortak aralığı 3.652 destek ile 3.699 direnç arası.",
-  "gram_tl": 6058.57,
-  "gram_tl_gunluk_degisim_yuzde": -1.56,
+  "medyan_destek": 3655.0,
+  "medyan_direnc": 3705.0,
+  "ozet": "Ons altın hakkında rapor yazan 11 kurumdan 2'si net bir yön bildirdi. Bunların tamamı yukarı bekliyor; aşağı diyen yok. Kurumların ortak aralığı 3.655 destek ile 3.705 direnç arası.",
+  "gram_tl": 6065.05,
+  "gram_tl_gunluk_degisim_yuzde": -1.45,
   "merkez_bankasi_12ay_net_ton": 241.5,
-  "altin_gumus_orani": 85.84,
+  "altin_gumus_orani": 85.87,
   "abd_reel_faiz_10y": [
    "2026-12-16",
    2.81
   ],
-  "dolar_endeksi": 106.085
+  "dolar_endeksi": 106.123
  },
  "borsa": {
-  "fiyat": 10975.3203,
-  "gunluk_degisim_yuzde": 0.77,
+  "fiyat": 10967.8096,
+  "gunluk_degisim_yuzde": 0.7,
   "kurum_oylama": {
-   "yukari": 3,
-   "yatay": 1,
+   "yukari": 5,
+   "yatay": 2,
    "asagi": 0
   },
-  "medyan_destek": 11000.0,
-  "medyan_direnc": 10980,
-  "ozet": "BIST 100 hakkında rapor yazan 12 kurumdan 4'ü net bir yön bildirdi. Bunların 3'ü yukarı bekliyor; aşağı diyen yok. Kurumların ortak aralığı 11.000 destek ile 10.980 direnç arası."
+  "medyan_destek": 10807.0,
+  "medyan_direnc": 10971.5,
+  "ozet": "BIST 100 hakkında rapor yazan 20 kurumdan 7'si net bir yön bildirdi. Bunların 5'i yukarı bekliyor; aşağı diyen yok. Kurumların ortak aralığı 10.807 destek ile 10.972 direnç arası."
  },
  "dolar": {
-  "fiyat": 51.4126,
+  "fiyat": 51.4143,
   "gunluk_degisim_yuzde": 0.31,
   "kurum_oylama": {
    "yukari": 0,
    "yatay": 0,
    "asagi": 0
   },
-  "medyan_destek": 51.25,
-  "medyan_direnc": 51.34,
-  "ozet": "Dolar/TL hakkında rapor yazan 12 kurumdan hiçbiri net bir yön bildirmedi. Kurumların ortak aralığı 51,25 destek ile 51,34 direnç arası.",
-  "kur": 51.4063,
-  "euro": 55.1104,
+  "medyan_destek": 51.35,
+  "medyan_direnc": 51.56,
+  "ozet": "Dolar/TL hakkında rapor yazan 7 kurumdan hiçbiri net bir yön bildirmedi. Kurumların ortak aralığı 51,35 destek ile 51,56 direnç arası.",
+  "kur": 51.3779,
+  "euro": 55.1224,
   "tcmb_anket_tahmin": {
    "yıl sonu": 51.68,
    "12 ay sonra": 61.89
@@ -59,6 +59,13 @@
     "deger": 140.0,
     "t": "2026-12-18T10:05",
     "id": "6b24db525623134edb2dea34"
+   },
+   {
+    "kurum": "Akbank",
+    "ufuk": "2025 sonu",
+    "deger": 89.7,
+    "t": "2026-12-18T09:10",
+    "id": "6b24ce735623134edb2de9a4"
    },
    {
     "kurum": "A1 Capital",
@@ -129,13 +136,6 @@
     "deger": 30.0,
     "t": "2026-12-11T09:32",
     "id": "6b1b98eb5623134edb2da814"
-   },
-   {
-    "kurum": "Akbank",
-    "ufuk": "2025 sonu",
-    "deger": 90.2,
-    "t": "2026-12-11T09:20",
-    "id": "6b1b9648229a0d740f7afcac"
    },
    {
     "kurum": "PhillipCapital",
@@ -210,11 +210,11 @@
   "para_piyasasi_guncelleme": null
  },
  "yilbasindan_getiri_yuzde": {
-  "Gram altın": 1.06,
-  "Ons altın ($)": -15.58,
-  "Gümüş ($)": -39.12,
-  "Dolar/TL": 19.7,
-  "BIST 100": -2.58,
+  "Gram altın": 1.17,
+  "Ons altın ($)": -15.42,
+  "Gümüş ($)": -39.04,
+  "Dolar/TL": 19.62,
+  "BIST 100": -2.61,
   "TL faiz (brüt)": 42.4
  }
 }
