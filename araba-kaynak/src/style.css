@@ -43,3 +43,22 @@ dialog form button{padding:9px 16px;border-radius:8px;background:#eee}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 .yok { position: fixed; inset: 0; display: grid; place-content: center; padding: 24px; max-width: 34em; margin: auto; text-align: center; font-size: 16px; line-height: 1.5; }
+
+#colors[hidden]{display:none}
+#find{flex:none;width:40px;height:40px;display:grid;place-content:center}
+#pick{width:min(640px,94vw);height:min(620px,82dvh);padding:16px;overflow:hidden}
+#pick[open]{display:flex;flex-direction:column;gap:10px}
+.bar{display:flex;gap:8px}
+#q{flex:1;min-width:0;font:inherit;font-size:16px;color:#3c382f;background:#f1f1ef;border:0;border-radius:9px;padding:11px 13px}
+#q:focus-visible{outline:2px solid #2a5c9a}
+#shut{padding:0 12px;border-radius:9px}
+#brands{flex:none;display:flex;gap:4px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+#brands button{flex:none;padding:7px 11px;border-radius:9px;background:#f1f1ef;white-space:nowrap}
+#brands [aria-pressed=true]{background:#3c382f;color:#fff}
+#count{margin:0;font-size:12px;color:var(--ink2)}
+#hits{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px;align-content:start}
+#hits button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:9px 11px;border-radius:9px}
+#hits button:hover{background:#f1f1ef}
+#hits [aria-current]{background:#e9e7e1}
+#hits b{font-size:14px;color:#3c382f}
+#hits span{font-size:12px;color:var(--ink2)}

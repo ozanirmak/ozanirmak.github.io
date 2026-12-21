@@ -1,3 +1,4 @@
+import { more } from './cars2.js';
 // Araba ayarları. Yeni araba: .glb dosyasını kaynak/ içine koy, buraya bir kayıt ekle, `npm run bake -- id` çalıştır.
 // roles: kaynak malzeme adı → sayfadaki malzeme. Yazılmayan malzeme kendi haliyle kalır ('keep').
 const CC = 'CC BY 4.0';
@@ -7,7 +8,7 @@ put('paint', 60, 92); put('chrome', 57, 58, 67, 72, 79, 61); put('lens', 65, 75,
 put('rubber', 95, 63); put('dark', 62, 68, 71, 97, 64, 69, 85, 86, 90, 93); put('black', 70, 78, 80, 83, 91, 96, 77);
 put('interior', 81); put('red', 55); put('amber', 74); put('mirror', 76); put('bulb', 94, 59); put('white', 73, 82, 84, 87, 88); put('lens', 89);
 
-export const groups = { klasik: 'Klasikler', gunluk: 'Gündelik', ekstra: 'Ekstra' };
+export const groups = { klasik: 'Klasikler', gunluk: 'Gündelik', suv: 'SUV', spor: 'Spor', ekstra: 'Ekstra' };
 export const cars = [
   {
     id: 'beetle', group: 'klasik', name: 'Volkswagen Beetle', sub: '1200, 1960’lar', src: 'vw-fusca.glb', length: 4.07, yaw: 90, roles: beetle,
@@ -119,4 +120,9 @@ export const cars = [
     colors: ['#5c6063', '#b3201b', '#e2e2de', '#1d3f6b', '#c98f1a'], flake: 1,
     credit: { title: 'FREE 1975 Porsche 911 (930) Turbo', by: 'Lionsharp Studios', url: 'https://sketchfab.com/3d-models/free-1975-porsche-911-930-turbo-8568d9d14a994b9cae59499f0dbed21e', license: CC },
   },
+  ...more,
 ];
+
+// Marka, adın başından okunur; iki sözcüklü markalar burada
+const iki = ['Land Rover', 'Rolls-Royce', 'Mercedes-Benz', 'Aston Martin', 'Alfa Romeo'];
+export const brandOf = (c) => c.brand || iki.find((b) => c.name.startsWith(b)) || (c.name.startsWith('Mercedes-') ? 'Mercedes-Benz' : c.name.startsWith('Willys') ? 'Jeep' : c.name.split(' ')[0]);

@@ -64,6 +64,7 @@ vec3 flakes(vec3 p, float size){ vec3 q=p/size, i=floor(q), f=fract(q), n=vec3(0
 const std = (o) => withAO(new T.MeshStandardMaterial({ side: T.DoubleSide, ...o }));
 const phys = (o) => withAO(new T.MeshPhysicalMaterial({ side: T.DoubleSide, ...o }));
 export const make = {
+  livery: () => phys({ metalness: 0.15, roughness: 0.42, clearcoat: 1, clearcoatRoughness: 0.04 }),
   chrome: () => std({ color: '#d6d8da', metalness: 1, roughness: 0.07 }),
   steel: () => std({ color: '#8d8f91', metalness: 1, roughness: 0.38 }),
   rim: () => std({ color: '#c3c6c9', metalness: 0.9, roughness: 0.26 }),

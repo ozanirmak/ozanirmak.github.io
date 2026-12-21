@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import GUI from 'three/addons/libs/lil-gui.module.min.js';
-import { cars, groups } from './cars.js';
+import { cars, groups, brandOf } from './cars.js';
 import { make, paintMaterial, withAO } from './materials.js';
 import { DofRenderer } from './dof.js';
 import { studioEnv } from './studio.js';
@@ -41,6 +41,8 @@ async function load(car) {
       m = paintMaterial(role === 'atlas'); m.userData.u.uFlake.value = car.flake ?? 0.6; root.userData.paints.push(m);
       if (role === 'atlas') { m.map = src.map; m.roughnessMap = m.metalnessMap = src.metalnessMap; }
       if (src.normalMap) { m.normalMap = src.normalMap; m.normalScale.copy(src.normalScale); }
+    } else if (role === 'livery') {
+      m = make.livery(); m.map = src.map; m.color.copy(src.color); if (src.normalMap) { m.normalMap = src.normalMap; m.normalScale.copy(src.normalScale); }
     } else if (make[role]) {
       m = src.normalMap ? make[role](car) : (mats[role] ??= make[role](car));
       if (src.normalMap) { m.normalMap = src.normalMap; m.normalScale.copy(src.normalScale); }
@@ -87,6 +89,7 @@ let tab = null;
 function ui(car) {
   $('#name').textContent = car.name; $('#sub').textContent = car.sub; document.title = car.name + ' · Araba Vitrini';
   $('#colors').replaceChildren(...car.colors.map((c, i) => { const b = document.createElement('button'); b.innerHTML = '<i></i>'; b.style.setProperty('--k', c); b.setAttribute('aria-label', 'Renk ' + (i + 1)); b.setAttribute('aria-pressed', i === (car.pick ?? 0)); b.onclick = () => setColor(car, i); return b; }));
+  $('#colors').hidden = !car.colors.length;
   if (tab !== car.group) {
     tab = car.group;
     $('#list').replaceChildren(...cars.filter((c) => c.group === tab).map((c) => { const b = document.createElement('button'); b.textContent = c.short || c.name; b.dataset.id = c.id; b.onclick = () => show(c); return b; }));
@@ -97,7 +100,23 @@ function ui(car) {
 $('#tabs').append(...Object.entries(groups).map(([g, label]) => { const b = document.createElement('button'); b.textContent = label; b.dataset.g = g; b.role = 'tab'; b.onclick = () => tab !== g && show(cars.find((c) => c.group === g)); return b; }));
 const step = (n) => show(cars[(cars.indexOf(want) + n + cars.length) % cars.length]);
 $('#prev').onclick = () => step(-1); $('#next').onclick = () => step(1);
-addEventListener('keydown', (e) => { if (e.target.closest?.('.lil-gui,dialog')) return; if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
+addEventListener('keydown', (e) => { if (e.target.closest?.('.lil-gui,dialog')) return; if (e.key === '/' ) { e.preventDefault(); $('#find').click(); } if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
+
+// --- Arama: metin ve marka birlikte süzer, ikisi de boşsa bütün arabalar
+const flat = (t) => t.toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f’']/g, '').replace(/[-–]/g, ' ');
+const byName = [...cars].sort((a, b) => a.name.localeCompare(b.name, 'tr')), brands = [...new Set(byName.map(brandOf))].sort((a, b) => a.localeCompare(b, 'tr'));
+let brand = '';
+function hits() {
+  const w = flat($('#q').value).split(/\s+/).filter(Boolean), L = byName.filter((c) => (!brand || brandOf(c) === brand) && w.every((x) => flat(brandOf(c) + ' ' + c.name + ' ' + c.sub + ' ' + groups[c.group]).includes(x)));
+  $('#count').textContent = L.length ? L.length + ' araba' : 'Bu aramaya uyan araba yok.';
+  $('#hits').replaceChildren(...L.map((c) => { const b = document.createElement('button'), n = document.createElement('b'), i = document.createElement('span'); n.textContent = c.name; i.textContent = c.sub; b.append(n, i); if (c === want) b.setAttribute('aria-current', 'true'); b.onclick = () => { $('#pick').close(); show(c); }; return b; }));
+  for (const b of $('#brands').children) b.setAttribute('aria-pressed', b.dataset.b === brand);
+}
+$('#brands').append(...['', ...brands].map((x) => { const b = document.createElement('button'); b.textContent = x || 'Hepsi'; b.dataset.b = x; b.onclick = () => { brand = brand === x ? '' : x; hits(); $('#hits').scrollTop = 0; }; return b; }));
+$('#q').oninput = hits; $('#shut').onclick = () => $('#pick').close();
+$('#q').onkeydown = (e) => { if (e.key === 'Enter') $('#hits').firstElementChild?.click(); };
+$('#pick').onclick = (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); };
+$('#find').onclick = () => { $('#q').value = ''; brand = ''; hits(); $('#pick').showModal(); if (!phone) $('#q').focus(); };
 $('#credits ul').append(...cars.map((c) => { const li = document.createElement('li'), a = document.createElement('a'); a.href = c.credit.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = c.credit.title; const l = document.createElement('a'); l.href = 'https://creativecommons.org/licenses/by/4.0/'; l.target = '_blank'; l.rel = 'noopener'; l.textContent = c.credit.license; li.append(c.name + ': ', a, ', ' + c.credit.by + ', ', l, c.credit.note ? '. ' + c.credit.note : ''); return li; }));
 $('#info').onclick = () => $('#credits').showModal();
 

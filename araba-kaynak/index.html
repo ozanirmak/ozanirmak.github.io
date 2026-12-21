@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Araba Vitrini</title>
-<meta name="claude:search" content="Tarayıcıda dönen 3D araba vitrini. Klasik, gündelik ve ekstra gruplarındaki 18 arabadan biri seçilir, fareyle ya da parmakla döndürülür, yakınlaştırılır, boya rengi değiştirilir. Açık gri sade zemin, metalik pullu boya, yumuşak gölge ve ayarlanabilir alan derinliği vardır. Araba konfigüratörü, 3D showroom.">
+<meta name="claude:search" content="Tarayıcıda dönen 3D araba vitrini. Klasik, gündelik, SUV, spor ve ekstra gruplarındaki 112 arabadan biri seçilir ya da aranır, fareyle ya da parmakla döndürülür, yakınlaştırılır, boya rengi değiştirilir. Açık gri sade zemin, metalik pullu boya, yumuşak gölge ve ayarlanabilir alan derinliği vardır. Araba konfigüratörü, 3D showroom.">
 <meta name="description" content="Klasik ve gündelik arabaları tarayıcıda 3D döndür, rengini değiştir.">
 <meta name="theme-color" content="#e5e5e5">
 <meta name="color-scheme" content="only light">
@@ -19,9 +19,15 @@
 <nav aria-label="Araba seçimi">
   <div id="colors" role="group" aria-label="Boya rengi"></div>
   <div id="tabs" role="tablist"></div>
-  <div class="row"><button id="prev" aria-label="Önceki araba">‹</button><div id="list"></div><button id="next" aria-label="Sonraki araba">›</button></div>
+  <div class="row"><button id="find" aria-label="Araba ara" title="Araba ara"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button><button id="prev" aria-label="Önceki araba">‹</button><div id="list"></div><button id="next" aria-label="Sonraki araba">›</button></div>
 </nav>
 <button id="info" aria-expanded="false">Modeller</button>
+<dialog id="pick" aria-label="Araba ara">
+  <div class="bar"><input id="q" type="search" placeholder="Marka, model ya da yıl" autocomplete="off" spellcheck="false" aria-label="Ara"><button id="shut">Kapat</button></div>
+  <div id="brands" role="group" aria-label="Marka"></div>
+  <p id="count" role="status"></p>
+  <div id="hits"></div>
+</dialog>
 <dialog id="credits"><h2>3D modeller</h2><ul></ul><p>Modeller yön, ölçü, malzeme ve sıkıştırma için düzenlendi. Marka adları sahiplerine aittir, bu sayfanın markalarla bağı yoktur.</p><form method="dialog"><button>Kapat</button></form></dialog>
 <script type="module" src="/src/main.js"></script>
 </body>
