@@ -10,7 +10,9 @@ import { studioEnv } from './studio.js';
 
 const $ = (q) => document.querySelector(q), BASE = import.meta.env.BASE_URL + 'models/';
 const phone = matchMedia('(max-width:760px)').matches;
-const renderer = new T.WebGLRenderer({ canvas: $('#c'), antialias: false, alpha: false, powerPreference: 'high-performance' });
+let renderer;
+try { renderer = new T.WebGLRenderer({ canvas: $('#c'), antialias: false, alpha: false, powerPreference: 'high-performance' }); }
+catch (e) { document.body.innerHTML = '<p class="yok">Bu tarayıcıda 3D görüntü (WebGL) kapalı. Tarayıcı ayarlarından donanım hızlandırmayı aç ya da başka bir tarayıcı dene.</p>'; throw e; }
 renderer.autoClear = false;
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(17, 1, 4, 60);
 scene.environment = studioEnv(renderer);
