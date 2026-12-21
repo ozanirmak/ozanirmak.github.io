@@ -1,0 +1,45 @@
+:root{--ink:#8f8574;--ink2:#6f685c;--bg:#e5e5e5;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink2)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg)}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#c:active{cursor:grabbing}
+header{position:fixed;left:22px;top:20px;pointer-events:none}
+h1{margin:0;font-size:24px;line-height:1.2;color:var(--ink);font-weight:700}
+header p{margin:3px 0 0;font-size:13px;color:var(--ink2)}
+nav{position:fixed;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+nav>*{pointer-events:auto;background:#e5e5e5b0;backdrop-filter:blur(10px);border-radius:14px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid #2a5c9a;outline-offset:2px;border-radius:6px}
+#colors{display:flex;gap:4px}
+#colors button{width:32px;height:32px;padding:6px;border-radius:50%}
+#colors i{display:block;width:20px;height:20px;border-radius:50%;background:var(--k);box-shadow:inset 0 0 0 1px #0002}
+#colors [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+#tabs{display:flex;gap:18px;font-size:13px;padding:0 14px}
+#tabs button{padding:6px 2px;border-bottom:2px solid transparent}
+#tabs [aria-selected=true]{border-color:var(--ink);font-weight:700}
+.row{display:flex;align-items:center;max-width:min(980px,100vw)}
+#prev,#next{flex:none;width:40px;height:40px;font-size:24px;line-height:1}
+#list{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth;mask:linear-gradient(90deg,#0000,#000 14px calc(100% - 14px),#0000);padding:0 14px}
+#list::-webkit-scrollbar{display:none}
+#list button{flex:none;font-size:14px;padding:10px 11px;border-radius:9px;white-space:nowrap}
+#list [aria-current=true]{background:#fff9;color:#3c382f;font-weight:700}
+#info{position:fixed;right:18px;bottom:max(16px,env(safe-area-inset-bottom));font-size:12px;padding:12px 6px;text-decoration:underline;text-underline-offset:3px}
+#load{position:fixed;left:0;right:0;top:0;height:3px;opacity:0;transition:opacity .3s}
+#load.on{opacity:1}
+#load i{display:block;height:100%;width:0;background:var(--ink);transition:width .2s}
+#load.err{height:auto;top:45%;text-align:center;font-size:14px}
+dialog{border:0;border-radius:14px;padding:22px 24px;max-width:min(560px,92vw);max-height:80vh;overflow:auto;color:#3c382f;font-size:13px;line-height:1.5}
+dialog::backdrop{background:#0004}
+dialog h2{margin:0 0 10px;font-size:17px}
+dialog ul{margin:0;padding:0;list-style:none}
+dialog li{padding:7px 0;border-top:1px solid #0001}
+dialog a{color:#2a5c9a}
+dialog form button{padding:9px 16px;border-radius:8px;background:#eee}
+.lil-gui.root{--font-size:12px;top:0;right:11px;--width:245px}
+.lil-gui.root.closed{--width:112px}
+@media(max-width:1280px){#info{bottom:auto;top:58px;left:22px;right:auto;padding:10px 0}}
+@media(max-width:760px){.lil-gui.root.closed{--width:104px}header{left:16px;top:14px}h1{font-size:20px}.lil-gui.root{right:0;--width:215px;--name-width:52%}#info{bottom:auto;top:52px;left:16px;right:auto;padding:10px 0}#prev,#next{display:none}.row{width:100%}}
+@media(max-height:480px){nav{gap:2px}#tabs button{padding:2px}#list button{padding:6px 10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+@media(max-width:760px){.lil-gui.root.closed{--width:104px}}
