@@ -41,7 +41,7 @@ export const more = [
     id: '320i', yaw: 'oto', group: 'gunluk', name: 'BMW 320i', sub: 'E90, 2005–2011', src: 'bmw-320i.glb', length: 4.53, texMax: 1024,
     roles: {"Material.001":"black","Material.004":"black","Material.009":"black","material_0":"paint","Material.008":"black","glass":"glassdark"},
     colors: ["#000000","#e8e8e4","#8d9296","#1f3355","#8c1518"], flake: 0.6,
-    credit: { title: 'BMW 320i E90 Low Polly', by: 'rifdanzz', url: 'https://sketchfab.com/3d-models/bmw-320i-e90-low-polly-28f0bc2f0083417a8e521150529034d6', license: CC, note: 'Lexyc16 ile birlikte' },
+    credit: { title: 'BMW 320i E90 Low Polly', by: 'rifdanzz', url: 'https://sketchfab.com/3d-models/bmw-320i-e90-low-polly-28f0bc2f0083417a8e521150529034d6', license: CC },
   },
   {
     id: 'bmw30', yaw: 'oto', group: 'klasik', name: 'BMW 1930’lar sedanı', sub: 'Dönemin BMW’lerinden esinlenme, birebir bir model değil', src: 'bmw-inspired-1930s.glb', length: 4.5, tek: 1, texMax: 1024,
