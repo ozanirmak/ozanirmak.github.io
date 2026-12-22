@@ -13,7 +13,7 @@ void hsBuk(inout vec3 p,inout vec3 n){ vHs=vec4(p,0.); vCm=aPc.y; if(uHv>.5){ ve
 const PARCAF = `
 varying vec4 vHs; varying float vCm; uniform vec4 uCm[${NC}]; ${GLSL}
 vec3 hsHuc(vec2 p){ vec2 i=floor(p),f=fract(p); float d=9.,e=9.,h=0.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec2 g=vec2(x,y); vec3 k=vec3(i+g,7.); vec2 r=g+vec2(hsH(k),hsH(k+19.))-f; float q=dot(r,r); if(q<d){ e=d; d=q; h=hsH(k+41.); } else if(q<e)e=q; } return vec3(h,sqrt(e)-sqrt(d),sqrt(d)); }
-vec2 hsDuz(vec3 p){ vec3 n=abs(cross(dFdx(vHs.xyz),dFdy(vHs.xyz))); return n.x>max(n.y,n.z)*.9?p.zy:vec2(p.x,p.y-p.z*.55); }
+vec2 hsDuz(vec3 p){ vec3 n=abs(cross(dFdx(vHs.xyz),dFdy(vHs.xyz))); return n.x>max(n.y,n.z)*.9?p.zy:vec2(p.x,p.y-abs(p.z)*.55); }
 float hsCatlak=0.;
 void hsCam(){ int c=int(vCm+.5); if(c<1||c>=${NC})return; vec4 k=uCm[c]; if(k.w<=0.)return; vec2 u=hsDuz(vHs.xyz),o=u-hsDuz(k.xyz); vec3 h=hsHuc(u*46.); if(k.w>=2.){ float kal=k.w-2.; if(h.x>kal*(.35+.65*hsN(vHs.xyz*7.)))discard; hsCatlak=.9; return; }
   float r=length(o),a=atan(o.y,o.x),l=k.w; vec3 b=hsHuc(vec2(a*5.2+hsN(vec3(o*3.,1.))*.7,r*(7.+4.*hsN(vec3(a*2.,3.,1.))))),g=hsHuc(u*21.); float w=fwidth(r), w1=.0012/max(r*.19,.02)+w*1.1/max(r*.19,.03), w2=.03+w*16.; float is=(1.-smoothstep(.2*w1,w1,b.y))*min(1.,.0032/w+.25), ag=(1.-smoothstep(0.,w2,g.y))*smoothstep(.34,.05,r)*l*min(1.,.05/w2+.2); float kap=smoothstep(l*1.5+.05,l*.7,r); hsCatlak=clamp((is*.85+ag*.8)*kap+smoothstep(.07,.0,r)*.75*l,0.,1.); }`;
