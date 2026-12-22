@@ -7,6 +7,8 @@ export const uKup = { value: null }, uTers = { value: new T.Matrix4() }, uKupGuc
 const yanV = (v) => v.replace('vObj=(modelMatrix*vec4(position,1.)).xyz', 'vObj=(uTers*modelMatrix*vec4(position,1.)).xyz');
 const yanF = (f) => f.replace('#include <lights_fragment_maps>', T.ShaderChunk.lights_fragment_maps.replace(/getIBLRadiance\(/g, 'arYansi('));
 const yanFB = `\nuniform samplerCube uKup; uniform float uKupGuc,uMip; vec3 arYansi(const in vec3 V,const in vec3 N,const in float r){ vec3 R=reflect(-V,N); R=normalize(mix(R,N,r*r)); R=normalize((vec4(R,0.)*viewMatrix).xyz); vec3 k=textureLod(uKup,R,sqrt(r)*uMip*.92).rgb; k*=1.-.62*smoothstep(-.02,-.55,R.y); return k*uKupGuc; }`;
+// MX-5: camlar tek dokunun içinde düz mavi boyalı, o renk koyu cama çevrilir
+const maviCam = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nfloat camM=smoothstep(1.7,2.6,diffuseColor.b/max(diffuseColor.r,.004))*step(diffuseColor.g*1.12,diffuseColor.b); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.015,.017),camM);').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.04,camM);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor*=1.-camM;'); }; maviCam.key = 'aomavi';
 export const parlak = (m) => yama(m, { ad: 'ar' + (m.map ? 'm' : '') + (m.normalMap ? 'n' : ''), u: { uKup, uTers, uKupGuc, uMip }, vb: '\nuniform mat4 uTers;', v: yanV, fb: yanFB, f: yanF });
 export async function arabaYukle(car, ilerle) {
   const gl = (e) => e.total && ilerle?.(e.loaded / e.total); let g, meta, sh;
@@ -20,7 +22,7 @@ export async function arabaYukle(car, ilerle) {
     const src = o.material, rol = src.name.replace(/\.\d+$/, ''); let m;
     if (rol === 'paint' || rol === 'atlas') { m = paintMaterial(rol === 'atlas'); m.userData.u.uFlake.value = car.flake ?? 0.6; boya.push(m); if (rol === 'atlas') { m.map = src.map; m.roughnessMap = m.metalnessMap = src.metalnessMap; } }
     else if (make[rol]) m = src.normalMap ? make[rol](car) : mats[rol] ?? (mats[rol] = make[rol](car));
-    else { m = withAO(src); const k = car.keep?.[rol.slice(5)]; if (k) { if (k.boost) m.color.multiplyScalar(k.boost); if (k.color) m.color.set(k.color); if (k.roughness != null) m.roughness = k.roughness; if (k.metalness != null) m.metalness = k.metalness; } }
+    else { m = withAO(src, car.id === 'mx5' && rol === 'keep:material' ? maviCam : undefined); const k = car.keep?.[rol.slice(5)]; if (k) { if (k.boost) m.color.multiplyScalar(k.boost); if (k.color) m.color.set(k.color); if (k.roughness != null) m.roughness = k.roughness; if (k.metalness != null) m.metalness = k.metalness; } }
     if (src.normalMap) { m.normalMap = src.normalMap; m.normalScale.copy(src.normalScale); }
     if (!m.userData.yamali) { m.userData.yamali = 1; parlak(m); if (rol === 'red' || rol === 'redglass') stop.push(m); }
     for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = 8;
