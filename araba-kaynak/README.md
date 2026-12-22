@@ -1,6 +1,6 @@
 # Araba Vitrini
 
-Tarayıcıda dönen 112 adet 3D araba: klasik, gündelik, SUV, spor ve ekstra grupları, arama ve marka filtresi. Three.js, özgün boya ve alan derinliği kodu. Araba yalnız seçilince iner.
+Tarayıcıda dönen 111 adet 3D araba: klasik, gündelik, SUV, spor ve ekstra grupları, arama ve marka filtresi. Three.js, özgün boya ve alan derinliği kodu. Araba yalnız seçilince iner.
 
 Sayfa: https://ozanirmak.github.io/araba/
 

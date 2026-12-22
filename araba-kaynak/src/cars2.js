@@ -470,12 +470,6 @@ export const more = [
     credit: { title: 'Mercedes E Class W212', by: 'Peter_D', url: 'https://sketchfab.com/3d-models/mercedes-e-class-w212-119c5e10733142b197aa53b86f6aeb04', license: CC },
   },
   {
-    id: 'corolla11', yaw: 'oto', group: 'gunluk', name: 'Toyota Corolla', sub: 'E180, 2013–2016', src: 'y-corolla-e180.glb', length: 4.62, texMax: 640,
-    roles: {"Material.008":"black","main_paint.001":"paint","main_paint":"chrome","plastic1":"black","Material.005":"red","klosz":"lens","invisible_dark":"black","miror":"steel","Material.013":"black","Material.004":"glass","carpet.002":"leather","belts":"black","Material.019":"red","speaker":"black","screen":"black","Material.026":"black"},
-    colors: ["#e7e7e7","#8d9296","#1f3355","#8c1518","#17181a"], flake: 0.6,
-    credit: { title: '2014 Toyota Corolla E180 EU (with interior)', by: 'Armored Wave', url: 'https://sketchfab.com/3d-models/2014-toyota-corolla-e180-eu-with-interior-36f95efb0585464cae43a25a3b3392e8', license: CC },
-  },
-  {
     id: 'c7', yaw: 'oto', group: 'spor', name: 'Chevrolet Corvette', sub: 'C7 Stingray, 2014–2019', src: 'y-corvette-c7-2b.glb', length: 4.49, texMax: 1024,
     roles: {"material":"black","Lug_Nuts":"steel","Glossy_Plastic":"gloss","Plastic":"black","Rubber":"rubber","WindowBorder":"glassdark","Chrome":"chrome","Shadow":"drop","Mesh":"black","Side_Mirrors":"mirror","Reflectors":"chrome","Tail_Lights_White_Cover":"lens","Tail_Lights_Red_Cover":"redglass","Daylight_Cover":"lens","Spoiler_Light_Cover":"lens","Main_Headlight_Lens":"lens","Blinker_Glass_Cover":"amber","Tail_Lights_Red_Cover_2":"redglass","Side_Reflectors_Cover":"redglass","Windows":"glass","Headlight_Cover":"lens","Exhaust_Housing":"steel","Interior":"leather","Car_Paint":"paint","Car_Paint_2":"black","Undercarriage":"black","LicensePlate_Frame":"black"},
     colors: ["#2f85a8","#e8e8e4","#8d9296","#1f3355","#8c1518"], flake: 0.6,
