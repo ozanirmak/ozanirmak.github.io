@@ -25,6 +25,7 @@ export async function arabaYukle(car, ilerle, ince = 0.085) {
     if (!o.isMesh || o.userData.isk) return; const tk = tekMi(o); if (tk && o.geometry.attributes._aod) o.geometry.setAttribute('_ao', o.geometry.attributes._aod);
     const src = o.material, rol = src.name.replace(/\.\d+$/, ''); let m;
     if (rol === 'paint' || rol === 'atlas') { m = paintMaterial(rol === 'atlas'); m.userData.u.uFlake.value = car.flake ?? 0.6; boya.push(m); if (rol === 'atlas') { m.map = src.map; m.roughnessMap = m.metalnessMap = src.metalnessMap; } }
+    else if (rol === 'livery') { m = make.livery(); m.map = src.map; m.color.copy(src.color); }
     else if (make[rol]) m = src.normalMap ? make[rol](car) : mats[rol + tk] ?? (mats[rol + tk] = make[rol](car));
     else { m = withAO(tk ? (mats['t' + src.uuid] ??= Object.assign(src.clone(), { userData: {} })) : src, car.id === 'mx5' && rol === 'keep:material' ? maviCam : undefined); const k = car.keep?.[rol.slice(5)]; if (k) { if (k.boost) m.color.multiplyScalar(k.boost); if (k.color) m.color.set(k.color); if (k.roughness != null) m.roughness = k.roughness; if (k.metalness != null) m.metalness = k.metalness; } }
     if (src.normalMap) { m.normalMap = src.normalMap; m.normalScale.copy(src.normalScale); }
