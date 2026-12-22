@@ -1,53 +1,53 @@
 {
  "surum": 1,
- "guncelleme": "2026-12-22T16:10+03:00",
+ "guncelleme": "2026-12-22T16:30+03:00",
  "kaynak_not": "Rasat derlemesi; yatırım danışmanlığı değildir.",
  "altin": {
-  "fiyat": 3591.5,
-  "gunluk_degisim_yuzde": -1.22,
+  "fiyat": 3590.2,
+  "gunluk_degisim_yuzde": -1.26,
   "kurum_oylama": {
    "yukari": 0,
    "yatay": 2,
-   "asagi": 1
+   "asagi": 2
   },
   "medyan_destek": 3600.0,
-  "medyan_direnc": 3626.11,
-  "ozet": "Ons altın hakkında rapor yazan 13 kurumdan 3'ü net bir yön bildirdi. Bunların 1'i aşağı bekliyor; yukarı diyen yok. Kurumların ortak aralığı 3.600 destek ile 3.626 direnç arası.",
-  "gram_tl": 5942.26,
-  "gram_tl_gunluk_degisim_yuzde": -0.95,
+  "medyan_direnc": 3627.22,
+  "ozet": "Ons altın hakkında rapor yazan 16 kurumdan 4'ü net bir yön bildirdi. no 'al',",
+  "gram_tl": 5940.19,
+  "gram_tl_gunluk_degisim_yuzde": -0.98,
   "merkez_bankasi_12ay_net_ton": 236.3,
-  "altin_gumus_orani": 87.58,
+  "altin_gumus_orani": 87.49,
   "abd_reel_faiz_10y": [
    "2026-12-18",
    2.84
   ],
-  "dolar_endeksi": 106.21
+  "dolar_endeksi": 106.179
  },
  "borsa": {
-  "fiyat": 10972.8096,
-  "gunluk_degisim_yuzde": -1.13,
+  "fiyat": 10924.9297,
+  "gunluk_degisim_yuzde": -1.56,
   "kurum_oylama": {
-   "yukari": 3,
-   "yatay": 0,
-   "asagi": 2
+   "yukari": 5,
+   "yatay": 2,
+   "asagi": 1
   },
   "medyan_destek": 11000.0,
-  "medyan_direnc": 11150.0,
-  "ozet": "BIST 100 hakkında rapor yazan 19 kurumdan 5'i net bir yön bildirdi. Bunların 3'ü yukarı, 2'si aşağı bekliyor; ağırlık yükseliş tarafında. Kurumların ortak aralığı 11.000 destek ile 11.150 direnç arası."
+  "medyan_direnc": 11145.0,
+  "ozet": "BIST 100 hakkında rapor yazan 25 kurumdan 8'i net bir yön bildirdi. Bunların 5'i yukarı, 1'i aşağı bekliyor; ağırlık yükseliş tarafında. Kurumların ortak aralığı 11.000 destek ile 11.145 direnç arası."
  },
  "dolar": {
-  "fiyat": 51.4618,
+  "fiyat": 51.4625,
   "gunluk_degisim_yuzde": 0.28,
   "kurum_oylama": {
    "yukari": 0,
    "yatay": 0,
    "asagi": 0
   },
-  "medyan_destek": 51.5,
-  "medyan_direnc": 51.27,
-  "ozet": "Dolar/TL hakkında rapor yazan 5 kurumdan hiçbiri net bir yön bildirmedi. Kurumların ortak aralığı 51,50 destek ile 51,27 direnç arası.",
-  "kur": 51.4626,
-  "euro": 55.0634,
+  "medyan_destek": 51.44,
+  "medyan_direnc": 51.3,
+  "ozet": "Dolar/TL hakkında rapor yazan 9 kurumdan hiçbiri net bir yön bildirmedi. Kurumların ortak aralığı 51,44 destek ile 51,30 direnç arası.",
+  "kur": 51.4625,
+  "euro": 55.132,
   "tcmb_anket_tahmin": {
    "yıl sonu": 51.68,
    "12 ay sonra": 61.89
@@ -63,9 +63,23 @@
    {
     "kurum": "Akbank",
     "ufuk": "2025 sonu",
-    "deger": 90.0,
-    "t": "2026-12-21T09:15",
-    "id": "6b28c3ec02cc4f6e734a6158"
+    "deger": 90.6,
+    "t": "2026-12-22T09:12",
+    "id": "6b2a14e95623134edb2e02e5"
+   },
+   {
+    "kurum": "Kuveyt Türk",
+    "ufuk": "yıl sonu",
+    "deger": 62.0,
+    "t": "2026-12-22T08:57",
+    "id": "6b2a11305623134edb2e02c1"
+   },
+   {
+    "kurum": "A1 Capital",
+    "ufuk": "2027 sonu",
+    "deger": 100.0,
+    "t": "2026-12-22T08:21",
+    "id": "6b2a08df02cc4f6e734a6b55"
    },
    {
     "kurum": "Gedik Yatırım",
@@ -73,13 +87,6 @@
     "deger": 140.0,
     "t": "2026-12-18T10:05",
     "id": "6b24db525623134edb2dea34"
-   },
-   {
-    "kurum": "A1 Capital",
-    "ufuk": "2027 sonu",
-    "deger": 50.0,
-    "t": "2026-12-17T08:58",
-    "id": "6b237a1d02cc4f6e734a44f5"
    },
    {
     "kurum": "Marbaş Menkul",
@@ -122,13 +129,6 @@
     "deger": 44.3,
     "t": "2026-12-11T11:43",
     "id": "6b1bb7a85623134edb2da943"
-   },
-   {
-    "kurum": "Kuveyt Türk",
-    "ufuk": "yıl sonu",
-    "deger": 44.4,
-    "t": "2026-12-11T11:10",
-    "id": "6b1baff8229a0d740f7afdc7"
    },
    {
     "kurum": "Kuveyt Türk",
@@ -224,11 +224,11 @@
   "para_piyasasi_guncelleme": null
  },
  "yilbasindan_getiri_yuzde": {
-  "Gram altın": -0.92,
+  "Gram altın": -1.07,
   "Ons altın ($)": -17.31,
-  "Gümüş ($)": -41.55,
-  "Dolar/TL": 19.82,
-  "BIST 100": -2.58,
+  "Gümüş ($)": -41.5,
+  "Dolar/TL": 19.64,
+  "BIST 100": -2.95,
   "TL faiz (brüt)": 42.97
  }
 }
