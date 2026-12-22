@@ -1,5 +1,5 @@
 // Araç fiziği: 6 serbestlik dereceli gövde, dört ayrı süspansiyon, birleşik kaymalı lastik, motor + vites + diferansiyel.
-import { kis, yum, kar } from './gurultu.js';
+import { kis, yum, kar } from './gurultu.js'; import { engelF } from './alan.js';
 const DT = 1 / 600, G = 9.81;
 const YUZ = [{ mu: 1, yuv: 0.013 }, { mu: 0.86, yuv: 0.03 }, { mu: 0.58, yuv: 0.075 }, { mu: 0.5, yuv: 0.2 }]; // asfalt, omuz, doğa, kum/su
 const rot = (q, x, y, z, o) => { const [a, b, c, w] = q, tx = 2 * (b * z - c * y), ty = 2 * (c * x - a * z), tz = 2 * (a * y - b * x); o[0] = x + w * tx + b * tz - c * ty; o[1] = y + w * ty + c * tx - a * tz; o[2] = z + w * tz + a * ty - b * tx; return o; };
@@ -50,7 +50,7 @@ export class Arac {
     // Motor ve şanzıman
     const oran = this.vit < 0 ? -this.geri : this.vites[this.vit - 1], sur = b.cek === 'on' ? [0, 1] : b.cek === 'arka' ? [2, 3] : [0, 1, 2, 3]; let wo = 0; for (const i of sur) wo += T[i].w / sur.length;
     const nt = (Math.abs(wo * oran) * 60) / TAU, isI = (b.nm / 1000) * 0.55 + 0.09, kalk = this.rolanti + (b.dev * 0.42 - this.rolanti) * this.gaz; let debr = 1;
-    if (this.vz > 0) { this.vz -= dt; debr = 0; } const kes = this.n > b.dev ? (this.kesik = 0.045) : (this.kesik -= dt); let kp = 0; for (const i of sur) kp = Math.max(kp, T[i].kx * Math.sign(oran)); this.cd2 = kar(this.cd2 ?? 1, 1 - 0.85 * yum(0.11, 0.3, kp), Math.min(1, dt * 30)); const te = kes > 0 ? 0 : this.gaz * (gi.el ? 1 : this.cd2); this.yukGaz = te;
+    if (this.vz > 0) { this.vz -= dt; debr = 0; } const kes = this.n > b.dev ? (this.kesik = 0.045) : (this.kesik -= dt); let kp = 0; for (const i of sur) kp = Math.max(kp, T[i].kx * Math.sign(oran)); this.cd2 = kar(this.cd2 ?? 1, 1 - 0.85 * yum(0.11, 0.3, kp), Math.min(1, dt * 30)); const te = kes > 0 ? 0 : this.gaz * (gi.el ? 1 : this.cd2) * (this.guc ?? 1); this.yukGaz = te;
     const surt = (12 + b.nm * 0.09 * (this.n / b.dev) * 2.2) , tm = this.tork(this.n) * te - surt * (1 - te) * (this.n > this.rolanti ? 1 : 0); let ta = 0;
     if (debr) { const kay = this.n - nt, hedN = Math.max(kalk, this.rolanti); if (nt < hedN && Math.abs(vx) < 14 && this.gaz > 0.02) { const kap = b.nm * 1.35 * yum(this.rolanti - 100, hedN + 250, this.n); ta = kis(kay * 0.6, -kap, kap); } else if (nt < this.rolanti * 0.9) ta = 0; else ta = kis(tm + (kay * TAU / 60) * isI * 40, -b.nm * 1.6, b.nm * 1.9); }
     this.n += (((tm - ta) / isI) * dt * 60) / TAU; if (this.n < this.rolanti) this.n += (this.rolanti - this.n) * Math.min(1, dt * 14); if (!debr) this.n += ((nt || this.rolanti) - this.n) * dt * 9;
@@ -62,18 +62,18 @@ export class Arac {
     for (let i = 0; i < 4; i++) {
       const t = T[i], o = px[i]; rot(q, t.x, t.y, t.z, o); const wx = p[0] + o[0], wy = p[1] + o[1], wz = p[2] + o[2], ze = sab(wx, wz, t.ze ??= { h: 0, n: [0, 1, 0], yuzey: 0, yol: {} });
       let zh = ze.h; if (ze.yuzey === 0) zh += 0.0035 * Math.sin(wx * 1.9 + wz * 2.3) * Math.sin(wz * 1.1 - wx * 0.7); else zh += (ze.yuzey === 1 ? 0.004 : 0.012) * Math.sin(wx * 0.9 + 0.5 * wz) * Math.sin(wz * 1.1 - 0.4 * wx); // yol dışı yumuşak dalga: gövdeyi titretmez
-      t.yuzey = d.sahne.deniz && zh < 1.2 ? 3 : ze.yuzey; t.su = d.sahne.deniz ? Math.max(0, -zh) : 0; const s = t.r - (wy - zh) / Math.max(0.3, Y[1]); const onceki = t.sik; t.sik = kis(s, -0.14, 0.2); t.temas = s > -0.09 && Y[1] > 0.2; pv.push([(t.sik - onceki) / dt, ze]);
+      t.yuzey = d.sahne.deniz && zh < 1.2 ? 3 : ze.yuzey; t.su = d.sahne.deniz ? Math.max(0, -zh) : 0; const s = t.r - (wy - zh) / Math.max(0.3, Y[1]); const onceki = t.sik; t.sik = kis(s, -0.14, 0.2); t.temas = s > -0.09 && Y[1] > 0.2 && !t.yok; pv.push([(t.sik - onceki) / dt, ze]);
     }
     for (let i = 0; i < 4; i++) { const t = T[i], e = T[i ^ 1], [h, ze] = pv[i]; let f = 0; if (t.temas) { f = t.F0 + t.K * t.sik + t.C * kis(h, -2.5, 2.5) * (h > 0 ? 0.85 : 1.15) + this.arb[t.on ? 0 : 1] * (t.sik - e.sik) + (t.sik > 0.07 ? (t.sik - 0.07) * t.K * 7 : 0); if (t.sik < -0.05) f *= kis((t.sik + 0.09) / 0.04); f = kis(f, 0, t.F0 * 6); } t.Fz = f; t.nk = ze.n; }
     // Lastikler
     for (let i = 0; i < 4; i++) {
-      const t = T[i], o = px[i], n = t.nk; let dl = t.on ? this.dir : 0; if (t.on && Math.abs(dl) > 0.01) { const Rr = this.dingil / Math.tan(Math.abs(dl)), ic = (dl > 0) !== t.sol; dl = Math.sign(dl) * Math.atan(this.dingil / (Rr + (ic ? -1 : 1) * Math.abs(t.x))); } t.aci = dl;
+      const t = T[i], o = px[i], n = t.nk; let dl = t.on ? this.dir : 0; if (t.on && Math.abs(dl) > 0.01) { const Rr = this.dingil / Math.tan(Math.abs(dl)), ic = (dl > 0) !== t.sol; dl = Math.sign(dl) * Math.atan(this.dingil / (Rr + (ic ? -1 : 1) * Math.abs(t.x))); } if (t.toe) dl -= t.toe; t.aci = dl;
       const c = Math.cos(dl), s = Math.sin(dl); // sağa + : -X yönü sağ
       let fx = Z[0] * c - X[0] * s, fy = Z[1] * c - X[1] * s, fz = Z[2] * c - X[2] * s, k = fx * n[0] + fy * n[1] + fz * n[2]; fx -= k * n[0]; fy -= k * n[1]; fz -= k * n[2]; k = 1 / Math.hypot(fx, fy, fz); fx *= k; fy *= k; fz *= k;
       const lx = n[1] * fz - n[2] * fy, ly = n[2] * fx - n[0] * fz, lz = n[0] * fy - n[1] * fx; // sol +
       const ox = o[0] - n[0] * (t.r - t.sik), oy = o[1] - n[1] * (t.r - t.sik), oz = o[2] - n[2] * (t.r - t.sik), ux = v[0] + a[1] * oz - a[2] * oy, uy = v[1] + a[2] * ox - a[0] * oz, uz = v[2] + a[0] * oy - a[1] * ox;
       const vl = ux * fx + uy * fy + uz * fz, vs = ux * lx + uy * ly + uz * lz, yz = YUZ[t.yuzey]; let Fx = 0, Fy = 0;
-      let bt = this.frn * this.fren * (t.on ? 0.62 : 0.38) * 0.5 * t.r; if (this.frn > 0 && Math.abs(vl) > 3 && t.kx < -0.13) bt *= 0.25; if (!t.on && this.eld) bt = Math.max(bt, this.eld * this.fren * 0.5 * t.r);
+      let bt = this.frn * this.fren * (t.on ? 0.62 : 0.38) * 0.5 * t.r; if (this.frn > 0 && Math.abs(vl) > 3 && t.kx < -0.13) bt *= 0.25; if (t.surt) bt = Math.max(bt, t.surt * this.fren * 0.12 * t.r); if (!t.on && this.eld) bt = Math.max(bt, this.eld * this.fren * 0.5 * t.r);
       let mt = sur.includes(i) ? tt / sur.length : 0; if (sur.includes(i)) { const e = T[i ^ 1]; mt += kis((e.w - t.w) * 60, -1, 1) * Math.abs(tt) * 0.12 + kis((e.w - t.w) * 25, -90, 90); }
       if (t.Fz > 0) {
         const pay = m * (t.Fz / (m * G)), ref = Math.max(Math.abs(vl), 2.2), kx = (t.w * t.r - vl) / ref, ky = -vs / ref; const rl = kis((Math.abs(vl) + 1.5) * dt / 0.22, 0, 1); t.ax += (kx - t.ax) * Math.min(1, rl * 2); t.ay += (ky - t.ay) * rl; t.kx = kx;
@@ -90,13 +90,22 @@ export class Arac {
     // Hava, gövde teması, engeller
     const su = -this.cd * hizl; F[0] += su * v[0]; F[1] += su * v[1]; F[2] += su * v[2];
     if (hizl < 0.35 && this.gaz < 0.03 && Y[1] > 0.7 && (this.frn > 0.05 || this.eld || Math.abs(vx) < 0.12)) { const e = Math.exp(-dt * 25); v[0] *= e; v[2] *= e; a[1] *= e; } // durunca yokuşta kaymasın
-    if (this.kose(R, F, M)) 0;
+    if (this.hs) this.hasarTemas(R, F, M, dt); else this.kose();
     this.ivme[0] += ((F[0] * Z[0] + F[1] * Z[1] + F[2] * Z[2]) / m - this.ivme[0] + G * Z[1]) * dt * 12; this.ivme[1] += ((F[0] * X[0] + F[1] * X[1] + F[2] * X[2]) / m + G * X[1] - this.ivme[1]) * dt * 12;
     for (let i = 0; i < 3; i++) { v[i] += (F[i] / m) * dt; p[i] += v[i] * dt; }
     const lx = M[0] * X[0] + M[1] * X[1] + M[2] * X[2], ly = M[0] * Y[0] + M[1] * Y[1] + M[2] * Y[2], lz = M[0] * Z[0] + M[1] * Z[1] + M[2] * Z[2], ax = lx / this.Ip, ay = ly / this.Iy, az = lz / this.Ix;
     for (let i = 0; i < 3; i++) a[i] = (a[i] + (X[i] * ax + Y[i] * ay + Z[i] * az) * dt) * (1 - 0.04 * dt);
     const [qx, qy, qz, qw] = q, hx = a[0] * dt * 0.5, hy = a[1] * dt * 0.5, hz = a[2] * dt * 0.5; q[0] += hx * qw + hy * qz - hz * qy; q[1] += hy * qw + hz * qx - hx * qz; q[2] += hz * qw + hx * qy - hy * qx; q[3] -= hx * qx + hy * qy + hz * qz; const ql = 1 / Math.hypot(...q); for (let i = 0; i < 4; i++) q[i] *= ql;
-    this.engel(R);
+    if (!this.hs) this.engel(R);
+  }
+  // Hasar açıkken: gövde düğümleri engellere ve yere gerçek kuvvetle dayanır, ezilir
+  hasarTemas(R, F, M, dt) {
+    const { p, d, hs } = this, Y = R[1], Z = R[2], en = (this._en ??= []); en.length = 0; d.engeller?.her?.(dt); const cx = p[0] - Z[0] * this.cg[2], cz = p[2] - Z[2] * this.cg[2], rr = Math.hypot(this.boy, this.en, this.yukseklik) / 2 + 0.1;
+    const ekle = (e) => { if (p[1] - 1.4 * this.yukseklik > e.y + e.h + rr) return; const dx = e.x - cx, dz = e.z - cz; if (e.r) { if (Math.hypot(dx, dz) < rr + e.r) en.push({ f: engelF.daire(e, cx, cz), sur: 0.4 }); } else { const u = Math.abs(dx * e.c + dz * e.s) - e.a, v = Math.abs(-dx * e.s + dz * e.c) - e.b; if (u < rr && v < rr) en.push({ f: engelF.kutu(e, cx, cz), sur: e.sur ?? 0.35, vx: e.vx, vz: e.vz, itme: e.itme, sert: e.sert }); } };
+    d.engeller?.sorgu(cx, cz, ekle); for (const e of d.engeller?.ek ?? []) ekle(e);
+    const kr = d.korkuluk; if (kr) { const y = d.yakin(cx, cz, (this._y ??= {})); for (const s of [1, -1]) { const u = kr(y.i, s), g = s * y.yan; if (!u || g < u - rr || g > u + 1.2 || p[1] - y.y > 1.6) continue; const nx = s * y.tz, nz = -s * y.tx, bx = cx - nx * (u - g), bz = cz - nz * (u - g), ty = y.y + 0.95; en.push({ sert: 0.8, sur: 0.22, f: (x, yy, z, o) => { if (yy > ty) return 0; const q = (bx - x) * nx + (bz - z) * nz; if (q <= 0 || q > 1.1) return 0; o.n[0] = nx; o.n[1] = 0; o.n[2] = nz; return q; } }); } }
+    if (Y[1] < 0.6 || this.dusus) { const z = d.zemin(cx, cz, (this._zy ??= { n: [0, 1, 0], yol: {} })); if (p[1] - z.h < rr) en.push({ f: engelF.duzlem(cx, z.h, cz, z.n), sur: 0.5 }); } else this.kose();
+    this.kuvvet = en.length ? hs.temas(this, R, F, M, dt, en) : 0; const g = this.kuvvet / this.m / G; if (g > 0.5) { this.gOrt = (this.gOrt ?? 0) + (g - (this.gOrt ?? 0)) * Math.min(1, dt / 0.006); if (this.gOrt > (this.gEn ?? 0)) this.gEn = this.gOrt; const s = g * 0.12; if (s > this.carp) this.carp = Math.min(12, s); } else this.gOrt = 0;
   }
   darbe(o, n, hiz, sek, sur) { // noktaya çarpma itmesi
     const { v, a, m } = this, vx = v[0] + a[1] * o[2] - a[2] * o[1], vy = v[1] + a[2] * o[0] - a[0] * o[2], vz = v[2] + a[0] * o[1] - a[1] * o[0], vn = vx * n[0] + vy * n[1] + vz * n[2]; if (vn >= 0) return 0;
@@ -117,4 +126,4 @@ export class Arac {
 }
 const TAU = Math.PI * 2;
 // Engel ızgarası
-export function engelKur() { const K = 12, g = new Map(), hepsi = []; return { hepsi, ekle(e) { hepsi.push(e); const r = (e.r ?? Math.hypot(e.a, e.b)) + 3.2; for (let i = Math.floor((e.x - r) / K); i <= Math.floor((e.x + r) / K); i++) for (let j = Math.floor((e.z - r) / K); j <= Math.floor((e.z + r) / K); j++) { const k = i * 4096 + j; (g.get(k) ?? g.set(k, []).get(k)).push(e); } }, sorgu(x, z, f) { for (const e of g.get(Math.floor(x / K) * 4096 + Math.floor(z / K)) ?? []) f(e); } }; }
+export function engelKur() { const K = 12, g = new Map(), hepsi = []; return { hepsi, ek: [], ekle(e) { hepsi.push(e); const r = (e.r ?? Math.hypot(e.a, e.b)) + 3.2; for (let i = Math.floor((e.x - r) / K); i <= Math.floor((e.x + r) / K); i++) for (let j = Math.floor((e.z - r) / K); j <= Math.floor((e.z + r) / K); j++) { const k = i * 4096 + j; (g.get(k) ?? g.set(k, []).get(k)).push(e); } }, sorgu(x, z, f) { for (const e of g.get(Math.floor(x / K) * 4096 + Math.floor(z / K)) ?? []) f(e); } }; }

@@ -42,3 +42,11 @@ dialog h2{margin:14px 0 6px;font-size:16px}dialog h2:first-child{margin-top:0}di
 @media(max-height:430px){#dir,#pFr,#pGz{height:84px}#menu{padding:8px 10px;gap:5px}#liste button,#sahneler button{padding:8px 10px}#renkler button{width:30px;height:30px;padding:4px}#renkler i{width:22px;height:22px}}
 .yok{position:fixed;inset:0;display:grid;place-content:center;padding:24px;max-width:34em;margin:auto;text-align:center;font-size:16px;line-height:1.5}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#pSf{background:var(--cam);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--cizgi);border-radius:12px;padding:8px 14px;font-size:13px;min-height:40px}
+#ped{grid-template-columns:auto auto}#ped #pSf{grid-column:1}#ped #pEl{grid-column:2}
+#kaza{position:fixed;left:max(20px,env(safe-area-inset-left));top:76px;z-index:3;width:min(300px,calc(100vw - 32px));background:rgba(24,33,40,.62);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--cizgi);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+#kaza[hidden]{display:none}#kzL{display:grid;grid-template-columns:1fr 1fr;gap:5px}#kaza button{padding:10px 8px;border-radius:11px;background:#ffffff14;font-size:13px;min-height:40px}#kaza [aria-pressed=true]{background:#fff;color:#1b2830;font-weight:700}
+#kzH{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}#kzH input{grid-column:1/-1;width:100%;accent-color:var(--vurgu);height:28px;margin:0}#kzH b{font-variant-numeric:tabular-nums}
+#kzB{display:grid;grid-template-columns:2fr 1fr;gap:5px}#kaza #kzGo{background:var(--vurgu);color:#2a1a0e;font-weight:700}#kzY{display:flex;gap:8px;align-items:center;cursor:pointer}#kzY input{width:18px;height:18px;accent-color:var(--vurgu);margin:0}
+#kzS{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin:0;border-top:1px solid var(--cizgi);padding-top:9px}#kzS:empty{display:none}#kzS dt{opacity:.85}#kzS dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:760px),(max-height:520px){#kaza{top:64px;width:min(236px,60vw);padding:9px;gap:7px;font-size:12.5px}#kaza button{font-size:12px;padding:8px 5px;min-height:36px}#kaza.kos #kzL,#kaza.kos #kzH,#kaza.kos #kzY{display:none}}

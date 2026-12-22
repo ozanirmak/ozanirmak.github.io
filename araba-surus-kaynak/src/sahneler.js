@@ -2,7 +2,7 @@
 import { kis, yum, kar, rng } from './gurultu.js';
 const koyYapi = async (...a) => (await import('./koy.js')).koyYapi(...a);
 const ormanYapi = async (...a) => (await import('./orman.js')).ormanYapi(...a);
-const TAU = Math.PI * 2;
+const TAU = Math.PI * 2; import { kazaSahne } from './kaza-sahne.js';
 export const sahneler = [
   {
     id: 'deniz', ad: 'Deniz kenarı', tohum: 7, gen: 7.4, omuz: 1.3, deniz: true,
@@ -106,4 +106,5 @@ export const sahneler = [
       return a; },
     sev(o) { return this.koyde(o.s, 26) > 0.5 ? 2 : 3; },
   },
+  kazaSahne,
 ];
