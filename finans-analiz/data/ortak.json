@@ -1,10 +1,10 @@
 {
  "surum": 1,
- "guncelleme": "2026-12-22T00:42+03:00",
+ "guncelleme": "2026-12-22T03:37+03:00",
  "kaynak_not": "Rasat derlemesi; yatırım danışmanlığı değildir.",
  "altin": {
-  "fiyat": 3635.8999,
-  "gunluk_degisim_yuzde": -1.14,
+  "fiyat": 3639.5,
+  "gunluk_degisim_yuzde": 0.1,
   "kurum_oylama": {
    "yukari": 2,
    "yatay": 0,
@@ -13,15 +13,15 @@
   "medyan_destek": 3635.0,
   "medyan_direnc": 3685.15,
   "ozet": "Ons altın hakkında rapor yazan 15 kurumdan 2'si net bir yön bildirdi. Bunların tamamı yukarı bekliyor; aşağı diyen yok. Kurumların ortak aralığı 3.635 destek ile 3.685 direnç arası.",
-  "gram_tl": 6012.58,
-  "gram_tl_gunluk_degisim_yuzde": -1.09,
+  "gram_tl": 6021.65,
+  "gram_tl_gunluk_degisim_yuzde": 0.38,
   "merkez_bankasi_12ay_net_ton": 238.4,
-  "altin_gumus_orani": 86.12,
+  "altin_gumus_orani": 85.79,
   "abd_reel_faiz_10y": [
    "2026-12-18",
    2.84
   ],
-  "dolar_endeksi": 106.188
+  "dolar_endeksi": 106.145
  },
  "borsa": {
   "fiyat": 11098.0,
@@ -36,8 +36,8 @@
   "ozet": "BIST 100 hakkında rapor yazan 21 kurumdan 3'ü net bir yön bildirdi. Bunların tamamı yukarı bekliyor; aşağı diyen yok. Kurumların ortak aralığı 11.000 destek ile 11.122 direnç arası."
  },
  "dolar": {
-  "fiyat": 51.4374,
-  "gunluk_degisim_yuzde": 0.0,
+  "fiyat": 51.4616,
+  "gunluk_degisim_yuzde": 0.28,
   "kurum_oylama": {
    "yukari": 2,
    "yatay": 0,
@@ -46,8 +46,8 @@
   "medyan_destek": 51.38,
   "medyan_direnc": 51.48,
   "ozet": "Dolar/TL hakkında rapor yazan 9 kurumdan 2'si net bir yön bildirdi. Bunların tamamı yukarı bekliyor; aşağı diyen yok. Kurumların ortak aralığı 51,38 destek ile 51,48 direnç arası.",
-  "kur": 51.437,
-  "euro": 55.0712,
+  "kur": 51.4616,
+  "euro": 55.0587,
   "tcmb_anket_tahmin": {
    "yıl sonu": 51.68,
    "12 ay sonra": 61.89
@@ -166,18 +166,18 @@
     "id": "g-a1capital-com-tr-gunluk-bulten-11-aralik-2026"
    },
    {
-    "kurum": "Ahlatcı Yatırım",
-    "ufuk": "yıl sonu",
-    "deger": 31.0,
-    "t": "2026-12-04T07:30",
-    "id": "g-tirma-gunluk-bultenler-36287-piyasalarda-bugun-4-aralik-2026"
-   },
-   {
     "kurum": "A1 Capital",
     "ufuk": "2026 sonu",
     "deger": 30.12,
     "t": "2026-12-04T07:30",
     "id": "g-a1capital-com-tr-gunluk-bulten-4-aralik-2026"
+   },
+   {
+    "kurum": "Ahlatcı Yatırım",
+    "ufuk": "yıl sonu",
+    "deger": 31.0,
+    "t": "2026-12-04T07:30",
+    "id": "g-tirma-gunluk-bultenler-36287-piyasalarda-bugun-4-aralik-2026"
    },
    {
     "kurum": "İş Yatırım",
@@ -219,16 +219,16 @@
    "2027": 3.8
   },
   "anket_donem": "Aralık 2026",
-  "tl_faiz_yb_getiri_yuzde": 42.83,
+  "tl_faiz_yb_getiri_yuzde": 42.97,
   "para_piyasasi_ilk5": null,
   "para_piyasasi_guncelleme": null
  },
  "yilbasindan_getiri_yuzde": {
-  "Gram altın": 1.4,
-  "Ons altın ($)": -16.28,
-  "Gümüş ($)": -39.82,
-  "Dolar/TL": 19.76,
+  "Gram altın": 0.45,
+  "Ons altın ($)": -16.16,
+  "Gümüş ($)": -39.51,
+  "Dolar/TL": 19.81,
   "BIST 100": -2.23,
-  "TL faiz (brüt)": 42.83
+  "TL faiz (brüt)": 42.97
  }
 }
