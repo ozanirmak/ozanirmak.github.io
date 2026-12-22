@@ -19,3 +19,7 @@ Zemin, duvar ve kaya kaynakları Poly Haven, CC0. Araba atıfları sayfada Ayarl
 - `src/kaza.js`, `src/kaza-sahne.js`, `src/kaza-yapi.js` kaza testi sahasıdır.
 - Deneme: `node tools/kaza-test.mjs passat` ezilme derinliği ve ivmeyi, `node tools/parca-test.mjs` parça bölmeyi yazar.
 - Ezilme yönteminin çıkış noktası MIT lisanslı [open-road](https://github.com/daranjacquet/open-road) projesidir; kod buraya ayrıca yazıldı.
+
+## Araç seçme ekranı
+
+Sayfa beyaz seçme ekranıyla açılır (`src/secim.js`, `src/studyo.js`). Ortadaki araba vitrinin malzeme ve ışığıyla çizilir, alttaki şeritte yandan görüntüler yana kayar, ortadaki seçilidir. Seçilen sahne ve araba arkada kurulur, Sür deyince beklemeden geçilir. Yandan görüntüler `public/yan/<id>.webp`; yeni araba eklenince `tools/yan.html` ile üretilir. `?test` seçme ekranını atlar, `?test&sec` açar.
