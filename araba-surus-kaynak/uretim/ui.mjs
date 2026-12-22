@@ -1,0 +1,12 @@
+import { ac } from './tara.mjs'; import { createServer } from 'vite'; process.chdir(process.env.HOME + '/w/surus'); process.env.MODEL='/_model/';
+const s = await createServer({ server: { port: 5300 + (process.pid % 90), hmr: false }, logLevel: 'error' }); await s.listen();
+const [,, w, h, dok, on, sah='deniz', ar='911'] = process.argv, { b, p } = await ac(+w, +h, dok === '1' ? { isMobile: true, hasTouch: true } : {});
+await p.goto(`http://localhost:${s.config.server.port}/?test&k=test#${sah}/${ar}`); await p.waitForFunction('document.body.dataset.hazir', { timeout: 100000 });
+await p.evaluate((w, h) => { __s.boyutla(+w, +h); __s.adim(1/60); __s.ciz(1/60); }, w, h);
+await p.screenshot({ path: `/tmp/${on}0.jpg`, type: 'jpeg', quality: 85 });
+await p.evaluate(() => document.querySelector('#bMenu').click()); await p.screenshot({ path: `/tmp/${on}1.jpg`, type: 'jpeg', quality: 85 });
+await p.evaluate(() => { document.querySelector('#bMenu').click(); document.querySelector('#bAyar').click(); }); await p.screenshot({ path: `/tmp/${on}2.jpg`, type: 'jpeg', quality: 85 });
+if (dok === '1') { await p.evaluate(() => document.querySelector('#ayar').close()); const k = async (q, fx = .5, fy = .5) => p.evaluate((q, fx, fy) => { const r = document.querySelector(q).getBoundingClientRect(); return [r.x + r.width * fx, r.y + r.height * fy, r.width, r.height]; }, q, fx, fy); const a = await k('#pGz'), d = await k('#dir', .5), e = await k('#dir', .85);
+  const t1 = await p.touchscreen.touchStart(a[0], a[1]); const t2 = await p.touchscreen.touchStart(d[0], d[1]); await t2.move(e[0], e[1]); console.log('basılı', JSON.stringify(await p.evaluate(() => { let g; for (let i = 0; i < 12; i++) { g = __s.gir.oku(); } return g; })), a, d); await t1.end(); await t2.end(); console.log('bırak', JSON.stringify(await p.evaluate(() => { let g; for (let i = 0; i < 40; i++) g = __s.gir.oku(); return g; }))); }
+else { await p.evaluate(() => document.querySelector('#ayar').close()); await p.keyboard.down('KeyW'); await p.keyboard.down('ArrowLeft'); await new Promise(r => setTimeout(r, 200)); console.log('tuş', JSON.stringify(await p.evaluate(() => { let g; for (let i = 0; i < 12; i++) g = __s.gir.oku(); const h0=__s.arac.hiz; for (let i = 0; i < 180; i++) __s.adim(1/60); return [g, h0, __s.arac.hiz]; }))); await p.keyboard.up('KeyW'); await p.keyboard.up('ArrowLeft'); }
+await b.close(); await s.close(); process.exit(0);

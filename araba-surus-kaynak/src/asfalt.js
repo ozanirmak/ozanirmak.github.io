@@ -1,0 +1,14 @@
+// Yol yüzeyi: asfalt, çizgiler, kenar malzemesi, üstüne serpilen yaprak; istenen aralıkta parke taşı
+export const asfalt = (o = {}) => { const { kenar = 5, kenarOl = 2.2, kenarK = '.86', cizgi = true, yaprak = 0, koyu = '1.', tas = null } = o; return `
+ float ya=vYk.x, sb=vYk.y, ay=abs(ya); vec2 uv=vec2(ya,sb); vec3 a1=texture(uYa,vec3(uv/2.6,0.)).rgb, b1=texture(uYb,vec3(uv/2.6,0.)).rgb, a2=texture(uYa,vec3(uv.yx/5.2+.3,1.)).rgb, b2=texture(uYb,vec3(uv.yx/5.2+.3,1.)).rgb;
+ float gen=texture(uYb,vec3(uv/vec2(31.,57.),0.)).b, g2=texture(uYb,vec3(uv/vec2(9.,23.)+.2,1.)).b; float yama_=smoothstep(.5,.62,gen*.6+g2*.4);
+ vec3 c=mix(a1*1.35,a2*.95,yama_), n=mix(b1,b2,yama_); c*=.82+.36*g2; c=mix(c,vec3(dot(c,vec3(.333))),.4)*vec3(1.03,1.,.96)*${koyu};
+ float tk=exp(-pow((abs(ay-YARI*.5)-.78)/.3,2.)); c*=1.-.17*tk*(.6+.8*gen); zR=mix(.93,.7,tk*.6); float yag=exp(-pow((ay-YARI*.5)/.28,2.)); c*=1.-.14*yag*g2;
+ float px=fwidth(ya)*.7+.004, ps=fwidth(sb)*.7+.01, asin_=smoothstep(.12,.5,b1.b*.6+n.b*.5+gen*.25);
+ ${cizgi ? `float kc=1.-smoothstep(.06-px,.06+px,abs(ay-YARI+.28)); float vir=smoothstep(.0055,.0075,abs(vYk.z)); float mo=mod(sb,9.); float kes=smoothstep(3.-ps,3.+ps,mo)*(1.-smoothstep(9.-ps,9.,mo)); kes=1.-kes; float or_=(1.-smoothstep(.06-px,.06+px,ay))*mix(kes,1.,step(.5,vir)); float bo=max(kc,or_)*(.35+.65*asin_)*.93;
+ c=mix(c,vec3(.72,.71,.67)*(.8+.3*n.b),bo); zR=mix(zR,.6,bo);` : ''}
+ vec2 dn=(n.xy-.5)*1.6; float gp=.8, ust=mix(.75,1.1,n.b);
+ ${tas ? `float tm=smoothstep(${(tas[0] - 1.5).toFixed(1)},${(tas[0] + 1.5).toFixed(1)},sb+(g2-.5)*2.)*(1.-smoothstep(${(tas[1] - 1.5).toFixed(1)},${(tas[1] + 1.5).toFixed(1)},sb+(g2-.5)*2.)); if(tm>.01){ vec3 ta=texture(uYa,vec3(uv/2.7,2.)).rgb,tb=texture(uYb,vec3(uv/2.7,2.)).rgb; vec3 tc=ta*(.78+.5*g2)*vec3(1.04,1.,.93)*1.15; tc*=1.-.12*tk; float ol=(1.-smoothstep(.05,.12,abs(ay-YARI+.55))); tc=mix(tc,texture(uYa,vec3(uv.yx/vec2(1.1,3.)+.1,2.)).rgb*.7,ol*.5); c=mix(c,tc,tm); dn=mix(dn,(tb.xy-.5)*2.6,tm); zR=mix(zR,mix(.85,.5,smoothstep(.4,.8,tb.b)*(.5+.5*tk)),tm); ust=mix(ust,.45+.75*tb.b,tm); gp=mix(gp,1.,tm); }` : 'float tm=0.;'}
+ vec3 ga,gb; kat(${kenar},vWP.xz,${kenarOl.toFixed(1)},ga,gb); float kn=gb.b*.6+g2*.4; if(ay>YARI+OMUZ-.4+kn*.75&&tm<.5) discard; float ke=smoothstep(YARI-.1,YARI+.35,ay+(gb.b-.5)*.5+(g2-.5)*.7)*(1.-tm); c=mix(c,ga*${kenarK},ke); dn=mix(dn,(gb.xy-.5)*1.6,ke); zR=mix(zR,.95,ke); float toz=(1.-smoothstep(.0,.8,YARI-ay))*(1.-ke)*g2*(1.-tm); c=mix(c,ga*${kenarK},toz*.55);
+ ${yaprak ? `{ vec3 la,lb; kat(6,vWP.xz,1.5,la,lb); float yy=texture(uYb,vec3(uv.yx/vec2(13.,3.7)+.6,1.)).b; float yo=smoothstep(.9,1.3,lb.b*.7+yy*.55+gen*.25+.5*(1.-smoothstep(0.,1.5,YARI-ay))-.16*tk+${yaprak.toFixed(2)}); yo*=1.-.75*ke; c=mix(c,la*vec3(.72,.62,.46),yo); dn=mix(dn,(lb.xy-.5)*2.,yo); zR=mix(zR,.8,yo); ke=max(ke,yo); }` : ''}
+ zN=normalize(vYn+vec3(dn.x,0.,-dn.y)*mix(gp,1.3,ke)); diffuseColor.rgb=c*mix(ust,1.,ke);`; };

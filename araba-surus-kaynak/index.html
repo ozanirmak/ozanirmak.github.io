@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Araba Sürüş</title>
+<meta name="claude:search" content="Tarayıcıda oynanan 3D araba sürüş oyunu. Yüzden fazla araba deniz kenarında, orman içinde ve İtalyan dağ köyünde klavye, dokunmatik ekran ya da oyun koluyla sürülür. Gerçekçi ışık, deniz, ağaç ve araç fiziği içerir.">
+<meta name="description" content="Vitrindeki arabaları deniz kenarında, ormanda ve İtalyan dağ köyünde sür. Tarayıcıda 3D, klavye, dokunmatik ve oyun kolu.">
+<meta name="theme-color" content="#1c2a33">
+<meta name="color-scheme" content="only light">
+<meta name="darkreader-lock">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="/src/stil.css">
+</head>
+<body>
+<canvas id="c" aria-label="3D sürüş sahnesi"></canvas>
+<div id="yuk" role="status"><h1>Araba Sürüş</h1><p id="yukm">Sahne hazırlanıyor</p><div><i></i></div></div>
+<header id="ust"><b id="ad"></b><span id="yer"></span></header>
+<div id="dgm"><button id="bMenu">Araba ve sahne</button><button id="bKam">Kamera</button><button id="bSes" aria-pressed="true">Ses</button><button id="bAyar">Ayarlar</button></div>
+<div id="gos" aria-hidden="true"><b id="hiz">0</b><small>km/s</small><em id="vit">1</em><i><u></u></i></div>
+<p id="ipucu"></p>
+<div id="dok"><div id="dir" aria-label="Direksiyon"><i></i></div><div id="ped"><button id="pEl">El freni</button><button id="pFr">Fren</button><button id="pGz">Gaz</button></div></div>
+<section id="menu" hidden aria-label="Araba ve sahne seçimi"><div id="sahneler" role="group" aria-label="Sahne"></div><div id="renkler" role="group" aria-label="Boya rengi"></div><div id="gruplar" role="tablist"></div><div id="liste"></div></section>
+<dialog id="ayar"><h2>Ayarlar</h2><p class="et">Görüntü kalitesi</p><div id="kalite" class="sec"></div><p id="kare"></p><h2>Kontroller</h2><p>Klavye: ok tuşları ya da W A S D, boşluk el freni, C kamera, R yola dön. Oyun kolu: sol çubuk ve tetikler. Kamerayı çevirmek için ekranı sürükle.</p><h2>Kaynaklar</h2><p>Zemin dokuları, taranmış kayalar, ot ve eğrelti: <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>. 3D çizim: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a>, MIT. Araç fiziği, gökyüzü, deniz, ağaçlar ve sesler bu sayfa için yazıldı.</p><p>Arabalar (yön, ölçü, malzeme ve sıkıştırma için düzenlendi):</p><ul id="atif"></ul><p>Marka adları sahiplerine aittir, sayfanın markalarla bağı yoktur.</p><form method="dialog"><button>Kapat</button></form></dialog>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
