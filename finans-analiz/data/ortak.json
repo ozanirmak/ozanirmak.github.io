@@ -1,10 +1,10 @@
 {
  "surum": 1,
- "guncelleme": "2026-12-23T19:27+03:00",
+ "guncelleme": "2026-12-23T19:57+03:00",
  "kaynak_not": "Rasat derlemesi; yatırım danışmanlığı değildir.",
  "altin": {
-  "fiyat": 3590.3999,
-  "gunluk_degisim_yuzde": -0.47,
+  "fiyat": 3601.7,
+  "gunluk_degisim_yuzde": -0.16,
   "kurum_oylama": {
    "yukari": 0,
    "yatay": 0,
@@ -13,15 +13,15 @@
   "medyan_destek": 3580.0,
   "medyan_direnc": 3622.5,
   "ozet": "Ons altın hakkında rapor yazan 12 kurumdan 4'ü net bir yön bildirdi. Bunların tamamı aşağı bekliyor; yukarı diyen yok. Kurumların ortak aralığı 3.580 destek ile 3.622 direnç arası.",
-  "gram_tl": 5942.26,
-  "gram_tl_gunluk_degisim_yuzde": -0.43,
+  "gram_tl": 5961.62,
+  "gram_tl_gunluk_degisim_yuzde": -0.11,
   "merkez_bankasi_12ay_net_ton": 236.3,
-  "altin_gumus_orani": 87.06,
+  "altin_gumus_orani": 86.86,
   "abd_reel_faiz_10y": [
    "2026-12-21",
    2.87
   ],
-  "dolar_endeksi": 106.424
+  "dolar_endeksi": 106.376
  },
  "borsa": {
   "fiyat": 10949.4297,
@@ -36,8 +36,8 @@
   "ozet": "BIST 100 hakkında rapor yazan 22 kurumdan 5'i net bir yön bildirdi. Bunların 1'i yukarı, 2'si aşağı bekliyor; ağırlık düşüş tarafında. Kurumların ortak aralığı 10.870 destek ile 11.000 direnç arası."
  },
  "dolar": {
-  "fiyat": 51.4776,
-  "gunluk_degisim_yuzde": 0.04,
+  "fiyat": 51.4833,
+  "gunluk_degisim_yuzde": 0.05,
   "kurum_oylama": {
    "yukari": 0,
    "yatay": 0,
@@ -46,8 +46,8 @@
   "medyan_destek": 51.43,
   "medyan_direnc": 51.5,
   "ozet": "Dolar/TL hakkında rapor yazan 9 kurumdan hiçbiri net bir yön bildirmedi. Kurumların ortak aralığı 51,43 destek ile 51,50 direnç arası.",
-  "kur": 51.4792,
-  "euro": 55.0807,
+  "kur": 51.4808,
+  "euro": 55.0296,
   "tcmb_anket_tahmin": {
    "yıl sonu": 51.68,
    "12 ay sonra": 61.89
@@ -224,10 +224,10 @@
   "para_piyasasi_guncelleme": null
  },
  "yilbasindan_getiri_yuzde": {
-  "Gram altın": -0.84,
-  "Ons altın ($)": -17.26,
-  "Gümüş ($)": -41.18,
-  "Dolar/TL": 19.85,
+  "Gram altın": -0.54,
+  "Ons altın ($)": -17.02,
+  "Gümüş ($)": -40.87,
+  "Dolar/TL": 19.86,
   "BIST 100": -2.77,
   "TL faiz (brüt)": 56.58
  }
