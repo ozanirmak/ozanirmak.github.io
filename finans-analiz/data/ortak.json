@@ -1,6 +1,6 @@
 {
  "surum": 1,
- "guncelleme": "2026-12-25T16:39+03:00",
+ "guncelleme": "2026-12-25T17:10+03:00",
  "kaynak_not": "Rasat derlemesi; yatırım danışmanlığı değildir.",
  "altin": {
   "fiyat": 3646.7,
@@ -24,19 +24,19 @@
   "dolar_endeksi": 106.06
  },
  "borsa": {
-  "fiyat": 11066.46,
-  "gunluk_degisim_yuzde": -0.25,
+  "fiyat": 11068.46,
+  "gunluk_degisim_yuzde": -0.23,
   "kurum_oylama": {
    "yukari": 8,
    "yatay": 0,
    "asagi": 0
   },
   "medyan_destek": 11025.0,
-  "medyan_direnc": 11165.0,
-  "ozet": "BIST 100 hakkında rapor yazan 23 kurumdan 8'i net bir yön bildirdi. Bunların tamamı yukarı bekliyor; aşağı diyen yok. Kurumların ortak aralığı 11.025 destek ile 11.165 direnç arası."
+  "medyan_direnc": 11194.0,
+  "ozet": "BIST 100 hakkında rapor yazan 23 kurumdan 8'i net bir yön bildirdi. Bunların tamamı yukarı bekliyor; aşağı diyen yok. Kurumların ortak aralığı 11.025 destek ile 11.194 direnç arası."
  },
  "dolar": {
-  "fiyat": 51.611,
+  "fiyat": 51.6097,
   "gunluk_degisim_yuzde": -0.01,
   "kurum_oylama": {
    "yukari": 0,
@@ -46,7 +46,7 @@
   "medyan_destek": 51.52,
   "medyan_direnc": 51.67,
   "ozet": "Dolar/TL hakkında rapor yazan 8 kurumdan hiçbiri net bir yön bildirmedi. Kurumların ortak aralığı 51,52 destek ile 51,67 direnç arası.",
-  "kur": 51.6111,
+  "kur": 51.6061,
   "euro": 55.2061,
   "tcmb_anket_tahmin": {
    "yıl sonu": 51.68,
@@ -228,7 +228,7 @@
   "Ons altın ($)": -16.0,
   "Gümüş ($)": -39.51,
   "Dolar/TL": 20.16,
-  "BIST 100": -1.75,
+  "BIST 100": -1.7,
   "TL faiz (brüt)": 56.97
  }
 }
