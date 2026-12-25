@@ -1,18 +1,18 @@
 {
  "surum": 1,
- "guncelleme": "2026-12-25T15:34+03:00",
+ "guncelleme": "2026-12-25T15:47+03:00",
  "kaynak_not": "Rasat derlemesi; yatırım danışmanlığı değildir.",
  "altin": {
   "fiyat": 3646.7,
   "gunluk_degisim_yuzde": 0.78,
   "kurum_oylama": {
-   "yukari": 1,
+   "yukari": 2,
    "yatay": 0,
    "asagi": 1
   },
-  "medyan_destek": 3599.0,
+  "medyan_destek": 3604.89,
   "medyan_direnc": 3650.0,
-  "ozet": "Ons altın hakkında rapor yazan 5 kurumdan 2'si net bir yön bildirdi. Bunların 1'i yukarı, 1'i aşağı bekliyor; görüşler dengeli. Kurumların ortak aralığı 3.599 destek ile 3.650 direnç arası.",
+  "ozet": "Ons altın hakkında rapor yazan 7 kurumdan 3'ü net bir yön bildirdi. Bunların 2'si yukarı, 1'i aşağı bekliyor; ağırlık yükseliş tarafında. Kurumların ortak aralığı 3.605 destek ile 3.650 direnç arası.",
   "gram_tl": 6051.76,
   "gram_tl_gunluk_degisim_yuzde": 1.03,
   "merkez_bankasi_12ay_net_ton": 236.3,
@@ -24,29 +24,29 @@
   "dolar_endeksi": 106.06
  },
  "borsa": {
-  "fiyat": 11078.7803,
-  "gunluk_degisim_yuzde": -0.14,
+  "fiyat": 11078.1104,
+  "gunluk_degisim_yuzde": -0.15,
   "kurum_oylama": {
-   "yukari": 5,
+   "yukari": 8,
    "yatay": 0,
    "asagi": 0
   },
-  "medyan_destek": 11032.5,
-  "medyan_direnc": 11200.0,
-  "ozet": "BIST 100 hakkında rapor yazan 15 kurumdan 5'i net bir yön bildirdi. Bunların tamamı yukarı bekliyor; aşağı diyen yok. Kurumların ortak aralığı 11.032 destek ile 11.200 direnç arası."
+  "medyan_destek": 11025.0,
+  "medyan_direnc": 11165.0,
+  "ozet": "BIST 100 hakkında rapor yazan 23 kurumdan 8'i net bir yön bildirdi. Bunların tamamı yukarı bekliyor; aşağı diyen yok. Kurumların ortak aralığı 11.025 destek ile 11.165 direnç arası."
  },
  "dolar": {
-  "fiyat": 51.6111,
-  "gunluk_degisim_yuzde": -0.01,
+  "fiyat": 51.6085,
+  "gunluk_degisim_yuzde": -0.02,
   "kurum_oylama": {
    "yukari": 0,
    "yatay": 0,
    "asagi": 0
   },
-  "medyan_destek": 50.75,
-  "medyan_direnc": 51.6,
-  "ozet": "Dolar/TL hakkında rapor yazan 6 kurumdan hiçbiri net bir yön bildirmedi. Kurumların ortak aralığı 50,75 destek ile 51,60 direnç arası.",
-  "kur": 51.6113,
+  "medyan_destek": 51.52,
+  "medyan_direnc": 51.67,
+  "ozet": "Dolar/TL hakkında rapor yazan 8 kurumdan hiçbiri net bir yön bildirmedi. Kurumların ortak aralığı 51,52 destek ile 51,67 direnç arası.",
+  "kur": 51.6049,
   "euro": 55.2061,
   "tcmb_anket_tahmin": {
    "yıl sonu": 51.68,
@@ -73,6 +73,13 @@
     "deger": 90.8,
     "t": "2026-12-25T09:12",
     "id": "6b2e093102cc4f6e734a88c3"
+   },
+   {
+    "kurum": "ICBC Yatırım",
+    "ufuk": "2027 sonu",
+    "deger": 62.61,
+    "t": "2026-12-25T08:56",
+    "id": "6b2e05a102cc4f6e734a88b0"
    },
    {
     "kurum": "İnfo Yatırım",
@@ -185,13 +192,6 @@
     "deger": 30.04,
     "t": "2026-12-11T15:03",
     "id": "6b1be69602cc4f6e734a1273"
-   },
-   {
-    "kurum": "Türkiye Sigorta",
-    "ufuk": "2026 sonu",
-    "deger": 44.4,
-    "t": "2026-12-11T12:12",
-    "id": "6b1bbe805623134edb2da985"
    }
   ]
  },
@@ -219,7 +219,7 @@
    "2027": 3.8
   },
   "anket_donem": "Aralık 2026",
-  "tl_faiz_yb_getiri_yuzde": null,
+  "tl_faiz_yb_getiri_yuzde": 56.97,
   "para_piyasasi_ilk5": null,
   "para_piyasasi_guncelleme": null
  },
@@ -227,8 +227,8 @@
   "Gram altın": 0.95,
   "Ons altın ($)": -16.0,
   "Gümüş ($)": -39.51,
-  "Dolar/TL": 20.16,
-  "BIST 100": -1.6,
-  "TL faiz (brüt)": null
+  "Dolar/TL": 20.09,
+  "BIST 100": -1.64,
+  "TL faiz (brüt)": 56.97
  }
 }
