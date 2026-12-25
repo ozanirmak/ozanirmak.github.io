@@ -1,6 +1,6 @@
 {
  "surum": 1,
- "guncelleme": "2026-12-25T19:39+03:00",
+ "guncelleme": "2026-12-25T21:45+03:00",
  "kaynak_not": "Rasat derlemesi; yatırım danışmanlığı değildir.",
  "altin": {
   "fiyat": 3646.7,
@@ -36,7 +36,7 @@
   "ozet": "BIST 100 hakkında rapor yazan 23 kurumdan 8'i net bir yön bildirdi. Bunların tamamı yukarı bekliyor; aşağı diyen yok. Kurumların ortak aralığı 11.025 destek ile 11.194 direnç arası."
  },
  "dolar": {
-  "fiyat": 51.6112,
+  "fiyat": 51.6121,
   "gunluk_degisim_yuzde": -0.01,
   "kurum_oylama": {
    "yukari": 0,
@@ -46,7 +46,7 @@
   "medyan_destek": 51.52,
   "medyan_direnc": 51.67,
   "ozet": "Dolar/TL hakkında rapor yazan 8 kurumdan hiçbiri net bir yön bildirmedi. Kurumların ortak aralığı 51,52 destek ile 51,67 direnç arası.",
-  "kur": 51.6121,
+  "kur": 51.6113,
   "euro": 55.2061,
   "tcmb_anket_tahmin": {
    "yıl sonu": 51.68,
