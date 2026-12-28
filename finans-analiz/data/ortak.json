@@ -1,58 +1,72 @@
 {
  "surum": 1,
- "guncelleme": "2026-12-26T01:58+03:00",
+ "guncelleme": "2026-12-28T18:28+03:00",
  "kaynak_not": "Rasat derlemesi; yatırım danışmanlığı değildir.",
  "altin": {
-  "fiyat": 3646.7,
-  "gunluk_degisim_yuzde": 0.78,
-  "kurum_oylama": {
-   "yukari": 2,
-   "yatay": 0,
-   "asagi": 1
-  },
-  "medyan_destek": 3604.89,
-  "medyan_direnc": 3650.0,
-  "ozet": "Ons altın hakkında rapor yazan 7 kurumdan 3'ü net bir yön bildirdi. Bunların 2'si yukarı, 1'i aşağı bekliyor; ağırlık yükseliş tarafında. Kurumların ortak aralığı 3.605 destek ile 3.650 direnç arası.",
-  "gram_tl": 6051.76,
-  "gram_tl_gunluk_degisim_yuzde": 1.03,
-  "merkez_bankasi_12ay_net_ton": 236.3,
-  "altin_gumus_orani": 85.96,
-  "abd_reel_faiz_10y": [
-   "2026-12-22",
-   2.86
-  ],
-  "dolar_endeksi": 106.06
- },
- "borsa": {
-  "fiyat": 11073.5098,
-  "gunluk_degisim_yuzde": -0.19,
-  "kurum_oylama": {
-   "yukari": 8,
-   "yatay": 0,
-   "asagi": 0
-  },
-  "medyan_destek": 11025.0,
-  "medyan_direnc": 11194.0,
-  "ozet": "BIST 100 hakkında rapor yazan 23 kurumdan 8'i net bir yön bildirdi. Bunların tamamı yukarı bekliyor; aşağı diyen yok. Kurumların ortak aralığı 11.025 destek ile 11.194 direnç arası."
- },
- "dolar": {
-  "fiyat": 51.6098,
-  "gunluk_degisim_yuzde": -0.01,
+  "fiyat": 3604.8,
+  "gunluk_degisim_yuzde": -1.15,
   "kurum_oylama": {
    "yukari": 0,
    "yatay": 0,
    "asagi": 0
   },
-  "medyan_destek": 51.52,
-  "medyan_direnc": 51.67,
-  "ozet": "Dolar/TL hakkında rapor yazan 8 kurumdan hiçbiri net bir yön bildirmedi. Kurumların ortak aralığı 51,52 destek ile 51,67 direnç arası.",
-  "kur": 51.6098,
-  "euro": 55.2169,
+  "medyan_destek": 3585.0,
+  "medyan_direnc": 3661.0,
+  "ozet": "Ons altın hakkında rapor yazan 6 kurumdan hiçbiri net bir yön bildirmedi. Kurumların ortak aralığı 3.585 destek ile 3.661 direnç arası.",
+  "gram_tl": 5985.66,
+  "gram_tl_gunluk_degisim_yuzde": -1.09,
+  "merkez_bankasi_12ay_net_ton": 236.3,
+  "altin_gumus_orani": 85.84,
+  "abd_reel_faiz_10y": [
+   "2026-12-22",
+   2.86
+  ],
+  "dolar_endeksi": 106.4
+ },
+ "borsa": {
+  "fiyat": 11043.3398,
+  "gunluk_degisim_yuzde": -0.27,
+  "kurum_oylama": {
+   "yukari": 1,
+   "yatay": 1,
+   "asagi": 0
+  },
+  "medyan_destek": 11022.0,
+  "medyan_direnc": 11104.5,
+  "ozet": "BIST 100 hakkında rapor yazan 9 kurumdan 2'si net bir yön bildirdi. Bunların 1'i yukarı bekliyor; aşağı diyen yok. Kurumların ortak aralığı 11.022 destek ile 11.104 direnç arası."
+ },
+ "dolar": {
+  "fiyat": 51.6464,
+  "gunluk_degisim_yuzde": 0.07,
+  "kurum_oylama": {
+   "yukari": 0,
+   "yatay": 0,
+   "asagi": 0
+  },
+  "medyan_destek": 51.55,
+  "medyan_direnc": 51.6,
+  "ozet": "Dolar/TL hakkında rapor yazan 9 kurumdan hiçbiri net bir yön bildirmedi. Kurumların ortak aralığı 51,55 destek ile 51,60 direnç arası.",
+  "kur": 51.6457,
+  "euro": 55.1381,
   "tcmb_anket_tahmin": {
    "yıl sonu": 51.68,
    "12 ay sonra": 61.89
   },
   "kurum_tahminleri": [
+   {
+    "kurum": "Albaraka Türk",
+    "ufuk": "2026 sonu",
+    "deger": 30.1,
+    "t": "2026-12-28T10:53",
+    "id": "6b32156602cc4f6e734a91ad"
+   },
+   {
+    "kurum": "Albaraka Türk",
+    "ufuk": "12 ay sonra",
+    "deger": 31.5,
+    "t": "2026-12-28T10:53",
+    "id": "6b32156602cc4f6e734a91ad"
+   },
    {
     "kurum": "İş Yatırım",
     "ufuk": "yıl sonu",
@@ -131,13 +145,6 @@
     "id": "6b2cba9f5623134edb2e191e"
    },
    {
-    "kurum": "Albaraka Türk",
-    "ufuk": "12 ay sonra",
-    "deger": 37.8,
-    "t": "2026-12-24T09:16",
-    "id": "6b2cb8d702cc4f6e734a8182"
-   },
-   {
     "kurum": "İntegral Yatırım",
     "ufuk": "12 ay sonra",
     "deger": 43.37,
@@ -150,6 +157,13 @@
     "deger": 49.0,
     "t": "2026-12-24T08:54",
     "id": "6b2cb3ab02cc4f6e734a814d"
+   },
+   {
+    "kurum": "Ahlatcı Yatırım",
+    "ufuk": "12 ay sonra",
+    "deger": 61.67,
+    "t": "2026-12-24T07:30",
+    "id": "g-irma-gunluk-bultenler-36461-piyasalarda-bugun-24-aralik-2026"
    },
    {
     "kurum": "Destek Yatırım",
@@ -178,20 +192,6 @@
     "deger": 140.0,
     "t": "2026-12-18T10:05",
     "id": "6b24db525623134edb2dea34"
-   },
-   {
-    "kurum": "Marbaş Menkul",
-    "ufuk": "yıl sonu",
-    "deger": 100.0,
-    "t": "2026-12-14T07:30",
-    "id": "g-marbas-com-tr-gunluk-bultenler-14-aralik-2026-gunluk-bulten"
-   },
-   {
-    "kurum": "Şeker Yatırım",
-    "ufuk": "2026 sonu",
-    "deger": 42.0,
-    "t": "2026-12-11T15:04",
-    "id": "6b1be6e9229a0d740f7aff8d"
    }
   ]
  },
@@ -219,16 +219,16 @@
    "2027": 3.8
   },
   "anket_donem": "Aralık 2026",
-  "tl_faiz_yb_getiri_yuzde": 56.97,
+  "tl_faiz_yb_getiri_yuzde": 57.57,
   "para_piyasasi_ilk5": null,
   "para_piyasasi_guncelleme": null
  },
  "yilbasindan_getiri_yuzde": {
-  "Gram altın": 0.95,
-  "Ons altın ($)": -16.0,
-  "Gümüş ($)": -39.51,
-  "Dolar/TL": 20.16,
-  "BIST 100": -1.48,
-  "TL faiz (brüt)": 56.97
+  "Gram altın": -0.12,
+  "Ons altın ($)": -16.94,
+  "Gümüş ($)": -40.11,
+  "Dolar/TL": 20.24,
+  "BIST 100": -1.94,
+  "TL faiz (brüt)": 57.57
  }
 }
