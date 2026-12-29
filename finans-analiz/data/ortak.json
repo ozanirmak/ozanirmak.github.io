@@ -1,53 +1,53 @@
 {
  "surum": 1,
- "guncelleme": "2026-12-29T09:34+03:00",
+ "guncelleme": "2026-12-29T17:26+03:00",
  "kaynak_not": "Rasat derlemesi; yatırım danışmanlığı değildir.",
  "altin": {
-  "fiyat": 3631.0,
-  "gunluk_degisim_yuzde": 0.77,
+  "fiyat": 3601.1001,
+  "gunluk_degisim_yuzde": -0.06,
   "kurum_oylama": {
    "yukari": 0,
    "yatay": 0,
-   "asagi": 0
+   "asagi": 1
   },
-  "medyan_destek": 3509.45,
-  "medyan_direnc": 3630.38,
-  "ozet": "Ons altın hakkında rapor yazan 4 kurumdan hiçbiri net bir yön bildirmedi. Kurumların ortak aralığı 3.509 destek ile 3.630 direnç arası.",
-  "gram_tl": 6030.73,
-  "gram_tl_gunluk_degisim_yuzde": 0.8,
+  "medyan_destek": 3574.45,
+  "medyan_direnc": 3623.19,
+  "ozet": "Ons altın hakkında rapor yazan 9 kurumdan 1'i net bir yön bildirdi. O kurum aşağı bekliyor. Kurumların ortak aralığı 3.574 destek ile 3.623 direnç arası.",
+  "gram_tl": 5982.78,
+  "gram_tl_gunluk_degisim_yuzde": -0.0,
   "merkez_bankasi_12ay_net_ton": 236.3,
-  "altin_gumus_orani": 84.99,
+  "altin_gumus_orani": 84.94,
   "abd_reel_faiz_10y": [
    "2026-12-24",
    2.87
   ],
-  "dolar_endeksi": 106.46
+  "dolar_endeksi": 106.391
  },
  "borsa": {
-  "fiyat": 11043.2998,
-  "gunluk_degisim_yuzde": -0.27,
+  "fiyat": 11423.6299,
+  "gunluk_degisim_yuzde": 3.44,
   "kurum_oylama": {
-   "yukari": 3,
-   "yatay": 1,
-   "asagi": 2
+   "yukari": 1,
+   "yatay": 0,
+   "asagi": 5
   },
   "medyan_destek": 11000.0,
-  "medyan_direnc": 11138.0,
-  "ozet": "BIST 100 hakkında rapor yazan 12 kurumdan 6'sı net bir yön bildirdi. Bunların 3'ü yukarı, 2'si aşağı bekliyor; ağırlık yükseliş tarafında. Kurumların ortak aralığı 11.000 destek ile 11.138 direnç arası."
+  "medyan_direnc": 11225.0,
+  "ozet": "BIST 100 hakkında rapor yazan 21 kurumdan 6'sı net bir yön bildirdi. Bunların 1'i yukarı, 5'i aşağı bekliyor; ağırlık düşüş tarafında. Kurumların ortak aralığı 11.000 destek ile 11.225 direnç arası."
  },
  "dolar": {
-  "fiyat": 51.6598,
-  "gunluk_degisim_yuzde": 0.02,
+  "fiyat": 51.6746,
+  "gunluk_degisim_yuzde": 0.05,
   "kurum_oylama": {
    "yukari": 0,
    "yatay": 0,
    "asagi": 0
   },
   "medyan_destek": 51.38,
-  "medyan_direnc": 51.52,
-  "ozet": "Dolar/TL hakkında rapor yazan 6 kurumdan hiçbiri net bir yön bildirmedi. Kurumların ortak aralığı 51,38 destek ile 51,52 direnç arası.",
-  "kur": 51.6592,
-  "euro": 55.1476,
+  "medyan_direnc": 51.55,
+  "ozet": "Dolar/TL hakkında rapor yazan 5 kurumdan hiçbiri net bir yön bildirmedi. Kurumların ortak aralığı 51,38 destek ile 51,55 direnç arası.",
+  "kur": 51.6725,
+  "euro": 55.2257,
   "tcmb_anket_tahmin": {
    "yıl sonu": 51.68,
    "12 ay sonra": 61.89
@@ -224,11 +224,11 @@
   "para_piyasasi_guncelleme": null
  },
  "yilbasindan_getiri_yuzde": {
-  "Gram altın": 0.57,
-  "Ons altın ($)": -16.39,
-  "Gümüş ($)": -39.1,
-  "Dolar/TL": 20.27,
-  "BIST 100": -1.94,
+  "Gram altın": -0.24,
+  "Ons altın ($)": -17.08,
+  "Gümüş ($)": -39.57,
+  "Dolar/TL": 20.3,
+  "BIST 100": 1.4,
   "TL faiz (brüt)": 57.76
  }
 }
