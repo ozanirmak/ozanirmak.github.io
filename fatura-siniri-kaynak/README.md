@@ -20,3 +20,7 @@ npm run build:android && npx cap sync android
 3. Hesap yöntemi değişirse `data/kurallar.json` içine yeni `baslangic` tarihiyle yeni kural ekle. Yöntem adı kodda yoksa uygulama yanlış sonuç vermek yerine hesabı durdurur.
 
 `main` dalına gönderim siteyi (`fatura-siniri.yml`) ve APK'yı (`fatura-siniri-apk.yml`) kendiliğinden derler.
+
+## APK imzası
+
+Android, güncellemeyi yalnız aynı anahtarla imzalanmışsa kurar. Anahtar depoda yoktur. Depo ayarlarında `FS_IMZA_DOSYASI` (p12 dosyasının base64 hâli) ve `FS_IMZA_SIFRESI` sırları varsa `fatura-siniri-apk.yml` APK'yı imzalar, `fatura-siniri-v<sürüm>` adıyla yayınlar ve sitedeki indirme düğmesi kendiliğinden çıkar. Sırlar yoksa imzasız APK `fatura-siniri-cikti` dalına konur. Yeni sürüm için `package.json` içindeki `version` artırılır.

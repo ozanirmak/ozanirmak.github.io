@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "fatura-siniri-kaynak/**"
+      - "!fatura-siniri-kaynak/**/*.md"
       - ".github/workflows/fatura-siniri-apk.yml"
 permissions:
   contents: write
