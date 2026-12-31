@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Sitemap: https://ozanirmak.github.io/finans-analiz/sitemap.xml
+Sitemap: https://ozanirmak.github.io/fatura-siniri/sitemap.xml

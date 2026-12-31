@@ -1,0 +1,35 @@
+name: Fatura Siniri sitesini derle
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "fatura-siniri-kaynak/**"
+      - "!fatura-siniri-kaynak/android/**"
+      - ".github/workflows/fatura-siniri.yml"
+permissions:
+  contents: write
+concurrency:
+  group: fatura-siniri
+  cancel-in-progress: false
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test ve derleme
+        working-directory: fatura-siniri-kaynak
+        run: npm ci && npm test && npm run tip && npm run build
+      - name: Yayin klasorunu guncelle
+        run: |
+          rm -rf fatura-siniri && cp -r fatura-siniri-kaynak/dist fatura-siniri
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add fatura-siniri
+          git commit -qm "Fatura Siniri (otomatik derleme)" || exit 0
+          for i in 1 2 3 4 5 6; do git pull -q --rebase && git push -q && exit 0; sleep $((RANDOM % 15 + 5)); done
+          exit 1
