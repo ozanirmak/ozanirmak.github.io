@@ -1,0 +1,27 @@
+{
+  "surum": 1,
+  "guncelleme": "2026-12-31",
+  "gaz": [
+    {
+      "id": "botas-kfu-2026",
+      "baslangic": "2026-04-04",
+      "yontem": "gunluk-ortalama-ayin-tamami",
+      "ad": "BOTAŞ Kademeli Fiyat Uygulama Esasları, 2026",
+      "kaynak": "https://www.botas.gov.tr/uploads/dosyaYoneticisi/796925-kfu-esaslari_tarife-eki.pdf"
+    }
+  ],
+  "elektrik": [
+    {
+      "yil": 2026,
+      "limit": 4000,
+      "ad": "EPDK Kurul Kararı 13912 (30.10.2025)",
+      "kaynak": "https://www.lexpera.com.tr/resmi-gazete/metin/enerji-piyasasi-duzenleme-kurulunun-30-10-2025-tarihli-ve-13912-sayili-karari-33063"
+    },
+    {
+      "yil": 2027,
+      "limit": 3000,
+      "ad": "EPDK Kurul Kararı 15005 (30.10.2026), Resmî Gazete 31.10.2026 / 33416",
+      "kaynak": "https://www.lexpera.com.tr/resmi-gazete/metin/enerji-piyasasi-duzenleme-kurulunun-30-10-2026-tarihli-ve-15005-sayili-karari-33416"
+    }
+  ]
+}
