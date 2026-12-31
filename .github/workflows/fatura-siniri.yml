@@ -7,6 +7,9 @@ on:
       - "fatura-siniri-kaynak/**"
       - "!fatura-siniri-kaynak/android/**"
       - ".github/workflows/fatura-siniri.yml"
+  workflow_run: # yeni APK yayınlanınca sitedeki indirme düğmesi güncellensin
+    workflows: ["Fatura Siniri APK"]
+    types: [completed]
 permissions:
   contents: write
 concurrency:
@@ -21,6 +24,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Yayinlanmis son APK (varsa) sayfaya baglansin
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '[.[]|select((.tag_name|startswith("fatura-siniri-v")) and (.draft|not))][0]|select(.)|.assets[0] as $a|{surum:(.tag_name|ltrimstr("fatura-siniri-v")),adres:$a.browser_download_url,mb:($a.size/1000000|round)}' > apk.json
+          if [ -s apk.json ]; then mv apk.json fatura-siniri-kaynak/data/apk.json; else rm apk.json; fi
       - name: Test ve derleme
         working-directory: fatura-siniri-kaynak
         run: npm ci && npm test && npm run tip && npm run build
