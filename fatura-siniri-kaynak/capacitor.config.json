@@ -1,0 +1,18 @@
+{
+  "appId": "io.github.ozanirmak.faturasiniri",
+  "appName": "Fatura Sınırı",
+  "webDir": "dist-android",
+  "backgroundColor": "#0b1020",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_bildirim",
+      "iconColor": "#FF6B1A"
+    },
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}

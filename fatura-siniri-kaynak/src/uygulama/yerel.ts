@@ -1,4 +1,4 @@
-import { Capacitor, registerPlugin } from '@capacitor/core';
+import { Capacitor, registerPlugin, SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
@@ -6,6 +6,8 @@ import type { OcrSatiri } from '../motor/sayac-oku.ts';
 import type { Durum } from './depo.ts';
 
 export const android = Capacitor.isNativePlatform();
+/** Durum çubuğu simgeleri uygulamanın temasına uysun (telefonunkine değil). */
+export const cubuklar = (acik: boolean) => { if (android) void SystemBars.setStyle({ style: acik ? SystemBarsStyle.Light : SystemBarsStyle.Dark }); };
 const SayacOku = registerPlugin<{ oku(o: { resim: string }): Promise<{ satirlar: OcrSatiri[] }> }>('SayacOku');
 const HAFTALIK = 1, KANAL = 'sinir';
 

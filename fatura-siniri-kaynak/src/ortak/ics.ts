@@ -10,6 +10,6 @@ export function haftalikIcs(gun: number, saat: string, simdi = new Date()): stri
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Fatura Siniri//TR', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
     `UID:haftalik-${ilk.getTime()}@fatura-siniri`, `DTSTAMP:${simdi.toISOString().replace(/[-:]|\.\d{3}/g, '')}`,
     `DTSTART:${yerel(ilk)}`, `DTEND:${yerel(son)}`, `RRULE:FREQ=WEEKLY;BYDAY=${['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'][gun - 1]}`,
-    'SUMMARY:Doğalgaz sayacını oku', 'DESCRIPTION:Endeksi Fatura Sınırı’na gir\\, sınıra ne kadar kaldığını gör.',
+    'SUMMARY:Doğalgaz sayacını oku', 'DESCRIPTION:Endeksi Fatura Sınırı’na gir\\, sınırını gör.',
     'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Doğalgaz sayacını oku', 'TRIGGER:PT0S', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
 }

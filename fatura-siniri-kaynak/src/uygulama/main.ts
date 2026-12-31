@@ -14,7 +14,7 @@ import { haftalikIcs } from '../ortak/ics.ts';
 import { tema, temaDugmesi } from '../ortak/tema.ts';
 import { veri, verileriYenile } from '../ortak/veriler.ts';
 import { bosYil, dogrula, kaydet, kimlik, yeniEv, yukle, type Durum, type Ev } from './depo.ts';
-import { android, bildirimeDokununca, bildirimIzni, dosyaVer, esikBildir, fotografOku, haftalikKur } from './yerel.ts';
+import { android, bildirimeDokununca, bildirimIzni, cubuklar, dosyaVer, esikBildir, fotografOku, haftalikKur } from './yerel.ts';
 import { gunlukGrafik } from './grafik.ts';
 
 let D: Durum = yukle();
@@ -96,6 +96,7 @@ function kurulum(ekstra = false) {
     Object.assign(e, { ad: ekstra ? $('#ad').value.trim() || `Ev ${D.evler.length + 1}` : 'Evim', il: $('#il').value, merkezi: merkeziMi(), hane, katsayi, sonraki, okumalar: [{ id: kimlik(), tarih, endeks, fatura: true }] });
     D.evler.push(e); D.secili = e.id; sessionStorage.removeItem('fatura-siniri/tasi');
     sakla('Kaydedildi'); git('gaz');
+    void bildirimIzni().catch(() => false); // sınır uyarısı için; istenmezse uygulama aynen çalışır
   });
 }
 
@@ -327,14 +328,14 @@ function ciz() {
 }
 addEventListener('hashchange', () => { ciz(); scrollTo(0, 0); });
 document.querySelector('#evSec')!.addEventListener('change', function (this: HTMLSelectElement) { D.secili = this.value; sakla(); ciz(); });
-temaDugmesi(document.querySelector('#tema'));
+const cubukUydur = () => cubuklar(tema() === 'acik');
+temaDugmesi(document.querySelector('#tema'), cubukUydur);
+cubukUydur();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && /^(#gaz)?$/.test(location.hash)) ciz(); });
 bildirimeDokununca(git);
 if (android) {
   void App.addListener('backButton', () => { if (/^(#gaz)?$/.test(location.hash) || !D.evler.length) void App.exitApp(); else git('gaz'); });
-  if (D.evler.length && !D.hatirlatma.acik) void bildirimIzni().catch(() => false);
 }
-document.documentElement.dataset.tema ??= tema();
 ciz();
 void verileriYenile().then(y => { if (y) ciz(); });
 if (!android && 'serviceWorker' in navigator && import.meta.env.PROD) void navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js');
