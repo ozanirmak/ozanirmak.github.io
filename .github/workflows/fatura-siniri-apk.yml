@@ -88,3 +88,10 @@ jobs:
         with:
           name: ekranlar
           path: ekranlar
+      - name: Imzasiz APK ve ekranlari ayri dala koy (imza sirlari yoksa imza elle atilir)
+        if: always()
+        run: |
+          mkdir dal && cp apk/*.apk dal/ && rm -f dal/deneme.apk && cp ekranlar/* dal/ 2>/dev/null || true
+          cd dal && git init -q -b fatura-siniri-cikti && git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Fatura Siniri derleme ciktisi ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" fatura-siniri-cikti

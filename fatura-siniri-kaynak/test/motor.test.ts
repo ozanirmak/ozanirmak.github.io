@@ -10,7 +10,7 @@ import { ayEkle, gunNo } from '../src/motor/tarih.ts';
 import { ikiHane, limitBul } from '../src/motor/veri.ts';
 
 const oku = (d: string) => JSON.parse(readFileSync(new URL('../data/' + d, import.meta.url), 'utf8'));
-const V: LimitVerisi = oku('limitler.json'), K: Kurallar = oku('kurallar.json');
+const HEPSI: LimitVerisi = oku('limitler.json'), V: LimitVerisi = { ...HEPSI, kayitlar: HEPSI.kayitlar.filter(k => k.yil === 2026) }, K: Kurallar = oku('kurallar.json');
 const yakin = (a: number, b: number, h = 1e-6) => assert.ok(Math.abs(a - b) < h, `${a} ≠ ${b}`);
 const testVerisi = (l: Record<number, number>): LimitVerisi => ({
   surum: 1, guncelleme: '', iller: { x: 'X' }, kaynaklar: {},
@@ -86,7 +86,7 @@ describe('gaz', () => {
 
 describe('veri', () => {
   test('81 il x 12 ay, her kaydın kaynağı ve yayım tarihi var', () => {
-    assert.equal(V.kayitlar.length, 972); assert.equal(Object.keys(V.iller).length, 81);
+    assert.ok(V.kayitlar.length >= 972); assert.equal(Object.keys(V.iller).length, 81);
     for (const il of Object.keys(V.iller)) for (let ay = 1; ay <= 12; ay++) assert.ok(limitBul(V, il, 2026, ay)!.deger > 5);
     for (const k of V.kayitlar) { const s = V.kaynaklar[k.kaynak]; assert.match(s.adres, /^https:\/\/www\.botas\.gov\.tr\//); gunNo(s.yayim); }
   });

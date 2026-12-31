@@ -9,7 +9,8 @@ export const android = Capacitor.isNativePlatform();
 /** Durum çubuğu simgeleri uygulamanın temasına uysun (telefonunkine değil). */
 export const cubuklar = (acik: boolean) => { if (android) void SystemBars.setStyle({ style: acik ? SystemBarsStyle.Light : SystemBarsStyle.Dark }); };
 const SayacOku = registerPlugin<{ oku(o: { resim: string }): Promise<{ satirlar: OcrSatiri[] }> }>('SayacOku');
-const HAFTALIK = 1, KANAL = 'sinir';
+// Tam saatli alarm istenmez: eklentinin varsayılanı bildirimi göndermeden kullanıcıyı sistem ayarına atıyor.
+const HAFTALIK = 1, KANAL = 'sinir', ORTAK = { channelId: KANAL, isExactNotification: false };
 
 export async function bildirimIzni(): Promise<boolean> {
   if (!android) return false;
@@ -26,7 +27,7 @@ export async function haftalikKur(h: Durum['hatirlatma']): Promise<boolean> {
   if (!await bildirimIzni()) return false;
   const [hour, minute] = h.saat.split(':').map(Number);
   await LocalNotifications.schedule({ notifications: [{
-    id: HAFTALIK, channelId: KANAL, title: 'Sayacı okuma zamanı', body: 'Doğalgaz endeksini gir, sınıra ne kadar kaldığını gör.',
+    id: HAFTALIK, ...ORTAK, title: 'Sayacı okuma zamanı', body: 'Doğalgaz endeksini gir, sınıra ne kadar kaldığını gör.',
     schedule: { on: { weekday: (h.gun % 7) + 1, hour, minute }, allowWhileIdle: true }, extra: { git: 'okuma' },
   }] });
   return true;
@@ -35,7 +36,7 @@ export async function esikBildir(evAdi: string, esik: number, sira: number): Pro
   if (!android || (await LocalNotifications.checkPermissions()).display !== 'granted') return;
   await bildirimIzni();
   await LocalNotifications.schedule({ notifications: [{
-    id: 100 + sira * 10 + (esik === 100 ? 1 : 0), channelId: KANAL,
+    id: 100 + sira * 10 + (esik === 100 ? 1 : 0), ...ORTAK,
     title: esik === 100 ? `${evAdi}: bu hızla sınır aşılacak` : `${evAdi}: sınırın %80’i geçiliyor`,
     body: esik === 100 ? 'Dönem sonu tahmini kademe sınırının üstünde. Günde en fazla ne kadar yakabileceğine bak.' : 'Dönem sonu tahmini sınıra yaklaştı. Günlük hakkına bak.',
     extra: { git: 'gaz' },

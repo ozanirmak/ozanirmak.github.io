@@ -53,7 +53,9 @@ await js(`location.hash='#okuma'`); await oluncaya(`document.querySelector('#cek
 await js(`document.querySelector('#endeks').value='12535';document.querySelector('#f').requestSubmit()`);
 await oluncaya(`document.querySelector('.durum.s-asiyor')`, 'sınır aşılıyor durumu');
 await bekle(2500); resim('2-ana-ekran');
-const bildirimler = adb('shell', 'dumpsys', 'notification', '--noredact');
+assert.match(adb('shell', 'dumpsys', 'activity', 'activities').match(/ResumedActivity.*/)?.[0] ?? '', new RegExp(PAKET.replaceAll('.', '\\.'))); gecti('okuma sonrası uygulamada kalındı (sistem ayarına atılmadı)');
+let bildirimler = '';
+for (let i = 0; i < 10 && !/bu hızla sınır aşılacak/.test(bildirimler); i++) { bildirimler = adb('shell', 'dumpsys', 'notification', '--noredact'); await bekle(1000); }
 assert.match(bildirimler, /bu hızla sınır aşılacak/); gecti('%100 eşiği yerel bildirimi gönderildi');
 adb('shell', 'cmd', 'statusbar', 'expand-notifications'); await bekle(1500); resim('3-bildirim'); adb('shell', 'cmd', 'statusbar', 'collapse'); await bekle(800);
 

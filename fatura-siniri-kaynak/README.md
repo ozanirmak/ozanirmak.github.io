@@ -15,8 +15,8 @@ npm run build:android && npx cap sync android
 ```
 
 ## Yeni BOTAŞ tablosu çıkınca
-1. `data/ham/` altına yeni tabloyu ekle, `araclar/limitler-uret.ts` içinde o yılı `yil` alanıyla ekle ve `npm run limitler` çalıştır. Eski yılın kayıtları kalır.
-2. `data/limitler.json` içindeki `guncelleme` tarihi ilerlemeli; kurulu uygulamalar yeni veriyi bu tarihe bakarak alır.
+1. `data/ham/` altına yeni tabloyu ekle (`İl|Ocak|...|Aralık`), `araclar/limitler-uret.ts` içindeki `TABLOLAR` ve `kaynaklar` listesine bir satır ekle, `npm run limitler` çalıştır. Eski yılın kayıtları kalır.
+2. Aynı dosyadaki `KONTROL` tarihini ilerlet; kurulu uygulamalar yeni veriyi bu tarihe bakarak alır.
 3. Hesap yöntemi değişirse `data/kurallar.json` içine yeni `baslangic` tarihiyle yeni kural ekle. Yöntem adı kodda yoksa uygulama yanlış sonuç vermek yerine hesabı durdurur.
 
 `main` dalına gönderim siteyi (`fatura-siniri.yml`) ve APK'yı (`fatura-siniri-apk.yml`) kendiliğinden derler.

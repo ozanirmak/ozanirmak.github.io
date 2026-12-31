@@ -9,20 +9,28 @@ const oku = (d: string) => readFileSync(new URL(`../data/ham/${d}`, import.meta.
 });
 export const slug = (s: string) => s.toLocaleLowerCase('tr').replace(/[çğıöşüâ]/g, c => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a' })[c]!).replace(/[^a-z]+/g, '-');
 
+// Yeni tablo gelince data/ham/ altına dosyasını koy ve buraya bir satır ekle; aynı ay ve yıl için sonraki satır öncekini ezer.
+const TABLOLAR: { dosya: string; yil: number; ilkAy: number; sonAy: number; kaynak: string }[] = [
+  { dosya: 'referans.txt', yil: 2026, ilkAy: 1, sonAy: 10, kaynak: 'botas-2026-04' },
+  { dosya: 'referans.txt', yil: 2026, ilkAy: 11, sonAy: 12, kaynak: 'botas-2026-10' },
+];
+const KONTROL = '2026-12-31';
+
 const guncel = oku('referans.txt'), nisan = new Map(oku('botas-2026-04.txt').map(x => [slug(x.ad), x.degerler]));
-if (guncel.length !== 81 || nisan.size !== 81) throw new Error('81 il bekleniyordu');
-const iller: Record<string, string> = {}, kayitlar = [];
-for (const { ad, degerler } of guncel) {
-  const il = slug(ad), n = nisan.get(il);
-  if (!n) throw new Error('Eşleşmeyen il: ' + ad);
-  iller[il] = ad;
-  for (let ay = 1; ay <= 12; ay++) {
-    if (ay <= 10 && n[ay - 1] !== degerler[ay - 1]) throw new Error(`${ad} ${ay}. ay iki kopyada farklı: ${n[ay - 1]} / ${degerler[ay - 1]}`);
-    kayitlar.push({ il, yil: 2026, ay, deger: degerler[ay - 1], kaynak: ay <= 10 ? 'botas-2026-04' : 'botas-2026-10' });
-  }
+if (nisan.size !== 81) throw new Error('81 il bekleniyordu');
+const iller: Record<string, string> = Object.fromEntries(guncel.map(x => [slug(x.ad), x.ad]));
+for (const { ad, degerler } of guncel) degerler.slice(0, 10).forEach((d, i) => {
+  if (nisan.get(slug(ad))?.[i] !== d) throw new Error(`${ad} ${i + 1}. ay iki kopyada farklı`);
+});
+const tekil = new Map<string, { il: string; yil: number; ay: number; deger: number; kaynak: string }>();
+for (const t of TABLOLAR) {
+  const satirlar = oku(t.dosya);
+  if (satirlar.length !== 81 || satirlar.some(x => !iller[slug(x.ad)])) throw new Error(t.dosya + ': 81 il eşleşmedi');
+  for (const x of satirlar) for (let ay = t.ilkAy; ay <= t.sonAy; ay++) tekil.set(`${slug(x.ad)}-${t.yil}-${ay}`, { il: slug(x.ad), yil: t.yil, ay, deger: x.degerler[ay - 1], kaynak: t.kaynak });
 }
+const kayitlar = [...tekil.values()].sort((a, b) => a.il.localeCompare(b.il) || a.yil - b.yil || a.ay - b.ay);
 const veri = {
-  surum: 1, guncelleme: '2026-12-31', iller,
+  surum: 1, guncelleme: KONTROL, iller,
   kaynaklar: {
     'botas-2026-04': {
       ad: 'BOTAŞ, Aylık Tüketim Limitleri (12 ay)', adres: 'https://www.botas.gov.tr/uploads/dosyaYoneticisi/325499-kfu_limitler.pdf', yayim: '2026-04-03',

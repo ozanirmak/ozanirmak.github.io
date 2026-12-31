@@ -6,7 +6,7 @@ import { donemBilgisi, kademele } from '../src/motor/gaz.ts';
 import { limitBul } from '../src/motor/veri.ts';
 import { AYLAR, tarihYaz } from '../src/motor/tarih.ts';
 import { asagi, esc, sayi, simge } from '../src/ortak/bicim.ts';
-import { hesapAnlatimi, NOT, SSS, sssHtml, sssSema } from '../src/ortak/anlatim.ts';
+import { hesapAnlatimi, NOT, sss, sssHtml, sssSema, yeniTabloVar } from '../src/ortak/anlatim.ts';
 
 const DIST = 'dist/', KOK = '/fatura-siniri/', SITE = 'https://ozanirmak.github.io' + KOK;
 const oku = (d: string) => JSON.parse(readFileSync(d, 'utf8'));
@@ -18,7 +18,9 @@ if (!kalip.includes('<!--govde-->') || !kalip.includes('<!--bas-->')) throw new 
 const ilYolu = (il: string) => `${il}-dogalgaz-kademe-siniri/`;
 const iller = Object.entries(V.iller).sort((a, b) => a[1].localeCompare(b[1], 'tr'));
 const BU = { yil: 2027, ay: 1 };
-const lim = (il: string, ay: number, yil = 2026) => limitBul(V, il, yil, ay)!;
+const lim = (il: string, ay: number, yil = BU.yil) => limitBul(V, il, yil, ay)!;
+const SSS = sss(V), YENI = yeniTabloVar(V);
+const yokNotu = ` 2027 tablosu ${tarihYaz(V.guncelleme)} kontrolünde yayımlanmamıştı; yayımlanınca bu değer değişebilir.`;
 
 const ust = `<header class="ust"><div class="kap"><a class="marka" href="${KOK}"><img src="${KOK}simge.svg" alt="" width="36" height="36">Fatura Sınırı</a><nav aria-label="Site"><a href="${KOK}#iller">İller</a><a href="${KOK}hesap-nasil-yapiliyor/">Hesap nasıl yapılıyor</a><a href="${KOK}sik-sorulan-sorular/">Sorular</a><button class="simge-dugme" id="tema" aria-label="Açık ya da koyu tema">${simge.tema}</button><a class="dugme" href="${KOK}uygulama/">Takip</a></nav></div></header>`;
 const alt = `<footer class="alt"><div class="kap"><nav aria-label="Alt bağlantılar"><a href="${KOK}">Hesaplayıcı</a><a href="${KOK}uygulama/">Sayaç takibi</a><a href="${KOK}hesap-nasil-yapiliyor/">Hesap nasıl yapılıyor</a><a href="${KOK}sik-sorulan-sorular/">Sık sorulan sorular</a><a href="${KOK}gizlilik/">Gizlilik</a><a href="https://github.com/ozanirmak/ozanirmak.github.io/tree/main/fatura-siniri-kaynak">Kaynak kod</a></nav><p>${NOT} İl limitleri BOTAŞ’ın yayımladığı listelerdendir, son kontrol ${tarihYaz(V.guncelleme)}.</p><p>Tasarım: Ozan Irmak</p></div></footer>`;
@@ -48,22 +50,22 @@ sayfalar.push({
 });
 
 for (const [il, ad] of iller) {
-  const l = AYLAR.map((_, i) => lim(il, i + 1)), ocak = lim(il, 1, BU.yil), sira = enYuksek.findIndex(x => x[0] === il) + 1;
+  const l = AYLAR.map((_, i) => lim(il, i + 1)), ocak = l[0], aralik = lim(il, 12, 2026), sira = enYuksek.findIndex(x => x[0] === il) + 1;
   const tepe = l.reduce((m, x, i) => (x.deger > l[m].deger ? i : m), 0), dip = l.reduce((m, x, i) => (x.deger < l[m].deger ? i : m), 0);
   const d = { bas: '2026-12-15', bit: '2027-01-15' }, b = donemBilgisi(V, K, il, d), ust1 = asagi(b.sinir, 2), a = kademele(b, b.sinir), dar = b.dilimler.reduce((m, x) => (x.limit!.gunluk < m.limit!.gunluk ? x : m));
   const soru: [string, string][] = [
-    [`${ad} için Ocak ayı doğalgaz kademe sınırı kaç?`, `BOTAŞ’ın son listesinde ${ad} Ocak sınırı ${sayi(ocak.deger)} Sm³, günlük karşılığı ${sayi(ocak.gunluk)} Sm³. 2027 tablosu ${tarihYaz(V.guncelleme)} kontrolünde yayımlanmamıştı; yayımlanınca bu değer değişebilir.`],
-    [`${ad} için Aralık 2026 sınırı kaç?`, `${sayi(l[11].deger)} Sm³, günde ${sayi(l[11].gunluk)} Sm³. Bu değer BOTAŞ’ın 30 Ekim 2026’da güncellediği tablodandır.`],
+    [`${ad} için Ocak ayı doğalgaz kademe sınırı kaç?`, `BOTAŞ’ın son listesinde ${ad} Ocak sınırı ${sayi(ocak.deger)} Sm³, günlük karşılığı ${sayi(ocak.gunluk)} Sm³.${ocak.vekil ? yokNotu : ''}`],
+    [`${ad} için Aralık 2026 sınırı kaç?`, `${sayi(aralik.deger)} Sm³, günde ${sayi(aralik.gunluk)} Sm³. Bu değer BOTAŞ’ın 30 Ekim 2026’da güncellediği tablodandır.`],
     [`15 Aralık - 15 Ocak arası okunan faturada ${ad} için sınır ne kadar?`, `İki ayın da Kademe 1 kalması için dönemin toplamı en çok ${sayi(ust1)} Sm³ olmalı. Belirleyici ay ${dar.ad}: günlük sınırı daha düşük (${sayi(dar.limit!.gunluk)} Sm³).`],
     [`${ad} sınırını aşınca yalnız fazlası mı pahalı olur?`, 'Hayır. Ay sınırı aşılınca o ayın tüketiminin tamamı Kademe 2 fiyatından faturalanır.'],
   ];
   sayfalar.push({
     yol: ilYolu(il), baslik: `${ad} doğalgaz kademe sınırı: aylık ve günlük limitler`,
-    aciklama: `${ad} doğalgaz kademe sınırı: Aralık 2026 ${sayi(l[11].deger)} Sm³, Ocak ${sayi(l[0].deger)} Sm³. 12 ayın listesi, günlük sınırlar ve ücretsiz hesaplayıcı.`,
+    aciklama: `${ad} doğalgaz kademe sınırı: Aralık 2026 ${sayi(aralik.deger)} Sm³, Ocak ${sayi(l[0].deger)} Sm³. 12 ayın listesi, günlük sınırlar ve ücretsiz hesaplayıcı.`,
     sema: [sssSema(soru), { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Fatura Sınırı', item: SITE }, { '@type': 'ListItem', position: 2, name: `${ad} doğalgaz kademe sınırı`, item: SITE + ilYolu(il) }] }],
-    govde: `<main class="site kap"><section class="acilis"><div><p class="kucuk"><a href="${KOK}#iller">Bütün iller</a></p><h1>${ad} doğalgaz kademe sınırı</h1><p>Aralık 2026 sınırı <strong class="rakam">${sayi(l[11].deger)}</strong> Sm³, Ocak sınırı <strong class="rakam">${sayi(l[0].deger)}</strong> Sm³. Aşılan ayın tamamı Kademe 2 fiyatından faturalanır.</p>
+    govde: `<main class="site kap"><section class="acilis"><div><p class="kucuk"><a href="${KOK}#iller">Bütün iller</a></p><h1>${ad} doğalgaz kademe sınırı</h1><p>Aralık 2026 sınırı <strong class="rakam">${sayi(aralik.deger)}</strong> Sm³, Ocak sınırı <strong class="rakam">${sayi(l[0].deger)}</strong> Sm³. Aşılan ayın tamamı Kademe 2 fiyatından faturalanır.</p>
 <div class="tablo-kap"><table><caption class="gizli-yazi">${ad} aylık ve günlük doğalgaz sınırları</caption><thead><tr><th>Ay</th><th class="s">Aylık (Sm³)</th><th class="s">Günlük (Sm³)</th></tr></thead><tbody>${l.map((x, i) => `<tr${i + 1 === BU.ay ? ' class="simdi"' : ''}><td>${AYLAR[i]}</td><td class="s">${sayi(x.deger)}</td><td class="s">${sayi(x.gunluk)}</td></tr>`).join('')}</tbody></table></div>
-<p class="kucuk soluk" style="max-width:none;font-size:.9rem">Ocak-Ekim: BOTAŞ’ın ${tarihYaz(V.kaynaklar['botas-2026-04'].yayim)} tarihli listesi. Kasım-Aralık: ${tarihYaz(V.kaynaklar['botas-2026-10'].yayim)} güncellemesi (<a href="${V.kaynaklar['botas-2026-10'].adres}" target="_blank" rel="noopener">PDF</a>). 2027 tablosu ${tarihYaz(V.guncelleme)} kontrolünde yoktu.</p></div>${hesaplayici(il)}</section>
+<p class="kucuk soluk" style="max-width:none;font-size:.9rem">Kaynak: ${[...new Set(l.map(x => x.kaynak))].map(k => `<a href="${V.kaynaklar[k].adres}" target="_blank" rel="noopener">${esc(V.kaynaklar[k].ad)}</a>, ${tarihYaz(V.kaynaklar[k].yayim)}`).join('; ')}.${YENI ? '' : ` 2027 tablosu ${tarihYaz(V.guncelleme)} kontrolünde yoktu.`}</p></div>${hesaplayici(il)}</section>
 <section class="metin"><h2>${ad} için ne anlama geliyor?</h2><p>Ocak sınırı yüksekten düşüğe sıralandığında ${ad} 81 il içinde ${sira}. sırada. En geniş ay ${AYLAR[tepe]} (${sayi(l[tepe].deger)} Sm³), en dar ay ${AYLAR[dip]} (${sayi(l[dip].deger)} Sm³).</p><p>Faturan 15 Aralık - 15 Ocak arasını kapsıyorsa ${a.map(x => `${x.ad} için ${x.gun} güne ${sayi(x.ayLimiti)} Sm³`).join(', ')} düşer. Tüketim günlere eşit dağıtıldığından iki ayın da ucuz kalması için toplam ${sayi(ust1)} Sm³’ü geçmemelisin.</p></section>
 <section style="max-width:68ch"><h2>${ad} hakkında sorular</h2>${sssHtml(soru)}<p style="margin-top:1rem"><a href="${KOK}hesap-nasil-yapiliyor/">Hesap nasıl yapılıyor?</a></p></section></main>`,
   });

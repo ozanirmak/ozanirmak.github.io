@@ -37,12 +37,16 @@ export function hesapAnlatimi(v: LimitVerisi, k: Kurallar): string {
 <p class="kucuk soluk">EPDK’nın kendi sayfası kontrol sırasında açılmadı. Kapsam dışı listesi ve ay örnekleri EPDK açıklamasını aktaran yayınlardan alındı; kendi durumunu tedarik şirketine sor.</p>`;
 }
 
-export const SSS: [string, string][] = [
+const YENI_YIL = 2027;
+export const yeniTabloVar = (v: LimitVerisi) => v.kayitlar.some(k => k.yil === YENI_YIL);
+export const sss = (v: LimitVerisi): [string, string][] => [
   ['Sınırı 1 m³ aşarsam ne olur?', 'O ayın tüketiminin tamamı Kademe 2 fiyatından faturalanır. Yalnız aşan kısım değil. Bu yüzden sınıra yakınken 1 m³ bile faturayı belirgin artırır.'],
   ['Faturam iki aya yayılıyorsa hangi ayın sınırı geçerli?', 'İkisi de. Toplam tüketim gün sayısına bölünür, çıkan ortalama her ayın kendi günlük limitiyle karşılaştırılır. Bir ay Kademe 1, diğeri Kademe 2 olabilir.'],
   ['m³ ile Sm³ arasındaki fark ne?', 'Sayaç m³ gösterir, sınır Sm³ cinsindendir. Faturadaki düzeltme katsayısı ikisini birbirine çevirir. Katsayıyı girmezsen 1 alırız ve sonucu tahminî sayarız.'],
   ['Merkezi sistemde sınır nasıl uygulanır?', 'Binanın toplam tüketimi hane sayısına bölünür ve hane başına çıkan miktar ilin sınırıyla karşılaştırılır.'],
-  ['2027 sınırları belli mi?', 'BOTAŞ 2027 tablosunu 31 Aralık 2026 kontrolünde yayımlamamıştı. Yeni tablo çıkana kadar son listedeki aynı ayın değerini kullanıyoruz ve bunu ekranda belirtiyoruz.'],
+  ['2027 sınırları belli mi?', yeniTabloVar(v)
+    ? 'Evet. BOTAŞ’ın 2027 için yayımladığı değerler kullanılıyor. Yeni tabloda olmayan aylar için son listedeki aynı ayın değeri kullanılır ve ekranda belirtilir.'
+    : `BOTAŞ 2027 tablosunu ${tarihYaz(v.guncelleme)} kontrolünde yayımlamamıştı. Yeni tablo çıkana kadar son listedeki aynı ayın değerini kullanıyoruz ve bunu ekranda belirtiyoruz.`],
   ['Kimlere kademe uygulanmaz?', 'İbadethane, cemevi ve Kur’an kurslarına; ayrı sayacı olan şehit ailesi ile muharip veya malul gazi konutlarına uygulanmaz.'],
   ['Elektrikte sınır aylık mı?', 'Hayır, yıllık. 2027 için konutta 3.000 kWh. Sınıra ulaşılan ayı izleyen üçüncü takvim ayının başında pahalı tarife başlar.'],
   ['Verilerim nereye gidiyor?', 'Hiçbir yere. Sayaç okumaların yalnız kendi cihazında durur. Üyelik ve sunucu yok; istersen JSON yedeği alırsın.'],
