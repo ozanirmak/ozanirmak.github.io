@@ -2,8 +2,10 @@ package io.github.ozanirmak.faturasiniri;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Color;
 import android.graphics.Rect;
 import android.util.Base64;
+import android.view.View;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -19,6 +21,22 @@ import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 /** Sayaç fotoğrafındaki yazı satırlarını cihaz içinde okur. Hangi satırın endeks olduğuna web tarafı karar verir. */
 @CapacitorPlugin(name = "SayacOku")
 public class SayacOkuPlugin extends Plugin {
+
+    /** Sistem çubuklarının arkasında görünen pencere rengi. */
+    @PluginMethod
+    public void zemin(PluginCall call) {
+        int renk;
+        try {
+            renk = Color.parseColor(call.getString("renk", ""));
+        } catch (RuntimeException e) {
+            call.reject("Renk anlaşılamadı");
+            return;
+        }
+        getActivity().runOnUiThread(() -> {
+            ((View) getBridge().getWebView().getParent()).setBackgroundColor(renk);
+            call.resolve();
+        });
+    }
 
     @PluginMethod
     public void oku(PluginCall call) {

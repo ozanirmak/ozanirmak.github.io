@@ -180,7 +180,8 @@ async function fotograf(dosya: Blob, e: Ev) {
     k.innerHTML = `<img class="onizleme" src="${onizleme}" alt="Çektiğin sayaç fotoğrafı">` + (adaylar.length
       ? `<p><strong>Sayaçtaki rakam bu mu?</strong> Fotoğrafla karşılaştır, gerekirse düzelt. Sen Kaydet’e basmadan kaydedilmez.</p><div class="adaylar">${adaylar.map(a => `<button type="button" class="dugme ikinci" data-a="${a.endeks}">${a.endeks}</button>`).join('')}</div>`
       : '<p>Rakam okunamadı. Sayaca yaklaş, parlamayı önle ya da endeksi elle yaz.</p>');
-    if (adaylar[0]) $('#endeks').value = String(adaylar[0].endeks);
+    // Önceki okumayla uyuşmayan aday (seri numarası olabilir) kutuya kendiliğinden yazılmaz, yalnız düğme olarak durur.
+    if (adaylar[0] && (!son || adaylar[0].puan > 2)) $('#endeks').value = String(adaylar[0].endeks);
     k.querySelectorAll<HTMLElement>('[data-a]').forEach(b => b.addEventListener('click', () => { $('#endeks').value = b.dataset.a!; $('#endeks').focus(); }));
   } catch { k.innerHTML = '<p>Fotoğraf okunamadı. Endeksi elle yazabilirsin.</p>'; }
 }

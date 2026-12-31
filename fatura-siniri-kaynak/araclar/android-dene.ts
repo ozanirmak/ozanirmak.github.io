@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { endeksAdaylari } from '../src/motor/sayac-oku.ts';
 
-const [apk, cikti] = process.argv.slice(2), PAKET = 'io.github.ozanirmak.faturasiniri';
+const [apk, cikti, surumApk] = process.argv.slice(2), PAKET = 'io.github.ozanirmak.faturasiniri';
 mkdirSync(cikti, { recursive: true });
 const adb = (...a: string[]) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 1 << 28 });
 const bekle = (ms: number) => new Promise(r => setTimeout(r, ms));
@@ -57,7 +57,8 @@ assert.match(adb('shell', 'dumpsys', 'activity', 'activities').match(/ResumedAct
 let bildirimler = '';
 for (let i = 0; i < 10 && !/bu hızla sınır aşılacak/.test(bildirimler); i++) { bildirimler = adb('shell', 'dumpsys', 'notification', '--noredact'); await bekle(1000); }
 assert.match(bildirimler, /bu hızla sınır aşılacak/); gecti('%100 eşiği yerel bildirimi gönderildi');
-adb('shell', 'cmd', 'statusbar', 'expand-notifications'); await bekle(1500); resim('3-bildirim'); adb('shell', 'cmd', 'statusbar', 'collapse'); await bekle(800);
+const etkin = adb('shell', 'cmd', 'notification', 'list'); assert.match(etkin, new RegExp(`${PAKET}\\|101`)); gecti('bildirim telefonda duruyor');
+adb('shell', 'cmd', 'statusbar', 'expand-notifications'); await bekle(5000); resim('3-bildirim'); adb('shell', 'cmd', 'statusbar', 'collapse'); await bekle(800);
 
 // 3. Haftalık hatırlatma: iki dakika sonrasına kur, gerçekten gelmesini bekle
 const t = new Date(await js<number>('return Date.now()') + 2 * 60e3), yerel = await js<{ g: number; s: string }>(`const d=new Date(${t.getTime()});return{g:d.getDay()||7,s:String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}`);
@@ -102,4 +103,9 @@ ws.close(); adb('shell', 'am', 'force-stop', PAKET); adb('shell', 'am', 'start',
 await oluncaya(`document.querySelector('.tambur')`, 'yeniden açılış'); gecti('uygulama kapanıp açılınca kayıtlar duruyor');
 await js(`location.hash='#elektrik'`); await bekle(700); resim('5-elektrik'); await js(`location.hash='#gecmis'`); await bekle(700); resim('6-gecmis');
 adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); await bekle(700); assert.match(await js<string>('return location.hash'), /gaz/); gecti('geri tuşu ana ekrana döner');
+await js(`document.querySelector('#tema, [aria-label*="tema"]').click()`); await bekle(700); resim('7-acik-tema');
+if (surumApk) { // Yayın derlemesi (hata ayıklamasız) da açılıyor mu
+  adb('uninstall', PAKET); adb('install', surumApk); adb('shell', 'am', 'start', '-W', '-n', `${PAKET}/.MainActivity`); await bekle(6000);
+  assert.match(adb('shell', 'pidof', PAKET), /\d/); resim('8-yayin-surumu'); gecti('yayın derlemesi kurulup açıldı');
+}
 writeFileSync(`${cikti}/sonuc.txt`, sonuclar.join('\n') + '\n'); ws.close();

@@ -75,6 +75,12 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Yayin derlemesini deneme anahtariyla imzala
+        run: |
+          B=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          keytool -genkeypair -keystore k.p12 -storetype PKCS12 -storepass deneme1 -alias d -keyalg RSA -validity 9 -dname CN=deneme
+          "$B/zipalign" -p -f 4 apk/fatura-siniri-v*.apk y.apk
+          "$B/apksigner" sign --ks k.p12 --ks-pass pass:deneme1 y.apk
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -82,7 +88,7 @@ jobs:
           target: google_apis
           profile: pixel_6
           disable-animations: true
-          script: node fatura-siniri-kaynak/araclar/android-dene.ts apk/deneme.apk ekranlar
+          script: node fatura-siniri-kaynak/araclar/android-dene.ts apk/deneme.apk ekranlar y.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with:

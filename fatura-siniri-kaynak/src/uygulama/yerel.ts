@@ -6,9 +6,13 @@ import type { OcrSatiri } from '../motor/sayac-oku.ts';
 import type { Durum } from './depo.ts';
 
 export const android = Capacitor.isNativePlatform();
-/** Durum çubuğu simgeleri uygulamanın temasına uysun (telefonunkine değil). */
-export const cubuklar = (acik: boolean) => { if (android) void SystemBars.setStyle({ style: acik ? SystemBarsStyle.Light : SystemBarsStyle.Dark }); };
-const SayacOku = registerPlugin<{ oku(o: { resim: string }): Promise<{ satirlar: OcrSatiri[] }> }>('SayacOku');
+const SayacOku = registerPlugin<{ oku(o: { resim: string }): Promise<{ satirlar: OcrSatiri[] }>; zemin(o: { renk: string }): Promise<void> }>('SayacOku');
+/** Durum çubuğunun simgeleri ve arkasındaki renk uygulamanın temasına uysun (telefonunkine değil). */
+export const cubuklar = (acik: boolean) => {
+  if (!android) return;
+  void SystemBars.setStyle({ style: acik ? SystemBarsStyle.Light : SystemBarsStyle.Dark });
+  void SayacOku.zemin({ renk: getComputedStyle(document.documentElement).getPropertyValue('--zemin').trim() });
+};
 // Tam saatli alarm istenmez: eklentinin varsayılanı bildirimi göndermeden kullanıcıyı sistem ayarına atıyor.
 const HAFTALIK = 1, KANAL = 'sinir', ORTAK = { channelId: KANAL, isExactNotification: false };
 
