@@ -5,7 +5,6 @@ import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Rect;
 import android.util.Base64;
-import android.view.View;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -33,7 +32,7 @@ public class SayacOkuPlugin extends Plugin {
             return;
         }
         getActivity().runOnUiThread(() -> {
-            ((View) getBridge().getWebView().getParent()).setBackgroundColor(renk);
+            getActivity().getWindow().getDecorView().setBackgroundColor(renk);
             call.resolve();
         });
     }

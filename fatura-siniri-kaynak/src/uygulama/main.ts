@@ -332,6 +332,7 @@ document.querySelector('#evSec')!.addEventListener('change', function (this: HTM
 const cubukUydur = () => cubuklar(tema() === 'acik');
 temaDugmesi(document.querySelector('#tema'), cubukUydur);
 cubukUydur();
+if (android) addEventListener('resize', cubukUydur); // ekran dönünce Capacitor çubuk rengini sıfırlıyor
 document.addEventListener('visibilitychange', () => { if (!document.hidden && /^(#gaz)?$/.test(location.hash)) ciz(); });
 bildirimeDokununca(git);
 if (android) {
