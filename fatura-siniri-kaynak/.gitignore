@@ -1,7 +1,0 @@
-node_modules/
-dist/
-dist-android/
-*.apk
-*.jks
-*.p12
-*.keystore
